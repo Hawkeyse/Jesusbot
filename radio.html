@@ -1,0 +1,748 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#153a35">
+  <meta name="description" content="Listen to people-led preaching and Bible study from JesusBot Radio.">
+  <meta name="jesusbot-api-url" content="http://localhost:3001">
+  <title>JesusBot Radio | Listen Together</title>
+  <style>
+    @font-face {
+      font-family: "Playfair Display";
+      src: url("assets/fonts/PlayfairDisplay-Regular.ttf") format("truetype");
+      font-display: swap;
+      font-weight: 400;
+    }
+
+    :root {
+      color-scheme: light;
+      font-family: "Segoe UI", system-ui, sans-serif;
+      color: #19332f;
+      background: #f7f5ef;
+      font-synthesis: none;
+      text-rendering: optimizeLegibility;
+      -webkit-font-smoothing: antialiased;
+      --forest: #153a35;
+      --green: #287c73;
+      --gold: #d7a64e;
+      --muted: #6b7973;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    [hidden] {
+      display: none !important;
+    }
+
+    body {
+      min-width: 320px;
+      min-height: 100vh;
+      margin: 0;
+      background:
+        radial-gradient(ellipse at 92% 10%, rgba(215, 166, 78, .12), transparent 25rem),
+        #f7f5ef;
+    }
+
+    a {
+      color: inherit;
+      text-decoration: none;
+    }
+
+    .site-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 20px;
+      padding: 14px clamp(20px, 6vw, 88px);
+      background: var(--forest);
+      color: #fffdf8;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 11px;
+      font-family: "Playfair Display", Georgia, serif;
+      font-size: 19px;
+    }
+
+    .brand img {
+      width: 42px;
+      height: 42px;
+      border: 2px solid rgba(255, 255, 255, .76);
+      border-radius: 50%;
+      object-fit: cover;
+    }
+
+    .brand span {
+      display: block;
+      margin-top: 2px;
+      color: #b7ccc2;
+      font-family: "Segoe UI", system-ui, sans-serif;
+      font-size: 9px;
+      letter-spacing: .12em;
+      text-transform: uppercase;
+    }
+
+    .header-link {
+      padding: 10px 14px;
+      border: 1px solid rgba(255, 255, 255, .24);
+      border-radius: 999px;
+      color: #f6f1e5;
+      font-size: 12px;
+      font-weight: 700;
+      transition: background-color .2s ease, transform .2s ease;
+    }
+
+    .header-link:hover {
+      background: rgba(255, 255, 255, .1);
+      transform: translateY(-1px);
+    }
+
+    .hero {
+      position: relative;
+      overflow: hidden;
+      padding: clamp(56px, 9vw, 112px) 24px clamp(72px, 10vw, 120px);
+      background:
+        radial-gradient(circle at 82% 35%, rgba(215, 166, 78, .18), transparent 19rem),
+        linear-gradient(135deg, #153a35, #1d5147 72%, #246157);
+      color: #fffdf8;
+      text-align: center;
+    }
+
+    .hero::after {
+      position: absolute;
+      right: -100px;
+      bottom: -240px;
+      width: 450px;
+      height: 450px;
+      border: 1px solid rgba(255, 255, 255, .12);
+      border-radius: 50%;
+      content: "";
+      box-shadow: 0 0 0 48px rgba(255, 255, 255, .025), 0 0 0 96px rgba(255, 255, 255, .02);
+    }
+
+    .hero-content {
+      position: relative;
+      z-index: 1;
+      max-width: 780px;
+      margin: 0 auto;
+      animation: rise-in .7s both;
+    }
+
+    .hero-kicker {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 13px;
+      border: 1px solid rgba(255, 255, 255, .2);
+      border-radius: 999px;
+      background: rgba(255, 255, 255, .07);
+      color: #f0d99f;
+      font-size: 10px;
+      font-weight: 800;
+      letter-spacing: .14em;
+      text-transform: uppercase;
+    }
+
+    h1 {
+      margin: 22px 0 14px;
+      font-family: "Playfair Display", Georgia, serif;
+      font-size: clamp(44px, 7vw, 76px);
+      font-weight: 400;
+      letter-spacing: -.05em;
+      line-height: 1.03;
+    }
+
+    .hero p {
+      max-width: 620px;
+      margin: 0 auto;
+      color: #d0dfd6;
+      font-size: 16px;
+      line-height: 1.75;
+    }
+
+    .privacy-note {
+      max-width: 700px;
+      margin: 24px auto 0;
+      color: #bdcfc5;
+      font-size: 11px;
+      line-height: 1.65;
+    }
+
+    main {
+      max-width: 1120px;
+      margin: -38px auto 0;
+      padding: 0 24px 70px;
+      position: relative;
+      z-index: 2;
+    }
+
+    .radio-section {
+      margin-bottom: 44px;
+      padding: clamp(20px, 4vw, 34px);
+      border: 1px solid #e6e5dc;
+      border-radius: 23px;
+      background: rgba(255, 255, 255, .93);
+      box-shadow: 0 24px 70px rgba(24, 55, 46, .09);
+    }
+
+    .section-heading {
+      display: flex;
+      align-items: end;
+      justify-content: space-between;
+      gap: 20px;
+      margin-bottom: 22px;
+    }
+
+    h2 {
+      margin: 0;
+      font-family: "Playfair Display", Georgia, serif;
+      font-size: clamp(25px, 3vw, 34px);
+      font-weight: 400;
+      letter-spacing: -.035em;
+    }
+
+    .section-heading p {
+      margin: 7px 0 0;
+      color: var(--muted);
+      font-size: 12px;
+      line-height: 1.6;
+    }
+
+    .radio-list {
+      display: grid;
+      gap: 14px;
+    }
+
+    .archive-card {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr);
+      align-items: start;
+      gap: 14px;
+      padding: clamp(18px, 3vw, 25px);
+      border: 1px solid #e5e9df;
+      border-radius: 16px;
+      background: linear-gradient(135deg, #fff, #f8faf6);
+      animation: rise-in .55s both;
+    }
+
+    .archive-copy {
+      min-width: 0;
+    }
+
+    .identity-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-bottom: 15px;
+    }
+
+    .server-identity,
+    .preacher-identity {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      min-width: 0;
+    }
+
+    .server-icon {
+      display: grid;
+      width: 36px;
+      height: 36px;
+      flex: 0 0 36px;
+      place-items: center;
+      border-radius: 11px;
+      background: #e9eee7;
+      color: #356659;
+      font-size: 11px;
+      font-weight: 800;
+    }
+
+    .preacher-avatar {
+      display: grid;
+      width: 38px;
+      height: 38px;
+      flex: 0 0 38px;
+      place-items: center;
+      border: 2px solid #fff;
+      border-radius: 50%;
+      background: #e3ebe5;
+      color: #356659;
+      font-size: 11px;
+      font-weight: 800;
+      box-shadow: 0 0 0 1px #dce5dc;
+      overflow: hidden;
+    }
+
+    .identity-avatar img {
+      width: 100%;
+      height: 100%;
+      border-radius: inherit;
+      object-fit: cover;
+    }
+
+    .identity-copy {
+      display: grid;
+      min-width: 0;
+      gap: 2px;
+    }
+
+    .identity-label {
+      color: #89938b;
+      font-size: 8px;
+      font-weight: 800;
+      letter-spacing: .12em;
+      text-transform: uppercase;
+    }
+
+    .server-name,
+    .preacher-name {
+      overflow: hidden;
+      color: #27463d;
+      font-size: 11px;
+      font-weight: 750;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .audio-player {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      width: min(100%, 420px);
+      min-width: min(310px, 100%);
+      padding: 11px 15px;
+      border: 1px solid rgba(255, 255, 255, .12);
+      border-radius: 999px;
+      background: linear-gradient(120deg, #153a35, #1d5147);
+      box-shadow: 0 9px 22px rgba(21, 58, 53, .16);
+      color: #fff;
+    }
+
+    .audio-player audio {
+      display: none;
+    }
+
+    .player-error {
+      margin: 7px 12px 0;
+      color: #a5483b;
+      font-size: 10px;
+    }
+
+    .player-toggle {
+      display: grid;
+      width: 38px;
+      height: 38px;
+      flex: 0 0 38px;
+      place-items: center;
+      border: 0;
+      border-radius: 50%;
+      background: #fff;
+      color: #153a35;
+      cursor: pointer;
+      font-size: 15px;
+      transition: transform .18s ease, background-color .18s ease;
+    }
+
+    .player-toggle:hover {
+      transform: scale(1.06);
+      background: #f0d99f;
+    }
+
+    .player-toggle:focus-visible {
+      outline: 3px solid #e8c66c;
+      outline-offset: 3px;
+    }
+
+    .waveform {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 3px;
+      min-width: 0;
+      height: 36px;
+      flex: 1;
+      overflow: hidden;
+    }
+
+    .wave-bar {
+      width: 3px;
+      min-width: 2px;
+      max-height: 100%;
+      flex: 1 1 3px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, .88);
+      transition: background-color .2s ease;
+    }
+
+    .wave-bar.is-played {
+      background: #e6bf64;
+    }
+
+    .player-time {
+      min-width: 40px;
+      color: #fff;
+      font-size: 11px;
+      font-variant-numeric: tabular-nums;
+      text-align: right;
+    }
+
+    .empty-state,
+    .page-message {
+      margin: 0;
+      padding: 18px;
+      border: 1px dashed #d9e2d9;
+      border-radius: 14px;
+      color: #728078;
+      font-size: 12px;
+      line-height: 1.65;
+    }
+
+    .page-message[data-kind="error"] {
+      border-color: #efcfca;
+      background: #fff7f5;
+      color: #a5483b;
+    }
+
+    .archive-card .identity-row {
+      justify-content: flex-start;
+    }
+
+    .archive-card h3 {
+      margin: 0;
+      overflow-wrap: anywhere;
+      color: #203d35;
+      font-family: "Playfair Display", Georgia, serif;
+      font-size: clamp(19px, 2.5vw, 24px);
+      font-weight: 400;
+    }
+
+    .archive-card p {
+      margin: 6px 0 13px;
+      color: #77847c;
+      font-size: 11px;
+    }
+
+    .site-footer {
+      padding: 0 20px 30px;
+      color: #839087;
+      font-size: 10px;
+      text-align: center;
+    }
+
+    @keyframes rise-in {
+      from {
+        opacity: 0;
+        transform: translateY(14px);
+      }
+
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    @media (max-width: 700px) {
+      .site-header {
+        padding: 12px 17px;
+      }
+
+      .hero {
+        padding: 58px 19px 88px;
+      }
+
+      main {
+        padding-right: 14px;
+        padding-left: 14px;
+      }
+
+      .section-heading {
+        align-items: start;
+        flex-direction: column;
+        gap: 12px;
+      }
+
+      .archive-card .audio-player {
+        width: 100%;
+        min-width: 0;
+      }
+
+    }
+
+    @media (max-width: 420px) {
+      .brand img {
+        width: 36px;
+        height: 36px;
+      }
+
+      .header-link {
+        padding: 9px 11px;
+        font-size: 10px;
+      }
+
+      .audio-player { gap: 9px; padding: 10px 12px; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *,
+      *::before,
+      *::after {
+        animation-duration: .01ms !important;
+        animation-iteration-count: 1 !important;
+        scroll-behavior: auto !important;
+        transition-duration: .01ms !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <header class="site-header">
+    <a class="brand" href="dashboard.html" aria-label="JesusBot home">
+      <img src="assets/images/Jesusbot.jpg" alt="">
+      <div>JesusBot<span>Faith &amp; community</span></div>
+    </a>
+    <a class="header-link" href="dashboard.html">Community dashboard</a>
+  </header>
+
+  <section class="hero" aria-labelledby="radio-title">
+    <div class="hero-content">
+      <span class="hero-kicker">📻 People-led Radio</span>
+      <h1 id="radio-title">Faith sounds better together.</h1>
+      <p>Listen back to sermons and Bible studies shared by the community.</p>
+      <p class="privacy-note">Sessions are recorded only when each speaker opts in. A recording is shared here only after every recorded speaker approves publication.</p>
+    </div>
+  </section>
+
+  <main>
+    <section class="radio-section" aria-labelledby="archive-title">
+      <div class="section-heading">
+        <div>
+          <h2 id="archive-title">Shared with the community</h2>
+          <p>Every recording here has been approved by all of its recorded speakers.</p>
+        </div>
+        <span class="section-kicker">Speaker-approved</span>
+      </div>
+      <p class="page-message" id="archive-message" role="status" aria-live="polite" hidden></p>
+      <div class="radio-list" id="archive-list">
+        <p class="empty-state">Loading approved recordings…</p>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">JesusBot Radio · Gather, listen, and grow together.</footer>
+
+  <script>
+    (() => {
+      const apiBase = document.querySelector('meta[name="jesusbot-api-url"]')?.content.trim().replace(/\/+$/, '');
+      const archiveList = document.getElementById('archive-list');
+      const archiveMessage = document.getElementById('archive-message');
+
+      function showMessage(element, message, kind = 'info') {
+        element.textContent = message;
+        element.dataset.kind = kind;
+        element.hidden = !message;
+      }
+
+      function formatTime(value) {
+        const date = new Date(value);
+        return Number.isNaN(date.getTime())
+          ? 'Recently'
+          : date.toLocaleString([], { dateStyle: 'medium', timeStyle: 'short' });
+      }
+
+      function makeTextElement(tag, className, text) {
+        const element = document.createElement(tag);
+        if (className) element.className = className;
+        element.textContent = text;
+        return element;
+      }
+
+      function formatPlayerTime(value) {
+        const seconds = Number.isFinite(value) ? Math.max(0, Math.floor(value)) : 0;
+        return `${Math.floor(seconds / 60)}:${String(seconds % 60).padStart(2, '0')}`;
+      }
+
+      function createAudioPlayer(source, label) {
+        const wrapper = document.createElement('div');
+        const player = document.createElement('div');
+        player.className = 'audio-player';
+        const audio = document.createElement('audio');
+        audio.preload = 'metadata';
+        audio.playsInline = true;
+        audio.src = source;
+        audio.setAttribute('aria-hidden', 'true');
+        audio.tabIndex = -1;
+
+        const toggle = document.createElement('button');
+        toggle.className = 'player-toggle';
+        toggle.type = 'button';
+        toggle.textContent = '▶';
+        toggle.setAttribute('aria-label', `Play ${label}`);
+
+        const waveform = document.createElement('span');
+        waveform.className = 'waveform';
+        waveform.setAttribute('aria-hidden', 'true');
+        const barHeights = [12, 21, 31, 18, 27, 35, 22, 14, 29, 37, 19, 25, 33, 16, 28, 12, 23, 36, 20, 30, 15, 26, 34, 18, 11, 29, 37, 22, 31, 16, 25, 35];
+        const bars = barHeights.map(height => {
+          const bar = document.createElement('span');
+          bar.className = 'wave-bar';
+          bar.style.height = `${height}px`;
+          waveform.append(bar);
+          return bar;
+        });
+
+        const timestamp = makeTextElement('span', 'player-time', '0:00');
+        player.append(audio, toggle, waveform, timestamp);
+
+        const errorMessage = makeTextElement('p', 'player-error', '');
+        errorMessage.hidden = true;
+        errorMessage.setAttribute('role', 'status');
+        errorMessage.setAttribute('aria-live', 'polite');
+        const updateProgress = () => {
+          const duration = Number.isFinite(audio.duration) && audio.duration > 0 ? audio.duration : 0;
+          const progress = duration ? Math.min(1, audio.currentTime / duration) : 0;
+          const activeBars = Math.floor(progress * bars.length);
+          bars.forEach((bar, index) => bar.classList.toggle('is-played', index < activeBars));
+          timestamp.textContent = duration
+            ? `${formatPlayerTime(audio.currentTime)} / ${formatPlayerTime(duration)}`
+            : formatPlayerTime(audio.currentTime);
+        };
+        const updateToggle = () => {
+          const playing = !audio.paused && !audio.ended;
+          toggle.textContent = playing ? 'Ⅱ' : '▶';
+          toggle.setAttribute('aria-label', `${playing ? 'Pause' : 'Play'} ${label}`);
+        };
+
+        toggle.addEventListener('click', () => {
+          if (audio.paused) {
+            audio.play().catch(() => {
+              errorMessage.textContent = 'Playback could not start. Please try again.';
+              errorMessage.hidden = false;
+            });
+          } else {
+            audio.pause();
+          }
+        });
+        audio.addEventListener('play', () => {
+          errorMessage.hidden = true;
+          updateToggle();
+        });
+        audio.addEventListener('pause', updateToggle);
+        audio.addEventListener('ended', updateToggle);
+        audio.addEventListener('timeupdate', updateProgress);
+        audio.addEventListener('error', () => {
+          errorMessage.textContent = 'This audio is temporarily unavailable.';
+          errorMessage.hidden = false;
+        });
+
+        wrapper.append(player, errorMessage);
+        return wrapper;
+      }
+
+      function createAvatar(url, className, name, label) {
+        const avatar = document.createElement('span');
+        avatar.className = `${className} identity-avatar`;
+        avatar.setAttribute('role', 'img');
+        avatar.setAttribute('aria-label', label);
+        avatar.textContent = (name || '?').trim().slice(0, 2).toUpperCase();
+        if (url) {
+          const image = document.createElement('img');
+          image.alt = '';
+          image.loading = 'lazy';
+          image.src = url;
+          image.addEventListener('load', () => {
+            avatar.textContent = '';
+            avatar.append(image);
+          }, { once: true });
+          image.addEventListener('error', () => image.remove(), { once: true });
+        }
+        return avatar;
+      }
+
+      function createIdentityRow(item) {
+        const row = document.createElement('div');
+        row.className = 'identity-row';
+        const server = document.createElement('div');
+        server.className = 'server-identity';
+        server.append(
+          createAvatar(item.guildIconUrl, 'server-icon', item.guildName, `${item.guildName || 'Community'} server icon`),
+          (() => {
+            const copy = document.createElement('span');
+            copy.className = 'identity-copy';
+            copy.append(
+              makeTextElement('span', 'identity-label', 'Community'),
+              makeTextElement('span', 'server-name', item.guildName || 'JesusBot community')
+            );
+            return copy;
+          })()
+        );
+
+        const preacher = document.createElement('div');
+        preacher.className = 'preacher-identity';
+        preacher.append(
+          createAvatar(item.preacherAvatarUrl, 'preacher-avatar', item.preacherName, `${item.preacherName || 'Session host'} profile picture`),
+          (() => {
+            const copy = document.createElement('span');
+            copy.className = 'identity-copy';
+            copy.append(
+              makeTextElement('span', 'identity-label', 'Leading today'),
+              makeTextElement('span', 'preacher-name', item.preacherName || 'Session host')
+            );
+            return copy;
+          })()
+        );
+        row.append(server, preacher);
+        return row;
+      }
+
+      function createArchiveCard(archive) {
+        const card = document.createElement('article');
+        card.className = 'archive-card';
+        const copy = document.createElement('div');
+        copy.className = 'archive-copy';
+        copy.append(createIdentityRow(archive));
+        copy.append(
+          makeTextElement('h3', '', archive.topic || 'Radio study'),
+          makeTextElement('p', '', `${formatTime(archive.startedAt)} · ${archive.durationMinutes} min`)
+        );
+        const audioPlayer = createAudioPlayer(
+          `${apiBase}/api/radio/archives/${encodeURIComponent(archive.id)}/audio`,
+          `approved recording ${archive.topic || 'Radio study'}`
+        );
+        card.append(copy, audioPlayer);
+        return card;
+      }
+
+      async function loadArchives() {
+        try {
+          const response = await fetch(`${apiBase}/api/radio/archives`);
+          if (!response.ok) throw new Error('Could not load approved recordings.');
+          const archives = await response.json();
+          if (!Array.isArray(archives)) throw new Error('The Radio API returned an invalid recording list.');
+          showMessage(archiveMessage, '');
+          if (!archives.length) {
+            archiveList.replaceChildren(makeTextElement(
+              'p',
+              'empty-state',
+              'No recordings have been published yet. Every recorded speaker must approve before one appears here.'
+            ));
+            return;
+          }
+          archiveList.replaceChildren(...archives.map(createArchiveCard));
+        } catch (error) {
+          showMessage(archiveMessage, error.message, 'error');
+          archiveList.replaceChildren(makeTextElement('p', 'empty-state', 'Approved recordings are temporarily unavailable.'));
+        }
+      }
+
+      loadArchives();
+    })();
+  </script>
+</body>
+</html>

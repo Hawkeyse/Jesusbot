@@ -1,0 +1,241 @@
+const {
+  SlashCommandBuilder,
+  EmbedBuilder,
+  ActionRowBuilder,
+  ButtonBuilder,
+  ButtonStyle,
+  ChannelType,
+  PermissionFlagsBits
+} = require('discord.js');
+const GuildSettings = require('../models/GuildSettings');
+const { DEV_ID } = require('../config');
+
+const ANNOUNCEMENT_TYPES = {
+  update: { title: '🆕 Jesus Bot update', color: 0x5865F2 },
+  news: { title: '📰 News', color: 0x5865F2 },
+  greeting: { title: '👋 Greetings', color: 0x57F287 },
+  changelog: { title: '🛠️ Changelog', color: 0x57F287 },
+  announcement: { title: '📣 Announcement', color: 0xF1C40F }
+};
+
+module.exports = {
+  data: new SlashCommandBuilder()
+    .setName('broadcast')
+    .setDescription('Configure server announcements or send an owner broadcast')
+    .addSubcommand(sub =>
+      sub.setName('set-channel')
+        .setDescription('Opt this server into bot-wide announcements')
+        .addChannelOption(opt =>
+          opt.setName('channel')
+            .setDescription('Where announcements should be posted')
+            .addChannelTypes(ChannelType.GuildText, ChannelType.GuildAnnouncement)
+            .setRequired(true)
+        )
+    )
+    .addSubcommand(sub =>
+      sub.setName('clear-channel')
+        .setDescription('Stop receiving bot-wide announcements in this server')
+    )
+    .addSubcommand(sub =>
+      sub.setName('send')
+        .setDescription('Owner only — preview and send an announcement')
+        .addStringOption(opt =>
+          opt.setName('type')
+            .setDescription('Announcement category')
+            .setRequired(true)
+            .addChoices(
+              { name: 'Update', value: 'update' },
+              { name: 'News', value: 'news' },
+              { name: 'Greeting', value: 'greeting' },
+              { name: 'Changelog', value: 'changelog' },
+              { name: 'General announcement', value: 'announcement' }
+            )
+        )
+        .addStringOption(opt =>
+          opt.setName('message')
+            .setDescription('The main message')
+            .setMaxLength(2500)
+            .setRequired(true)
+        )
+        .addStringOption(opt =>
+          opt.setName('title')
+            .setDescription('Optional custom title')
+            .setMaxLength(100)
+            .setRequired(false)
+        )
+        .addStringOption(opt =>
+          opt.setName('added')
+            .setDescription('Optional: what was added')
+            .setMaxLength(800)
+            .setRequired(false)
+        )
+        .addStringOption(opt =>
+          opt.setName('improved')
+            .setDescription('Optional: what was improved or fixed')
+            .setMaxLength(800)
+            .setRequired(false)
+        )
+        .addStringOption(opt =>
+          opt.setName('removed')
+            .setDescription('Optional: what was removed')
+            .setMaxLength(800)
+            .setRequired(false)
+        )
+    ),
+
+  async execute(interaction) {
+    const subcommand = interaction.options.getSubcommand();
+
+    if (subcommand !== 'send') {
+      if (!interaction.guild) {
+        return interaction.reply({ content: 'This setup command must be used in a server.', ephemeral: true });
+      }
+      if (!interaction.member.permissions.has(PermissionFlagsBits.ManageGuild)) {
+        return interaction.reply({ content: 'You need Manage Server permission to configure this server.', ephemeral: true });
+      }
+
+      if (subcommand === 'set-channel') {
+        const channel = interaction.options.getChannel('channel', true);
+        const botMember = await interaction.guild.members.fetchMe();
+        if (!channel.permissionsFor(botMember)?.has(PermissionFlagsBits.SendMessages)) {
+          return interaction.reply({ content: `I need permission to send messages in ${channel}.`, ephemeral: true });
+        }
+
+        await GuildSettings.findOneAndUpdate(
+          { guildId: interaction.guild.id },
+          { guildId: interaction.guild.id, announcementChannelId: channel.id },
+          { upsert: true, new: true }
+        );
+        return interaction.reply({
+          content: `This server opted in. Bot-wide announcements will be posted in ${channel}.`,
+          ephemeral: true
+        });
+      }
+
+      await GuildSettings.findOneAndUpdate(
+        { guildId: interaction.guild.id },
+        { guildId: interaction.guild.id, announcementChannelId: null },
+        { upsert: true, new: true }
+      );
+      return interaction.reply({ content: 'This server will no longer receive bot-wide announcements.', ephemeral: true });
+    }
+
+    if (interaction.user.id !== DEV_ID) {
+      return interaction.reply({ content: 'This command is restricted to the bot owner.', ephemeral: true });
+    }
+
+    const targets = await GuildSettings.find({
+      announcementChannelId: { $type: 'string', $ne: '' }
+    }).select('guildId announcementChannelId').lean();
+
+    if (!targets.length) {
+      return interaction.reply({
+        content: 'No servers have opted in yet. Server admins can use `/broadcast set-channel` to choose a channel.',
+        ephemeral: true
+      });
+    }
+
+    const type = interaction.options.getString('type', true);
+    const message = interaction.options.getString('message', true);
+    const config = ANNOUNCEMENT_TYPES[type];
+    const embed = new EmbedBuilder()
+      .setColor(config.color)
+      .setTitle(interaction.options.getString('title') || config.title)
+      .setDescription(message)
+      .setTimestamp();
+
+    for (const [option, label] of [
+      ['added', 'Added'],
+      ['improved', 'Improved / Fixed'],
+      ['removed', 'Removed']
+    ]) {
+      const value = interaction.options.getString(option);
+      if (value) embed.addFields({ name: label, value, inline: false });
+    }
+
+    const confirmId = `broadcast-confirm-${interaction.id}`;
+    const cancelId = `broadcast-cancel-${interaction.id}`;
+    const row = new ActionRowBuilder().addComponents(
+      new ButtonBuilder().setCustomId(confirmId).setLabel('Send to opted-in servers').setStyle(ButtonStyle.Danger),
+      new ButtonBuilder().setCustomId(cancelId).setLabel('Cancel').setStyle(ButtonStyle.Secondary)
+    );
+    embed.setFooter({ text: `Preview • ${targets.length} opted-in server(s)` });
+
+    await interaction.reply({ embeds: [embed], components: [row], ephemeral: true });
+    const previewMessage = await interaction.fetchReply();
+
+    let confirmation;
+    try {
+      confirmation = await previewMessage.awaitMessageComponent({
+        time: 60_000,
+        filter: component => component.user.id === DEV_ID &&
+          (component.customId === confirmId || component.customId === cancelId)
+      });
+    } catch (error) {
+      if (error.code !== 'InteractionCollectorError') throw error;
+      return interaction.editReply({
+        content: 'Preview expired. Nothing was sent.',
+        embeds: [],
+        components: []
+      });
+    }
+
+    if (confirmation.customId === cancelId) {
+      await confirmation.deferUpdate();
+      return interaction.editReply({ content: 'Broadcast cancelled.', embeds: [], components: [] });
+    }
+
+    await confirmation.deferUpdate();
+    await interaction.editReply({ content: 'Sending to opted-in servers…', embeds: [], components: [] });
+
+    let sent = 0;
+    let failed = 0;
+    let skipped = 0;
+
+    async function sendToServer(target) {
+      const guild = interaction.client.guilds.cache.get(target.guildId);
+      if (!guild) {
+        skipped++;
+        return;
+      }
+
+      let channel = guild.channels.cache.get(target.announcementChannelId);
+      if (!channel) {
+        try {
+          channel = await guild.channels.fetch(target.announcementChannelId);
+        } catch (error) {
+          failed++;
+          console.error(`[broadcast] Could not fetch channel for guild ${target.guildId}:`, error.message);
+          return;
+        }
+      }
+
+      if (!channel?.isTextBased() || typeof channel.send !== 'function') {
+        skipped++;
+        return;
+      }
+      if (!channel.permissionsFor(interaction.client.user)?.has(PermissionFlagsBits.SendMessages)) {
+        skipped++;
+        return;
+      }
+
+      try {
+        await channel.send({ embeds: [embed], allowedMentions: { parse: [] } });
+        sent++;
+      } catch (error) {
+        failed++;
+        console.error(`[broadcast] Could not send to guild ${target.guildId}:`, error.message);
+      }
+    }
+
+    for (let index = 0; index < targets.length; index += 5) {
+      await Promise.all(targets.slice(index, index + 5).map(sendToServer));
+    }
+
+    return interaction.editReply({
+      content: `Broadcast complete: sent to ${sent} server(s), skipped ${skipped}, failed ${failed}.`,
+      embeds: [],
+      components: []
+    });
+  }
+};

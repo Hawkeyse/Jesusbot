@@ -1,0 +1,745 @@
+(() => {
+  const prayer = window.SalvationPrayer;
+  if (!prayer) throw new Error('The salvation prayer content did not load.');
+
+  const apiBase = document.querySelector('meta[name="jesusbot-api-url"]')?.content.trim().replace(/\/+$/, '');
+  const modeChoices = document.getElementById('prayer-modes');
+  const previewList = document.getElementById('prayer-preview-list');
+  const previewContainer = document.querySelector('.prayer-preview');
+  const prayerLoading = document.getElementById('prayer-loading');
+  const prayerLoadError = document.getElementById('prayer-load-error');
+  const prayerLoadErrorMessage = document.getElementById('prayer-load-error-message');
+  const flow = document.getElementById('prayer-flow');
+  const completion = document.getElementById('prayer-completion');
+  const sentenceElement = document.getElementById('prayer-sentence');
+  const sectionTitleElement = document.getElementById('prayer-section-title');
+  const statusElement = document.getElementById('prayer-status');
+  const progressElement = document.getElementById('prayer-progress');
+  const stepLabel = document.getElementById('prayer-step-label');
+  const progressPercent = document.getElementById('prayer-progress-percent');
+  const modeLabel = document.getElementById('prayer-mode-label');
+  const pauseButton = document.getElementById('prayer-pause');
+  const replayButton = document.getElementById('prayer-replay');
+  const fallbackButton = document.getElementById('prayer-text-fallback');
+  const finishReadingButton = document.getElementById('prayer-finish-reading');
+  const prayerForYouElement = document.getElementById('prayer-for-you');
+  const hearPrayerForYouButton = document.getElementById('hear-prayer-for-you');
+  const canvas = document.getElementById('salvation-card');
+  const context = canvas.getContext('2d');
+  const photoStatus = document.getElementById('photo-status');
+  const photoUpload = document.getElementById('photo-upload');
+  const useDiscordPhotoButton = document.getElementById('photo-use-discord');
+  const saveButton = document.getElementById('save-card');
+  const shareButton = document.getElementById('share-card');
+
+  if (!context) throw new Error('Your browser does not support completion card previews.');
+
+  const recognitionConstructor = window.SpeechRecognition || window.webkitSpeechRecognition;
+  const previewIcons = {
+    'Thanksgiving': '<svg viewBox="0 0 24 24"><path d="M12 3v18M7.5 8h9"></path><path d="M5 19h14"></path></svg>',
+    'Forgiveness': '<svg viewBox="0 0 24 24"><path d="M20.8 8.6c0 5.1-8.8 11.4-8.8 11.4S3.2 13.7 3.2 8.6A4.6 4.6 0 0 1 12 6.4a4.6 4.6 0 0 1 8.8 2.2Z"></path></svg>',
+    'Receiving Jesus': '<svg viewBox="0 0 24 24"><path d="M12 3v18M7.5 8h9"></path><circle cx="12" cy="12" r="10"></circle></svg>',
+    'The Book of Life': '<svg viewBox="0 0 24 24"><path d="M5 4.5A2.5 2.5 0 0 1 7.5 2H20v18H7.5A2.5 2.5 0 0 1 5 17.5v-13Z"></path><path d="M5 17a2 2 0 0 1 2-2h13M9 7h7m-7 4h7"></path></svg>',
+    'A New Beginning': '<svg viewBox="0 0 24 24"><path d="M12 3v3m0 12v3M3 12h3m12 0h3"></path><path d="m5.6 5.6 2.1 2.1m8.6 8.6 2.1 2.1m0-12.8-2.1 2.1m-8.6 8.6-2.1 2.1"></path><circle cx="12" cy="12" r="4"></circle></svg>',
+    'Following Jesus': '<svg viewBox="0 0 24 24"><path d="M5 12h14m-6-6 6 6-6 6"></path><path d="M4 5v14"></path></svg>'
+  };
+  let prayerSections = [];
+  let prayerForYou = '';
+  let prayerSessionId = '';
+  let mode = null;
+  let sentenceIndex = 0;
+  let isPaused = false;
+  let textFallback = false;
+  let recognition = null;
+  let voiceAdvanceTimer = null;
+  let recognitionRestartTimer = null;
+  let silenceTimer = null;
+  let silenceReminderShown = false;
+  let microphoneUnavailable = false;
+  let speechRequestId = 0;
+  let speechAudio = null;
+  let speechObjectUrl = null;
+  let signedInUser = null;
+  let selectedPhotoUrl = null;
+  let uploadedPhotoUrl = null;
+  let photoChoiceMade = false;
+  let cardBlob = null;
+
+  function setStatus(message) {
+    statusElement.textContent = message;
+  }
+
+  function stopVoice() {
+    speechRequestId += 1;
+    if (voiceAdvanceTimer) {
+      clearTimeout(voiceAdvanceTimer);
+      voiceAdvanceTimer = null;
+    }
+    if (recognitionRestartTimer) {
+      clearTimeout(recognitionRestartTimer);
+      recognitionRestartTimer = null;
+    }
+    if (silenceTimer) {
+      clearTimeout(silenceTimer);
+      silenceTimer = null;
+    }
+    if (recognition) {
+      recognition.onresult = null;
+      recognition.onerror = null;
+      recognition.onend = null;
+      try { recognition.abort(); } catch {}
+      recognition = null;
+    }
+    if (speechAudio) {
+      speechAudio.onended = null;
+      speechAudio.onerror = null;
+      speechAudio.pause();
+      speechAudio.src = '';
+      speechAudio = null;
+    }
+    if (speechObjectUrl) {
+      URL.revokeObjectURL(speechObjectUrl);
+      speechObjectUrl = null;
+    }
+    if ('speechSynthesis' in window) window.speechSynthesis.cancel();
+  }
+
+  function animateSentence(text) {
+    sentenceElement.replaceChildren();
+    const line = document.createElement('span');
+    line.className = 'sentence-line';
+    let wordIndex = 0;
+    for (const token of text.split(/(\s+)/)) {
+      if (!token) continue;
+      if (/^\s+$/.test(token)) {
+        line.append(document.createTextNode(token));
+        continue;
+      }
+      const word = document.createElement('span');
+      word.className = 'sentence-word';
+      word.style.setProperty('--word-delay', `${Math.min(wordIndex * 38, 380)}ms`);
+      word.textContent = token;
+      line.append(word);
+      wordIndex += 1;
+    }
+    sentenceElement.append(line);
+    sentenceElement.classList.remove('is-animating');
+    void sentenceElement.offsetWidth;
+    sentenceElement.classList.add('is-animating');
+  }
+
+  function resetSilenceTimer() {
+    if (silenceTimer) clearTimeout(silenceTimer);
+    silenceReminderShown = false;
+    silenceTimer = setTimeout(() => {
+      silenceTimer = null;
+      if (!mode || isPaused || textFallback || microphoneUnavailable) return;
+      silenceReminderShown = true;
+      setStatus('I have not heard your voice for five minutes. When you are ready, please say this line aloud. I will keep listening.');
+    }, 5 * 60 * 1000);
+  }
+
+  function showListeningStatus() {
+    setStatus(silenceReminderShown
+      ? 'I have not heard your voice for five minutes. When you are ready, please say this line aloud. I will keep listening.'
+      : mode === 'voice'
+        ? 'Listening now. Repeat the spoken line when you are ready.'
+        : 'Listening now. Read this line aloud when you are ready.');
+  }
+
+  function renderProgress() {
+    const total = prayerSections.length;
+    const percent = Math.round(((sentenceIndex + 1) / total) * 100);
+    progressElement.max = total;
+    progressElement.value = sentenceIndex + 1;
+    stepLabel.textContent = `Sentence ${sentenceIndex + 1} of ${total}`;
+    progressPercent.textContent = `${percent}%`;
+    pauseButton.innerHTML = isPaused
+      ? '<svg class="button-icon" viewBox="0 0 24 24"><path d="m8 5 11 7-11 7V5Z"></path></svg> Resume'
+      : '<svg class="button-icon" viewBox="0 0 24 24"><path d="M8 5v14m8-14v14"></path></svg> Pause';
+  }
+
+  function startListening() {
+    if (!mode || isPaused || textFallback) return;
+    if (recognitionRestartTimer) {
+      clearTimeout(recognitionRestartTimer);
+      recognitionRestartTimer = null;
+    }
+    if (!recognitionConstructor) {
+      microphoneUnavailable = true;
+      if (silenceTimer) {
+        clearTimeout(silenceTimer);
+        silenceTimer = null;
+      }
+      fallbackButton.hidden = false;
+      setStatus('Voice recognition is unavailable here. You can read the complete prayer without a microphone.');
+      return;
+    }
+
+    try {
+      if (recognition) {
+        recognition.onresult = null;
+        recognition.onerror = null;
+        recognition.onend = null;
+        try { recognition.abort(); } catch {}
+        recognition = null;
+      }
+      microphoneUnavailable = false;
+      if (!silenceTimer && !silenceReminderShown) resetSilenceTimer();
+      recognition = new recognitionConstructor();
+      recognition.lang = 'en-US';
+      recognition.continuous = true;
+      recognition.interimResults = true;
+      recognition.maxAlternatives = 1;
+      let accepted = false;
+      recognition.onresult = event => {
+        const heardSpeech = Array.from(event.results || []).some(result =>
+          Boolean(result[0]?.transcript?.trim())
+        );
+        if (heardSpeech) {
+          const reminderWasShown = silenceReminderShown;
+          resetSilenceTimer();
+          if (reminderWasShown) showListeningStatus();
+        }
+        const result = event.results?.[event.resultIndex];
+        if (!result?.isFinal || accepted) return;
+        const transcript = result[0]?.transcript || '';
+        if (prayer.isSentenceRecognized(prayerSections[sentenceIndex].sentence, transcript)) {
+          accepted = true;
+          fallbackButton.hidden = true;
+          setStatus('Well said. Moving gently to the next line…');
+          voiceAdvanceTimer = setTimeout(() => {
+            voiceAdvanceTimer = null;
+            advance();
+          }, 650);
+        } else {
+          setStatus('I did not quite catch that line. Please say it again when you are ready; I am listening.');
+        }
+      };
+      recognition.onerror = event => {
+        const permissionError = ['not-allowed', 'service-not-allowed', 'audio-capture'].includes(event.error);
+        if (permissionError) {
+          microphoneUnavailable = true;
+          if (silenceTimer) {
+            clearTimeout(silenceTimer);
+            silenceTimer = null;
+          }
+          fallbackButton.hidden = false;
+          setStatus('Microphone access is unavailable. You can read the complete prayer without a microphone.');
+        } else if (event.error !== 'no-speech') {
+          setStatus('I am reconnecting to your microphone. Please keep speaking when you are ready.');
+        }
+      };
+      recognition.onend = () => {
+        recognition = null;
+        if (!isPaused && mode && !textFallback && !microphoneUnavailable && !voiceAdvanceTimer) {
+          recognitionRestartTimer = setTimeout(() => {
+            recognitionRestartTimer = null;
+            startListening();
+          }, 600);
+        }
+      };
+      showListeningStatus();
+      recognition.start();
+    } catch (error) {
+      console.error('[salvation] Could not start browser speech recognition:', error);
+      microphoneUnavailable = true;
+      if (silenceTimer) {
+        clearTimeout(silenceTimer);
+        silenceTimer = null;
+      }
+      fallbackButton.hidden = false;
+      setStatus('Voice recognition could not start. You can read the complete prayer without a microphone.');
+    }
+  }
+
+  function speakWithBrowser(text, onEnd) {
+    if (!('speechSynthesis' in window) || typeof SpeechSynthesisUtterance === 'undefined') {
+      setStatus('Spoken audio is not available. Read the line above and repeat it aloud.');
+      if (onEnd) startListening();
+      return;
+    }
+    const utterance = new SpeechSynthesisUtterance(text);
+    const voices = window.speechSynthesis.getVoices();
+    const englishVoices = voices.filter(voice => /^en(-|_)/i.test(voice.lang));
+    const preferredVoice = englishVoices.find(voice => /aria|jenny|samantha|google us english|natural/i.test(voice.name))
+      || englishVoices.find(voice => /united states|united kingdom/i.test(voice.name))
+      || englishVoices[0];
+    if (preferredVoice) utterance.voice = preferredVoice;
+    utterance.lang = preferredVoice?.lang || 'en-US';
+    utterance.rate = 0.88;
+    utterance.pitch = 1;
+    utterance.onend = onEnd;
+    utterance.onerror = () => {
+      setStatus('Spoken audio is unavailable. Read the line above and repeat it aloud.');
+      if (onEnd) startListening();
+    };
+    window.speechSynthesis.speak(utterance);
+  }
+
+  async function playGeneratedSpeech(text, onEnd) {
+    stopVoice();
+    const requestId = speechRequestId;
+    try {
+      const response = await fetch(`${apiBase}/api/salvation/speech`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ sessionId: prayerSessionId, text })
+      });
+      if (!response.ok) throw new Error('Spoken prayer audio could not be prepared.');
+      const audioBlob = await response.blob();
+      if (requestId !== speechRequestId || (onEnd && (isPaused || !mode))) return;
+      speechObjectUrl = URL.createObjectURL(audioBlob);
+      speechAudio = new Audio(speechObjectUrl);
+      speechAudio.onended = () => {
+        if (speechObjectUrl) URL.revokeObjectURL(speechObjectUrl);
+        speechObjectUrl = null;
+        speechAudio = null;
+        if (onEnd) onEnd();
+      };
+      speechAudio.onerror = () => {
+        if (requestId !== speechRequestId) return;
+        stopVoice();
+        speakWithBrowser(text, onEnd);
+      };
+      await speechAudio.play();
+    } catch (error) {
+      console.warn('[salvation] OpenAI speech unavailable; using browser speech:', error);
+      speakWithBrowser(text, onEnd);
+    }
+  }
+
+  function renderSentence() {
+    const section = prayerSections[sentenceIndex];
+    sectionTitleElement.textContent = section.title;
+    animateSentence(section.sentence);
+    renderProgress();
+    pauseButton.hidden = false;
+    replayButton.hidden = false;
+    finishReadingButton.hidden = true;
+    fallbackButton.hidden = !recognitionConstructor;
+    if (mode === 'voice' && !textFallback && !isPaused) {
+      setStatus('Listen to the prayer, then repeat the line aloud.');
+      void playGeneratedSpeech(section.sentence, startListening);
+    } else if (!isPaused && mode) {
+      startListening();
+    }
+  }
+
+  function showCompletion() {
+    stopVoice();
+    flow.hidden = true;
+    previewContainer.hidden = true;
+    completion.hidden = false;
+    prayerForYouElement.textContent = prayerForYou;
+    void generateCard();
+    completion.scrollIntoView({ behavior: 'smooth', block: 'center' });
+  }
+
+  function advance() {
+    if (isPaused) return;
+    if (sentenceIndex + 1 >= prayerSections.length) {
+      showCompletion();
+      return;
+    }
+    sentenceIndex += 1;
+    renderSentence();
+  }
+
+  function beginPrayer(selectedMode) {
+    stopVoice();
+    mode = selectedMode;
+    sentenceIndex = 0;
+    isPaused = false;
+    textFallback = false;
+    silenceReminderShown = false;
+    microphoneUnavailable = false;
+    modeChoices.hidden = true;
+    previewContainer.hidden = true;
+    completion.hidden = true;
+    flow.hidden = false;
+    sentenceElement.hidden = false;
+    sectionTitleElement.hidden = false;
+    progressElement.hidden = false;
+    document.querySelector('.progress-row').hidden = false;
+    fallbackButton.hidden = !recognitionConstructor;
+    modeLabel.textContent = mode === 'voice' ? 'Listen & repeat' : 'Read & repeat';
+    renderSentence();
+    flow.scrollIntoView({ behavior: 'smooth', block: 'center' });
+  }
+
+  function exitPrayer() {
+    stopVoice();
+    mode = null;
+    sentenceIndex = 0;
+    isPaused = false;
+    textFallback = false;
+    silenceReminderShown = false;
+    microphoneUnavailable = false;
+    flow.hidden = true;
+    completion.hidden = true;
+    modeChoices.hidden = false;
+    previewContainer.hidden = false;
+    sentenceElement.hidden = false;
+    sectionTitleElement.hidden = false;
+    progressElement.hidden = false;
+    document.querySelector('.progress-row').hidden = false;
+    setStatus('');
+    modeChoices.scrollIntoView({ behavior: 'smooth', block: 'center' });
+  }
+
+  function useTextFallback() {
+    stopVoice();
+    textFallback = true;
+    isPaused = false;
+    previewContainer.hidden = false;
+    sentenceElement.hidden = true;
+    sectionTitleElement.hidden = true;
+    progressElement.hidden = true;
+    document.querySelector('.progress-row').hidden = true;
+    pauseButton.hidden = true;
+    replayButton.hidden = true;
+    fallbackButton.hidden = true;
+    finishReadingButton.hidden = false;
+    setStatus('Take your time with the complete prayer above. When you have finished, continue whenever you are ready.');
+  }
+
+  async function loadPrayer() {
+    prayerLoading.hidden = false;
+    prayerLoadError.hidden = true;
+    modeChoices.hidden = true;
+    previewContainer.setAttribute('aria-busy', 'true');
+    try {
+      const response = await fetch(`${apiBase}/api/salvation/prayer`, { method: 'POST' });
+      const payload = await response.json();
+      if (!response.ok) throw new Error(payload.error || 'Could not prepare your prayer.');
+      if (!Array.isArray(payload.steps) || payload.steps.length !== 6
+        || payload.steps.some(step => typeof step.title !== 'string' || typeof step.sentence !== 'string')
+        || typeof payload.prayerForYou !== 'string'
+        || typeof payload.sessionId !== 'string') {
+        throw new Error('The prayer service returned an unexpected response.');
+      }
+
+      prayerSections = payload.steps;
+      prayerForYou = payload.prayerForYou;
+      prayerSessionId = payload.sessionId;
+      previewList.replaceChildren();
+      for (const section of prayerSections) {
+        const item = document.createElement('li');
+        const icon = document.createElement('span');
+        icon.className = 'section-icon';
+        icon.setAttribute('aria-hidden', 'true');
+        icon.innerHTML = previewIcons[section.title] || previewIcons['Following Jesus'];
+        const content = document.createElement('div');
+        const heading = document.createElement('strong');
+        heading.textContent = section.title;
+        const sentence = document.createElement('p');
+        sentence.textContent = section.sentence;
+        content.append(heading, sentence);
+        item.append(icon, content);
+        previewList.append(item);
+      }
+      prayerLoading.hidden = true;
+      prayerLoadError.hidden = true;
+      previewList.hidden = false;
+      modeChoices.hidden = false;
+      previewContainer.setAttribute('aria-busy', 'false');
+    } catch (error) {
+      console.error('[salvation] Could not load an original prayer:', error);
+      prayerLoading.hidden = true;
+      prayerLoadError.hidden = false;
+      prayerLoadErrorMessage.textContent = error.message || 'Could not prepare your prayer right now.';
+      previewContainer.setAttribute('aria-busy', 'false');
+    }
+  }
+
+  function loadDiscordProfile() {
+    let token = null;
+    try { token = window.sessionStorage.getItem('jesusbot-dashboard-token'); } catch {}
+    if (!token || !apiBase) {
+      useDiscordPhotoButton.disabled = true;
+      photoStatus.textContent = 'Sign in on the JesusBot home page to use your Discord profile picture, or choose another photo.';
+      return;
+    }
+
+    fetch(`${apiBase}/api/auth/me`, { headers: { Authorization: `Bearer ${token}` } })
+      .then(async response => {
+        if (!response.ok) throw new Error('Could not load your Discord profile.');
+        return response.json();
+      })
+      .then(user => {
+        signedInUser = user;
+        useDiscordPhotoButton.disabled = false;
+        if (!photoChoiceMade && user.avatar) {
+          const extension = user.avatar.startsWith('a_') ? 'gif' : 'png';
+          selectedPhotoUrl = `https://cdn.discordapp.com/avatars/${encodeURIComponent(user.id)}/${encodeURIComponent(user.avatar)}.${extension}?size=512`;
+          photoStatus.textContent = 'Your Discord profile picture is selected by default. Change it anytime below.';
+          if (!completion.hidden) generateCard();
+        } else if (!photoChoiceMade) {
+          selectedPhotoUrl = null;
+          photoStatus.textContent = 'No Discord profile photo is set. You can choose a picture or continue without one.';
+          if (!completion.hidden) generateCard();
+        }
+      })
+      .catch(error => {
+        useDiscordPhotoButton.disabled = true;
+        photoStatus.textContent = `${error.message} You can still choose a picture or continue without one.`;
+      });
+  }
+
+  function loadImage(source, crossOrigin = false) {
+    return new Promise((resolve, reject) => {
+      const image = new Image();
+      if (crossOrigin) image.crossOrigin = 'anonymous';
+      image.onload = () => resolve(image);
+      image.onerror = () => reject(new Error('Could not load the selected image.'));
+      image.src = source;
+    });
+  }
+
+  function drawWrappedText(ctx, text, x, y, maxWidth, lineHeight) {
+    const words = text.split(/\s+/);
+    let line = '';
+    const lines = [];
+    for (const word of words) {
+      const candidate = line ? `${line} ${word}` : word;
+      if (line && ctx.measureText(candidate).width > maxWidth) {
+        lines.push(line);
+        line = word;
+      } else {
+        line = candidate;
+      }
+    }
+    if (line) lines.push(line);
+    lines.forEach((value, index) => ctx.fillText(value, x, y + index * lineHeight));
+    return lines.length;
+  }
+
+  async function generateCard() {
+    const width = canvas.width;
+    const height = canvas.height;
+    context.clearRect(0, 0, width, height);
+    context.fillStyle = '#f7f5ef';
+    context.fillRect(0, 0, width, height);
+
+    context.fillStyle = '#153a35';
+    context.fillRect(0, 0, width, 330);
+    context.fillStyle = 'rgba(215,166,78,.17)';
+    context.beginPath();
+    context.arc(width - 30, 45, 205, 0, Math.PI * 2);
+    context.fill();
+    context.fillStyle = '#e5c777';
+    context.font = '700 24px "Segoe UI", sans-serif';
+    context.textAlign = 'center';
+    context.fillText('A PERSONAL MOMENT OF FAITH', width / 2, 72);
+    context.fillStyle = '#fffdf6';
+    context.font = '700 54px "Playfair Display", Georgia, serif';
+    const titleLines = drawWrappedText(context, 'I HAVE GIVEN MY LIFE TO CHRIST', width / 2, 154, width - 150, 68);
+    const photoTop = titleLines > 1 ? 390 : 340;
+    const photoSize = 380;
+    const photoX = (width - photoSize) / 2;
+    const photoY = photoTop;
+
+    if (selectedPhotoUrl) {
+      try {
+        const image = await loadImage(
+          selectedPhotoUrl,
+          selectedPhotoUrl.startsWith('https://cdn.discordapp.com/')
+        );
+        context.save();
+        context.beginPath();
+        context.arc(width / 2, photoY + photoSize / 2, photoSize / 2, 0, Math.PI * 2);
+        context.clip();
+        const scale = Math.max(photoSize / image.width, photoSize / image.height);
+        const imageWidth = image.width * scale;
+        const imageHeight = image.height * scale;
+        context.drawImage(image, (width - imageWidth) / 2, photoY + (photoSize - imageHeight) / 2, imageWidth, imageHeight);
+        context.restore();
+        context.strokeStyle = '#d7a64e';
+        context.lineWidth = 9;
+        context.beginPath();
+        context.arc(width / 2, photoY + photoSize / 2, photoSize / 2 + 5, 0, Math.PI * 2);
+        context.stroke();
+      } catch (error) {
+        console.warn('[salvation] Could not use the selected card photo:', error);
+        selectedPhotoUrl = null;
+        photoStatus.textContent = 'That photo could not be loaded for the card. Choose a different picture or continue without one.';
+        return generateCard();
+      }
+    } else {
+      context.fillStyle = '#e6eee8';
+      context.beginPath();
+      context.arc(width / 2, photoY + photoSize / 2, photoSize / 2, 0, Math.PI * 2);
+      context.fill();
+      context.fillStyle = '#287c73';
+      context.font = '700 150px "Playfair Display", Georgia, serif';
+      context.textAlign = 'center';
+      context.fillText('✝', width / 2, photoY + photoSize / 2 + 52);
+    }
+
+    const displayName = signedInUser?.global_name || signedInUser?.username || 'A beloved child of God';
+    context.fillStyle = '#19332f';
+    context.font = '700 48px "Playfair Display", Georgia, serif';
+    context.textAlign = 'center';
+    drawWrappedText(context, displayName, width / 2, photoY + photoSize + 80, width - 140, 58);
+    context.fillStyle = '#63756a';
+    context.font = '24px "Segoe UI", sans-serif';
+    context.fillText(new Date().toLocaleDateString(undefined, {
+      year: 'numeric',
+      month: 'long',
+      day: 'numeric'
+    }), width / 2, photoY + photoSize + 153);
+
+    context.fillStyle = '#d7a64e';
+    context.fillRect(120, photoY + photoSize + 190, width - 240, 2);
+    context.fillStyle = '#355449';
+    context.font = 'italic 31px "Playfair Display", Georgia, serif';
+    context.fillText('“We love him, because he first loved us.”', width / 2, photoY + photoSize + 245);
+    context.fillStyle = '#78857c';
+    context.font = '700 20px "Segoe UI", sans-serif';
+    context.fillText('1 JOHN 4:19', width / 2, photoY + photoSize + 285);
+
+    try {
+      const logo = await loadImage('assets/images/Jesusbot.jpg');
+      const logoSize = 64;
+      context.save();
+      context.beginPath();
+      context.arc(width / 2, height - 79, logoSize / 2, 0, Math.PI * 2);
+      context.clip();
+      context.drawImage(logo, width / 2 - logoSize / 2, height - 79 - logoSize / 2, logoSize, logoSize);
+      context.restore();
+      context.fillStyle = '#153a35';
+      context.font = '700 23px "Segoe UI", sans-serif';
+      context.textAlign = 'left';
+      context.fillText('JesusBot', width / 2 + 48, height - 72);
+      context.fillStyle = '#7b877e';
+      context.font = '18px "Segoe UI", sans-serif';
+      context.fillText('Faith & community', width / 2 + 48, height - 45);
+    } catch (error) {
+      console.warn('[salvation] JesusBot card logo could not be loaded:', error);
+      context.fillStyle = '#153a35';
+      context.font = '700 24px "Segoe UI", sans-serif';
+      context.textAlign = 'center';
+      context.fillText('JesusBot · Faith & community', width / 2, height - 55);
+    }
+
+    cardBlob = await new Promise(resolve => canvas.toBlob(resolve, 'image/png'));
+    if (!cardBlob) {
+      photoStatus.textContent = 'The card preview could not be created in this browser.';
+      return;
+    }
+    shareButton.disabled = false;
+  }
+
+  document.getElementById('prayer-text-mode').addEventListener('click', () => beginPrayer('text'));
+  document.getElementById('prayer-voice-mode').addEventListener('click', () => beginPrayer('voice'));
+  document.getElementById('prayer-exit').addEventListener('click', exitPrayer);
+  replayButton.addEventListener('click', () => {
+    if (isPaused) return;
+    if (mode === 'voice') {
+      void playGeneratedSpeech(prayerSections[sentenceIndex].sentence, startListening);
+    } else {
+      startListening();
+      setStatus('Read the highlighted line aloud when you are ready.');
+    }
+  });
+  pauseButton.addEventListener('click', () => {
+    isPaused = !isPaused;
+    if (isPaused) {
+      stopVoice();
+      setStatus('Paused. Resume whenever you are ready.');
+    } else {
+      setStatus('');
+      silenceReminderShown = false;
+      renderSentence();
+    }
+    renderProgress();
+  });
+  fallbackButton.addEventListener('click', useTextFallback);
+  finishReadingButton.addEventListener('click', showCompletion);
+  document.getElementById('retry-prayer').addEventListener('click', () => {
+    previewList.hidden = true;
+    void loadPrayer();
+  });
+  hearPrayerForYouButton.addEventListener('click', () => {
+    hearPrayerForYouButton.disabled = true;
+    hearPrayerForYouButton.textContent = 'Preparing spoken prayer…';
+    void playGeneratedSpeech(prayerForYou, () => {
+      hearPrayerForYouButton.disabled = false;
+      hearPrayerForYouButton.innerHTML = '<svg class="button-icon" viewBox="0 0 24 24"><path d="M4 10v4h4l5 4V6l-5 4H4Z"></path><path d="M17 9a5 5 0 0 1 0 6m2-9a9 9 0 0 1 0 12"></path></svg>Hear this prayer';
+    });
+  });
+  useDiscordPhotoButton.addEventListener('click', () => {
+    photoChoiceMade = true;
+    if (!signedInUser?.avatar) {
+      selectedPhotoUrl = null;
+      photoStatus.textContent = 'No Discord profile photo is available. You can choose a picture or continue without one.';
+    } else {
+      const extension = signedInUser.avatar.startsWith('a_') ? 'gif' : 'png';
+      selectedPhotoUrl = `https://cdn.discordapp.com/avatars/${encodeURIComponent(signedInUser.id)}/${encodeURIComponent(signedInUser.avatar)}.${extension}?size=512`;
+      photoStatus.textContent = 'Using your Discord profile picture. It stays in this browser until you save or share the card.';
+    }
+    generateCard();
+  });
+  document.getElementById('photo-none').addEventListener('click', () => {
+    photoChoiceMade = true;
+    selectedPhotoUrl = null;
+    photoStatus.textContent = 'Previewing the card without a photograph.';
+    generateCard();
+  });
+  photoUpload.addEventListener('change', () => {
+    const file = photoUpload.files?.[0];
+    if (!file) return;
+    if (!file.type.startsWith('image/')) {
+      photoStatus.textContent = 'Choose an image file to use on the card.';
+      photoUpload.value = '';
+      return;
+    }
+    if (file.size > 8 * 1024 * 1024) {
+      photoStatus.textContent = 'Please choose an image smaller than 8 MB.';
+      photoUpload.value = '';
+      return;
+    }
+    photoChoiceMade = true;
+    if (uploadedPhotoUrl) URL.revokeObjectURL(uploadedPhotoUrl);
+    uploadedPhotoUrl = URL.createObjectURL(file);
+    selectedPhotoUrl = uploadedPhotoUrl;
+    photoStatus.textContent = 'Using your selected photo. It is not uploaded to JesusBot.';
+    generateCard();
+  });
+  saveButton.addEventListener('click', () => {
+    if (!cardBlob) return;
+    const url = URL.createObjectURL(cardBlob);
+    const link = document.createElement('a');
+    link.href = url;
+    link.download = 'my-salvation-card.png';
+    link.click();
+    URL.revokeObjectURL(url);
+  });
+  shareButton.addEventListener('click', async () => {
+    if (!cardBlob) return;
+    const file = new File([cardBlob], 'my-salvation-card.png', { type: 'image/png' });
+    if (!navigator.share || !navigator.canShare?.({ files: [file] })) {
+      photoStatus.textContent = 'Sharing is not supported here. Save the card to share it yourself.';
+      return;
+    }
+    try {
+      await navigator.share({
+        title: 'My Salvation Card',
+        text: 'A personal moment of faith.',
+        files: [file]
+      });
+    } catch (error) {
+      if (error.name !== 'AbortError') {
+        photoStatus.textContent = 'The card could not be shared. You can still save it and share it yourself.';
+      }
+    }
+  });
+
+  loadPrayer();
+  loadDiscordProfile();
+  window.addEventListener('pagehide', () => {
+    stopVoice();
+    if (uploadedPhotoUrl) URL.revokeObjectURL(uploadedPhotoUrl);
+  });
+})();

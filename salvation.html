@@ -1,0 +1,497 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#153a35">
+  <meta name="description" content="Explore a personal, optional salvation prayer in text or voice-guided mode.">
+  <meta name="jesusbot-api-url" content="http://localhost:3001">
+  <title>Give your life to Christ | JesusBot</title>
+  <style>
+    @font-face {
+      font-family: "Playfair Display";
+      src: url("assets/fonts/PlayfairDisplay-Regular.ttf") format("truetype");
+      font-display: swap;
+      font-weight: 400;
+    }
+
+    @font-face {
+      font-family: "Playfair Display";
+      src: url("assets/fonts/PlayfairDisplay-Bold.ttf") format("truetype");
+      font-display: swap;
+      font-weight: 700;
+    }
+
+    @font-face {
+      font-family: "EB Garamond";
+      src: url("assets/fonts/EBGaramond-Regular.ttf") format("truetype");
+      font-display: swap;
+      font-weight: 400;
+    }
+
+    @font-face {
+      font-family: "EB Garamond";
+      src: url("assets/fonts/EBGaramond-SemiBold.ttf") format("truetype");
+      font-display: swap;
+      font-weight: 600;
+    }
+
+    :root {
+      color-scheme: light;
+      font-family: "Segoe UI", system-ui, sans-serif;
+      color: #19332f;
+      background: #f7f5ef;
+      font-synthesis: none;
+      text-rendering: optimizeLegibility;
+      -webkit-font-smoothing: antialiased;
+      --forest: #153a35;
+      --green: #287c73;
+      --gold: #d7a64e;
+      --muted: #6b7973;
+    }
+
+    * { box-sizing: border-box; }
+    [hidden] { display: none !important; }
+    body {
+      min-width: 320px;
+      min-height: 100vh;
+      margin: 0;
+      background:
+        radial-gradient(ellipse at 92% 9%, rgba(215, 166, 78, .12), transparent 25rem),
+        #f7f5ef;
+    }
+    a { color: inherit; text-decoration: none; }
+    button { font: inherit; }
+
+    .site-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      padding: 13px clamp(18px, 5vw, 72px);
+      background: var(--forest);
+      color: #fffdf8;
+    }
+    .brand { display: flex; align-items: center; gap: 11px; }
+    .brand img {
+      width: 40px;
+      height: 40px;
+      border: 2px solid rgba(255,255,255,.72);
+      border-radius: 50%;
+      object-fit: cover;
+    }
+    .brand strong {
+      display: block;
+      font-family: "Playfair Display", Georgia, serif;
+      font-size: 17px;
+    }
+    .brand small {
+      display: block;
+      margin-top: 2px;
+      color: #b7ccc2;
+      font-size: 9px;
+      letter-spacing: .11em;
+      text-transform: uppercase;
+    }
+    .back-link {
+      padding: 9px 13px;
+      border: 1px solid rgba(255,255,255,.25);
+      border-radius: 999px;
+      color: #f8f3e8;
+      font-size: 11px;
+      font-weight: 700;
+    }
+    .back-link:hover { background: rgba(255,255,255,.1); }
+
+    main { max-width: 1040px; margin: 0 auto; padding: 34px 22px 65px; }
+    .hero {
+      position: relative;
+      isolation: isolate;
+      display: grid;
+      min-height: clamp(280px, 35vw, 390px);
+      align-items: end;
+      overflow: hidden;
+      padding: clamp(26px, 5vw, 48px);
+      border: 1px solid rgba(255,255,255,.25);
+      border-radius: 26px;
+      background-color: #1c2822;
+      background-image:
+        linear-gradient(90deg, rgba(8,19,17,.88), rgba(8,19,17,.54) 58%, rgba(8,19,17,.08)),
+        linear-gradient(0deg, rgba(8,19,17,.48), transparent 65%),
+        url("assets/images/close-up-jesus-looking-world.jpg");
+      background-position: center, center, 50% 47%;
+      background-size: cover;
+      box-shadow: 0 24px 60px rgba(34,62,50,.16);
+      animation: hero-arrive .8s both;
+    }
+    .hero-copy { max-width: 680px; color: #fffdf6; }
+    .eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 12px;
+      border: 1px solid rgba(255,255,255,.3);
+      border-radius: 999px;
+      background: rgba(255,255,255,.09);
+      color: #f3d996;
+      font-size: 9px;
+      font-weight: 800;
+      letter-spacing: .14em;
+      text-transform: uppercase;
+      backdrop-filter: blur(8px);
+    }
+    h1 {
+      margin: 18px 0 11px;
+      font-family: "Playfair Display", Georgia, serif;
+      font-size: clamp(39px, 6vw, 68px);
+      font-weight: 400;
+      letter-spacing: -.05em;
+      line-height: 1;
+      text-wrap: balance;
+    }
+    .hero-copy p {
+      max-width: 570px;
+      margin: 0;
+      color: rgba(255,253,246,.84);
+      font-size: 14px;
+      line-height: 1.75;
+    }
+
+    .prayer-panel {
+      margin-top: 23px;
+      padding: clamp(20px, 4vw, 38px);
+      border: 1px solid #e6e3d8;
+      border-radius: 23px;
+      background:
+        radial-gradient(circle at 100% 0, rgba(215,166,78,.11), transparent 18rem),
+        rgba(255,255,255,.91);
+      box-shadow: 0 18px 48px rgba(34,62,50,.07);
+      animation: panel-arrive .7s .12s both;
+    }
+    .panel-heading { display: flex; align-items: flex-start; gap: 14px; margin-bottom: 23px; }
+    .cross-mark {
+      display: grid;
+      width: 46px;
+      height: 46px;
+      flex: 0 0 46px;
+      place-items: center;
+      border: 1px solid #ecdcb6;
+      border-radius: 15px;
+      background: #fbf2df;
+      color: #966c21;
+    }
+    .cross-mark svg { width: 24px; height: 24px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; }
+    .panel-heading h2 {
+      margin: 0;
+      color: #19332f;
+      font-family: "Playfair Display", Georgia, serif;
+      font-size: clamp(24px, 3vw, 32px);
+      font-weight: 400;
+    }
+    .panel-heading p { margin: 6px 0 0; color: var(--muted); font-size: 12px; line-height: 1.65; }
+
+    .prayer-modes { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 13px; }
+    .prayer-mode {
+      display: grid;
+      grid-template-columns: auto minmax(0,1fr) auto;
+      align-items: center;
+      gap: 14px;
+      min-height: 108px;
+      padding: 17px;
+      border: 1px solid #e4e6dc;
+      border-radius: 17px;
+      background: rgba(255,255,255,.88);
+      color: #203d35;
+      cursor: pointer;
+      text-align: left;
+      transition: transform .2s ease, box-shadow .2s ease, border-color .2s ease;
+    }
+    .prayer-mode:hover { transform: translateY(-3px); border-color: #bfd5c7; box-shadow: 0 13px 28px rgba(34,62,50,.09); }
+    .prayer-mode:focus-visible, .prayer-button:focus-visible, .photo-option:focus-visible { outline: 3px solid rgba(40,124,115,.45); outline-offset: 3px; }
+    .mode-icon {
+      display: grid;
+      width: 45px;
+      height: 45px;
+      place-items: center;
+      border: 1px solid #dce8df;
+      border-radius: 14px;
+      background: #eaf3ed;
+      color: #287c73;
+    }
+    .mode-icon.voice { border-color: #ecdcb6; background: #fbf2df; color: #966c21; }
+    .mode-icon svg { width: 24px; height: 24px; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
+    .mode-copy strong { display: block; font-family: "Playfair Display", Georgia, serif; font-size: 16px; }
+    .mode-copy span { display: block; margin-top: 5px; color: #718078; font-size: 10px; line-height: 1.55; }
+    .mode-arrow { color: #9a7a3d; font-size: 20px; }
+    .mode-arrow svg { width:20px; height:20px; fill:none; stroke:currentColor; stroke-width:1.8; stroke-linecap:round; stroke-linejoin:round; }
+    .privacy-note { margin: 15px 0 0; color: #78857c; font-size: 10px; line-height: 1.6; }
+
+    .prayer-preview {
+      margin: 22px 0;
+      padding: clamp(20px,3vw,30px);
+      border: 1px solid #dfe8df;
+      border-radius: 19px;
+      background:
+        radial-gradient(ellipse at 100% 0, rgba(215,166,78,.15), transparent 20rem),
+        linear-gradient(145deg,#f5f8f3,#edf3ed);
+      box-shadow: inset 0 1px 0 rgba(255,255,255,.9), 0 10px 24px rgba(34,62,50,.04);
+    }
+    .preview-heading { display:flex; align-items:center; gap:12px; margin-bottom:16px; }
+    .preview-heading h3 {
+      margin:0;
+      color:#19332f;
+      font-family:"Playfair Display",Georgia,serif;
+      font-size:clamp(22px,3vw,29px);
+      font-weight:400;
+    }
+    .preview-heading p { margin:4px 0 0; color:#6b7973; font-size:11px; }
+    .preview-icon, .section-icon {
+      display:grid;
+      flex:0 0 auto;
+      place-items:center;
+      border:1px solid #eadbb8;
+      border-radius:14px;
+      background:linear-gradient(145deg,#fffaf0,#f6ebd0);
+      color:#946a24;
+    }
+    .preview-icon { width:43px; height:43px; }
+    .section-icon { width:37px; height:37px; border-radius:12px; }
+    .preview-icon svg, .section-icon svg, .mode-icon svg, .button-icon {
+      width:21px;
+      height:21px;
+      fill:none;
+      stroke:currentColor;
+      stroke-width:1.75;
+      stroke-linecap:round;
+      stroke-linejoin:round;
+    }
+    .preview-list { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:10px; margin:0; padding:0; list-style:none; }
+    .preview-list li {
+      display:grid;
+      grid-template-columns:auto minmax(0,1fr);
+      align-items:start;
+      gap:11px;
+      padding:13px;
+      border:1px solid rgba(208,220,210,.8);
+      border-radius:14px;
+      background:rgba(255,255,255,.78);
+      transition:transform .25s ease, box-shadow .25s ease, border-color .25s ease;
+    }
+    .preview-list li:hover { transform:translateY(-2px); border-color:#c4d6c9; box-shadow:0 8px 18px rgba(34,62,50,.07); }
+    .preview-list strong { display:block; margin:1px 0 4px; color:#27463d; font-size:11px; }
+    .preview-list p { margin:0; color:#4e6258; font-family:"EB Garamond",Georgia,serif; font-size:17px; line-height:1.42; }
+    .preview-note { margin:14px 0 0; color:#758278; font-size:10px; line-height:1.6; }
+    .prayer-loading { display:flex; align-items:center; gap:10px; min-height:50px; color:#64766a; font-size:12px; }
+    .loading-mark { width:18px; height:18px; border:2px solid #dce8df; border-top-color:#287c73; border-radius:50%; animation:spin .85s linear infinite; }
+
+    .prayer-flow, .completion { margin-top: 24px; padding: clamp(17px,3vw,28px); border: 1px solid #e5e5db; border-radius: 18px; background: #fff; }
+    .flow-header, .progress-row, .controls, .card-actions { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+    .flow-header strong { color: #27463d; font-size: 12px; }
+    .progress-row { margin-top: 14px; color: #7a867d; font-size: 10px; }
+    .progress { width: 100%; height: 7px; margin: 8px 0 19px; accent-color: #287c73; }
+    .sentence {
+      display: grid;
+      min-height: 190px;
+      place-items: center;
+      padding: clamp(24px,5vw,46px);
+      border:1px solid #dbe5dc;
+      border-radius: 19px;
+      background:
+        radial-gradient(ellipse at 15% 0,rgba(215,166,78,.16),transparent 18rem),
+        linear-gradient(140deg,#f4f8f2,#eaf2eb 68%,#f7f4e9);
+      box-shadow:inset 0 1px 0 rgba(255,255,255,.9),0 12px 30px rgba(34,62,50,.07);
+      color: #183c34;
+      font-family: "EB Garamond", Georgia, serif;
+      font-size: clamp(28px,4vw,40px);
+      font-weight:600;
+      letter-spacing:.005em;
+      line-height: 1.35;
+      text-align: center;
+      text-wrap: balance;
+    }
+    .sentence-line { display:block; width:100%; text-align:center; text-wrap:balance; }
+    .sentence.is-animating { animation: sentence-in .36s ease-out both; }
+    .sentence-word { display:inline-block; opacity:0; transform:translateY(.36em); filter:blur(3px); animation:word-in .48s cubic-bezier(.2,.8,.2,1) var(--word-delay) both; }
+    @keyframes sentence-in { from { opacity:.45; transform:translateY(5px); } to { opacity:1; transform:translateY(0); } }
+    @keyframes word-in { to { opacity:1; transform:translateY(0); filter:blur(0); } }
+    .status { min-height: 20px; margin: 12px 0; color: #63756a; font-size: 11px; line-height: 1.6; text-align: center; }
+    .controls, .card-actions { justify-content: center; flex-wrap: wrap; }
+    .section-title { margin:0 0 9px; color:#966c21; font-size:10px; font-weight:800; letter-spacing:.14em; text-align:center; text-transform:uppercase; }
+    .prayer-button, .photo-option {
+      display: inline-flex;
+      min-height: 39px;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      padding: 0 13px;
+      border: 1px solid #dfe4da;
+      border-radius: 10px;
+      background: #fff;
+      color: #3a5549;
+      cursor: pointer;
+      font-size: 10px;
+      font-weight: 750;
+      transition: transform .18s ease, background-color .18s ease;
+    }
+    .button-icon { width:16px; height:16px; }
+    .prayer-button:hover, .photo-option:hover { transform: translateY(-1px); background: #f5faf6; }
+    .prayer-button.primary { border-color: #21675f; background: linear-gradient(135deg,#2d897c,#21675f); color: #fff; }
+    .prayer-button.danger { border-color: #ecd4cf; color: #9a4c41; }
+    .prayer-button:disabled { cursor: not-allowed; opacity: .48; }
+    .voice-options, .photo-options { display:flex; justify-content:center; flex-wrap:wrap; gap:9px; margin-top:12px; }
+    .photo-options { justify-content:flex-start; margin: 12px 0; }
+    .photo-upload { display:none; }
+    .completion h3 { margin:0; color:#24453b; font-family:"Playfair Display",Georgia,serif; font-size:24px; font-weight:400; }
+    .completion .card-heading { margin-top:24px; }
+    .personal-prayer { margin:15px 0; padding:20px; border-left:3px solid #d7a64e; border-radius:0 13px 13px 0; background:#f5f8f3; color:#24453b; font-family:"EB Garamond",Georgia,serif; font-size:21px; line-height:1.55; }
+    .personal-prayer p { margin:0; }
+    .card-preview { display:block; width:min(100%,440px); margin:16px auto; border:1px solid #e8e2d4; border-radius:14px; box-shadow:0 12px 30px rgba(34,62,50,.1); }
+    .site-footer { padding:0 20px 28px; color:#829087; font-size:10px; text-align:center; }
+    @keyframes hero-arrive { from { opacity:0; transform:translateY(12px); } to { opacity:1; transform:translateY(0); } }
+    @keyframes panel-arrive { from { opacity:0; transform:translateY(14px); } to { opacity:1; transform:translateY(0); } }
+    @keyframes spin { to { transform:rotate(360deg); } }
+
+    @media (max-width: 700px) {
+      main { padding: 20px 14px 44px; }
+      .hero { min-height: 300px; border-radius:20px; background-position:center,center,54% 46%; }
+      .prayer-modes { grid-template-columns:1fr; }
+      .prayer-mode { min-height:96px; }
+      .preview-list { grid-template-columns:1fr; }
+    }
+    @media (max-width: 420px) {
+      .site-header { padding:11px 14px; }
+      .back-link { padding:8px 10px; font-size:10px; }
+      .hero { padding:23px; }
+      .panel-heading { gap:10px; }
+      .controls { gap:7px; }
+      .prayer-button { padding:0 10px; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      *,*::before,*::after { animation-duration:.01ms!important; animation-iteration-count:1!important; scroll-behavior:auto!important; transition-duration:.01ms!important; }
+      .sentence-word { animation-delay:0ms!important; }
+    }
+  </style>
+</head>
+<body>
+  <header class="site-header">
+    <a class="brand" href="dashboard.html" aria-label="JesusBot home">
+      <img src="assets/images/Jesusbot.jpg" alt="">
+      <span><strong>JesusBot</strong><small>Faith &amp; community</small></span>
+    </a>
+    <a class="back-link" href="dashboard.html"><svg class="button-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M19 12H5m6 6-6-6 6-6"></path></svg> Back to home</a>
+  </header>
+
+  <main>
+    <section class="hero" aria-labelledby="page-title">
+      <div class="hero-copy">
+        <span class="eyebrow"><svg class="button-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m12 3 1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8L12 3Z"></path><path d="m19 15 .9 2.1L22 18l-2.1.9L19 21l-.9-2.1L16 18l2.1-.9L19 15Z"></path></svg> A personal moment of faith</span>
+        <h1 id="page-title">Give your life to Christ</h1>
+        <p>Explore a simple prayer of faith in the way that feels right for you. Take your time; this experience is always your choice.</p>
+      </div>
+    </section>
+
+    <section class="prayer-panel" aria-labelledby="prayer-title">
+      <div class="panel-heading">
+        <span class="cross-mark" aria-hidden="true">
+          <svg viewBox="0 0 24 24"><path d="M12 3v18M7.5 8h9"></path></svg>
+        </span>
+        <div>
+          <h2 id="prayer-title">A Prayer of Salvation</h2>
+          <p>A short, original prayer for beginning a life with Jesus. Take a moment to read it before you begin.</p>
+        </div>
+      </div>
+
+      <div class="prayer-preview" aria-labelledby="preview-title" aria-busy="true">
+        <div class="preview-heading">
+          <span class="preview-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24"><path d="M12 3v18M7.5 8h9"></path><path d="M5 19h14"></path></svg>
+          </span>
+          <div>
+            <h3 id="preview-title">Giving your life to Jesus Christ</h3>
+            <p>Six short moments of faith, written freshly for this visit.</p>
+          </div>
+        </div>
+        <div class="prayer-loading" id="prayer-loading" role="status" aria-live="polite">
+          <span class="loading-mark" aria-hidden="true"></span>
+          <span>Preparing your personal prayer…</span>
+        </div>
+        <ol class="preview-list" id="prayer-preview-list" hidden></ol>
+        <div class="preview-note" id="prayer-load-error" hidden>
+          <p id="prayer-load-error-message"></p>
+          <button class="prayer-button" id="retry-prayer" type="button">Try again</button>
+        </div>
+      </div>
+
+      <div class="prayer-modes" id="prayer-modes" aria-label="Choose one prayer mode" hidden>
+        <button class="prayer-mode" id="prayer-text-mode" type="button">
+          <span class="mode-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24"><path d="M5 4.5A2.5 2.5 0 0 1 7.5 2H20v18H7.5A2.5 2.5 0 0 1 5 17.5v-13Z"></path><path d="M5 5v13a2 2 0 0 1 2-2h13M9 7h7m-7 4h7"></path></svg>
+          </span>
+          <span class="mode-copy"><strong>Read &amp; repeat</strong><span>Read each line aloud. Your voice moves the prayer forward.</span></span>
+          <span class="mode-arrow" aria-hidden="true">
+            <svg viewBox="0 0 24 24"><path d="M5 12h14m-6-6 6 6-6 6"></path></svg>
+          </span>
+        </button>
+        <button class="prayer-mode" id="prayer-voice-mode" type="button">
+          <span class="mode-icon voice" aria-hidden="true">
+            <svg viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="12" rx="3"></rect><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 18v3m-4 0h8"></path></svg>
+          </span>
+          <span class="mode-copy"><strong>Listen &amp; repeat</strong><span>Hear a clear spoken line, then repeat it to continue.</span></span>
+          <span class="mode-arrow" aria-hidden="true">
+            <svg viewBox="0 0 24 24"><path d="M5 12h14m-6-6 6 6-6 6"></path></svg>
+          </span>
+        </button>
+      </div>
+      <p class="privacy-note">Choose a mode to begin. Both modes listen for your voice to continue; your microphone is requested only after you choose. Recognition is handled by your browser and may use its speech service; JesusBot does not record or save your microphone audio. If recognition is unavailable, you can read the complete prayer without a microphone.</p>
+
+      <div class="prayer-flow" id="prayer-flow" hidden>
+        <div class="flow-header">
+          <strong id="prayer-mode-label">Read &amp; repeat</strong>
+          <button class="prayer-button danger" id="prayer-exit" type="button">Exit prayer</button>
+        </div>
+        <div class="progress-row">
+          <span id="prayer-step-label">Sentence 1</span>
+          <span id="prayer-progress-percent">14%</span>
+        </div>
+        <progress class="progress" id="prayer-progress" max="7" value="1" aria-label="Prayer progress"></progress>
+        <p class="section-title" id="prayer-section-title"></p>
+        <div class="sentence" id="prayer-sentence" aria-live="polite" aria-atomic="true"></div>
+        <p class="status" id="prayer-status" role="status" aria-live="polite"></p>
+        <div class="controls">
+          <button class="prayer-button" id="prayer-pause" type="button"><svg class="button-icon" viewBox="0 0 24 24"><path d="M8 5v14m8-14v14"></path></svg> Pause</button>
+          <button class="prayer-button" id="prayer-replay" type="button"><svg class="button-icon" viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 2.6-6.4L3 8"></path><path d="M3 3v5h5"></path></svg> Replay line</button>
+          <button class="prayer-button primary" id="prayer-finish-reading" type="button" hidden><svg class="button-icon" viewBox="0 0 24 24"><path d="m5 12 4 4L19 6"></path></svg>I've finished reading</button>
+        </div>
+        <div class="voice-options">
+          <button class="prayer-button" id="prayer-text-fallback" type="button" hidden><svg class="button-icon" viewBox="0 0 24 24"><path d="M5 4.5A2.5 2.5 0 0 1 7.5 2H20v18H7.5A2.5 2.5 0 0 1 5 17.5v-13Z"></path><path d="M9 7h7m-7 4h7"></path></svg>Read without microphone</button>
+        </div>
+      </div>
+
+      <div class="completion" id="prayer-completion" hidden>
+        <h3>A prayer for you</h3>
+        <p class="personal-prayer" id="prayer-for-you"></p>
+        <div class="controls">
+          <button class="prayer-button" id="hear-prayer-for-you" type="button"><svg class="button-icon" viewBox="0 0 24 24"><path d="M4 10v4h4l5 4V6l-5 4H4Z"></path><path d="M17 9a5 5 0 0 1 0 6m2-9a9 9 0 0 1 0 12"></path></svg>Hear this prayer</button>
+        </div>
+        <h3 class="card-heading">Keep this moment, if you wish</h3>
+        <p class="status">Your personalized card is created in this browser. Choose a picture or continue without one. Nothing is uploaded or shared unless you choose to share it.</p>
+        <div class="photo-options">
+          <button class="photo-option" id="photo-use-discord" type="button"><svg class="button-icon" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"></circle><path d="M4.5 21a7.5 7.5 0 0 1 15 0"></path></svg>Use Discord profile picture</button>
+          <label class="photo-option" for="photo-upload"><svg class="button-icon" viewBox="0 0 24 24"><path d="M4 5h16v14H4z"></path><circle cx="9" cy="10" r="1.5"></circle><path d="m20 15-5-5L5 19"></path></svg>Choose a photo</label>
+          <input class="photo-upload" id="photo-upload" type="file" accept="image/*">
+          <button class="photo-option" id="photo-none" type="button"><svg class="button-icon" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"></circle><path d="m5.5 5.5 13 13"></path></svg>Continue without a photo</button>
+        </div>
+        <p class="status" id="photo-status" role="status" aria-live="polite"></p>
+        <canvas class="card-preview" id="salvation-card" width="1080" height="1350" aria-label="Preview of your Salvation Completion Card"></canvas>
+        <div class="card-actions">
+          <button class="prayer-button primary" id="save-card" type="button"><svg class="button-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5"></path><path d="M5 19v2h14v-2"></path></svg> Save card</button>
+          <button class="prayer-button" id="share-card" type="button"><svg class="button-icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="18" cy="5" r="3"></circle><circle cx="6" cy="12" r="3"></circle><circle cx="18" cy="19" r="3"></circle><path d="m8.7 10.7 6.6-4.4m-6.6 7.4 6.6 4.4"></path></svg> Share card</button>
+        </div>
+      </div>
+    </section>
+  </main>
+  <footer class="site-footer">JesusBot · Faith is a personal journey.</footer>
+  <script src="assets/js/salvationPrayer.js"></script>
+  <script src="assets/js/salvationExperience.js"></script>
+</body>
+</html>

@@ -1,0 +1,313 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f7f5ef">
+  <meta name="jesusbot-api-url" content="http://localhost:3001">
+  <title>JesusBot | Moderation</title>
+  <style>
+    :root {
+      color-scheme: light;
+      font-family: "Segoe UI", system-ui, sans-serif;
+      color: #19332f;
+      background: #f7f5ef;
+      --ink: #19332f;
+      --muted: #6b7973;
+      --line: #e7e2d7;
+      --green: #287c73;
+      --green-dark: #1d625b;
+      --cream: #f7f5ef;
+      --white: #fff;
+    }
+
+    * { box-sizing: border-box; }
+    [hidden] { display: none !important; }
+    body { min-width: 320px; min-height: 100vh; margin: 0; background: radial-gradient(ellipse at 90% 4%, rgba(215,166,78,.13), transparent 25rem), var(--cream); }
+    a { color: inherit; }
+    .topbar { display: flex; align-items: center; justify-content: space-between; gap: 20px; padding: 18px clamp(20px, 5vw, 72px); color: #fff; background: #153a35; }
+    .brand { font-family: Georgia, serif; font-size: 20px; font-weight: 700; text-decoration: none; }
+    .topbar nav { display: flex; gap: 20px; color: #d3e0db; font-size: 14px; }
+    main { width: min(940px, calc(100% - 32px)); margin: 44px auto 80px; }
+    h1, h2, p { margin-top: 0; }
+    h1 { margin-bottom: 8px; font-family: Georgia, serif; font-size: clamp(30px, 5vw, 42px); }
+    .intro, .muted { color: var(--muted); line-height: 1.6; }
+    .card { margin-top: 22px; padding: clamp(20px, 4vw, 32px); border: 1px solid var(--line); border-radius: 20px; background: var(--white); box-shadow: 0 16px 44px rgba(21,58,53,.06); }
+    .field-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px; }
+    label { display: block; margin-bottom: 8px; font-size: 13px; font-weight: 700; }
+    select, input[type="number"] { width: 100%; min-height: 46px; padding: 10px 12px; border: 1px solid #cfcfc5; border-radius: 10px; background: #fff; color: var(--ink); font: inherit; }
+    .check-row { display: flex; align-items: flex-start; gap: 12px; margin: 20px 0; }
+    .check-row input { width: 18px; height: 18px; margin: 2px 0 0; accent-color: var(--green); }
+    .check-row label { margin: 0; }
+    .check-row small { display: block; margin-top: 5px; color: var(--muted); font-weight: 400; line-height: 1.5; }
+    .notice { margin: 16px 0 0; padding: 12px 14px; border-radius: 10px; background: #eef4f1; color: var(--ink); line-height: 1.5; }
+    .notice[data-kind="error"] { background: #fff0ed; color: #8d2922; }
+    .notice[data-kind="success"] { background: #e8f5ec; color: #235d38; }
+    .button { display: inline-flex; min-height: 44px; align-items: center; justify-content: center; padding: 0 18px; border: 0; border-radius: 999px; background: var(--green); color: white; font: inherit; font-weight: 700; cursor: pointer; text-decoration: none; }
+    .button:hover { background: var(--green-dark); }
+    .button:disabled { opacity: .55; cursor: not-allowed; }
+    .form-actions { display: flex; align-items: center; gap: 14px; margin-top: 24px; }
+    .review-list { display: grid; gap: 12px; }
+    .review-item { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 14px; border: 1px solid var(--line); border-radius: 12px; }
+    .review-item p { margin: 5px 0 0; color: var(--muted); font-size: 13px; }
+    .review-item .button { min-height: 36px; padding: 0 14px; font-size: 13px; }
+    @media (max-width: 640px) {
+      .topbar { align-items: flex-start; flex-direction: column; }
+      .topbar nav { flex-wrap: wrap; gap: 12px; }
+      .field-grid { grid-template-columns: 1fr; }
+      .review-item { align-items: flex-start; flex-direction: column; }
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <a class="brand" href="dashboard.html">JesusBot · Dashboard</a>
+    <nav aria-label="Dashboard navigation">
+      <a href="dashboard.html">Overview</a>
+      <a href="radio.html">Radio</a>
+      <a href="moderation.html" aria-current="page">Moderation</a>
+    </nav>
+  </header>
+  <main>
+    <h1>Moderation &amp; verification</h1>
+    <p class="intro">Choose how new members verify in each server. Verification uses Discord sign-in and Google reCAPTCHA’s “I’m not a robot” checkbox.</p>
+
+    <section class="card" aria-labelledby="settings-title">
+      <h2 id="settings-title">Server settings</h2>
+      <div id="sign-in-prompt" hidden>
+        <p>Sign in on the main dashboard with a Discord account that has administrator access, then return here.</p>
+        <a class="button" href="dashboard.html">Open dashboard</a>
+      </div>
+      <div id="settings-panel" hidden>
+        <div class="field-grid">
+          <div>
+            <label for="server-select">Choose a server</label>
+            <select id="server-select"></select>
+          </div>
+          <div>
+            <label for="verified-role">Verified role <span aria-hidden="true">*</span></label>
+            <select id="verified-role" required>
+              <option value="">Select a role</option>
+            </select>
+          </div>
+        </div>
+        <p class="muted" id="role-help">The role is required to enable verification. JesusBot must have Manage Roles and its highest role must be above the selected role.</p>
+        <div class="check-row">
+          <input id="verification-enabled" type="checkbox">
+          <label for="verification-enabled">Require new members to complete verification
+            <small>JesusBot will DM new members a link. The Verified role is granted only after Discord identity and CAPTCHA checks succeed.</small>
+          </label>
+        </div>
+        <p class="muted">To make verification gate server access, configure your Discord channel permissions so @everyone cannot view member channels and the Verified role can.</p>
+        <div class="check-row">
+          <input id="review-new-accounts" type="checkbox">
+          <label for="review-new-accounts">Flag very new accounts for manual review
+            <small>This is only an account-age signal, not proof of an alternate account. It never blocks the member or removes their role.</small>
+          </label>
+        </div>
+        <div class="field-grid">
+          <div>
+            <label for="minimum-age">Flag accounts younger than (days)</label>
+            <input id="minimum-age" type="number" min="1" max="90" value="7">
+          </div>
+          <div>
+            <label>CAPTCHA setup</label>
+            <p class="muted" id="captcha-status">Checking server configuration…</p>
+          </div>
+        </div>
+        <p class="notice">Discord does not provide member IP addresses or phone numbers to bots. This feature does not collect either. Different Discord accounts cannot be reliably linked as “alts” using the data Discord makes available.</p>
+        <div class="form-actions">
+          <button class="button" id="save-settings" type="button">Save moderation settings</button>
+          <span class="muted" id="save-status" role="status" aria-live="polite"></span>
+        </div>
+      </div>
+      <p class="notice" id="page-message" role="status" aria-live="polite" hidden></p>
+    </section>
+
+    <section class="card" id="review-card" aria-labelledby="review-title" hidden>
+      <h2 id="review-title">New-account review queue</h2>
+      <p class="muted">These members have already passed verification and received their role. Review is optional and does not trigger an automatic moderation action.</p>
+      <div class="review-list" id="review-list"></div>
+    </section>
+  </main>
+  <script>
+    (() => {
+      const apiBase = document.querySelector('meta[name="jesusbot-api-url"]').content.replace(/\/+$/, '');
+      const tokenKey = 'jesusbot-dashboard-token';
+      const serverSelect = document.getElementById('server-select');
+      const roleSelect = document.getElementById('verified-role');
+      const enabledInput = document.getElementById('verification-enabled');
+      const reviewInput = document.getElementById('review-new-accounts');
+      const ageInput = document.getElementById('minimum-age');
+      const pageMessage = document.getElementById('page-message');
+      const saveStatus = document.getElementById('save-status');
+      let accessToken = null;
+      let recaptchaConfigured = false;
+      let latestRequest = 0;
+
+      function showMessage(message, kind) {
+        pageMessage.textContent = message;
+        pageMessage.dataset.kind = kind || 'info';
+        pageMessage.hidden = !message;
+      }
+
+      async function apiRequest(path, options) {
+        const response = await fetch(`${apiBase}${path}`, {
+          ...options,
+          headers: {
+            Authorization: `Bearer ${accessToken}`,
+            ...(options && options.headers)
+          }
+        });
+        let payload = {};
+        try { payload = await response.json(); } catch {}
+        if (!response.ok) throw new Error(payload.error || 'The dashboard request failed.');
+        return payload;
+      }
+
+      async function loadGuildSettings() {
+        const guildId = serverSelect.value;
+        if (!guildId) return;
+        const version = ++latestRequest;
+        showMessage('');
+        try {
+          const [data, reviews] = await Promise.all([
+            apiRequest(`/api/guilds/${encodeURIComponent(guildId)}/moderation`),
+            apiRequest(`/api/guilds/${encodeURIComponent(guildId)}/moderation/reviews`)
+          ]);
+          if (version !== latestRequest) return;
+          roleSelect.replaceChildren(new Option('Select a role', ''));
+          for (const role of data.roles) roleSelect.add(new Option(role.name, role.id));
+          enabledInput.checked = Boolean(data.settings.verificationEnabled);
+          reviewInput.checked = Boolean(data.settings.reviewNewAccounts);
+          ageInput.value = String(data.settings.minimumAccountAgeDays || 7);
+          ageInput.disabled = !reviewInput.checked;
+          if (data.settings.verificationRoleId && !Array.from(roleSelect.options).some(option => option.value === data.settings.verificationRoleId)) {
+            roleSelect.add(new Option('Configured role is unavailable — choose another', data.settings.verificationRoleId));
+          }
+          roleSelect.value = data.settings.verificationRoleId || '';
+          recaptchaConfigured = Boolean(data.recaptchaConfigured);
+          document.getElementById('captcha-status').textContent = recaptchaConfigured
+            ? 'Google reCAPTCHA keys are configured.'
+            : 'Server setup required: set RECAPTCHA_SITE_KEY and RECAPTCHA_SECRET_KEY.';
+          document.getElementById('role-help').textContent = data.canManageRoles
+            ? 'The role is required to enable verification. It must remain below JesusBot’s highest role.'
+            : 'JesusBot needs Manage Roles before it can assign a Verified role.';
+          document.getElementById('review-card').hidden = false;
+          renderReviews(reviews, guildId);
+        } catch (error) {
+          if (version === latestRequest) showMessage(error.message, 'error');
+        }
+      }
+
+      function renderReviews(reviews, guildId) {
+        const list = document.getElementById('review-list');
+        list.replaceChildren();
+        if (!reviews.length) {
+          const empty = document.createElement('p');
+          empty.className = 'muted';
+          empty.textContent = 'There are no accounts waiting for review.';
+          list.append(empty);
+          return;
+        }
+        for (const review of reviews) {
+          const item = document.createElement('article');
+          item.className = 'review-item';
+          const detail = document.createElement('div');
+          const user = document.createElement('a');
+          user.href = `https://discord.com/users/${encodeURIComponent(review.userId)}`;
+          user.target = '_blank';
+          user.rel = 'noopener noreferrer';
+          user.textContent = `Discord user ${review.userId}`;
+          const dates = document.createElement('p');
+          dates.textContent = `Account created ${new Date(review.accountCreatedAt).toLocaleDateString()} · verified ${new Date(review.verifiedAt).toLocaleDateString()}`;
+          detail.append(user, dates);
+          const reviewed = document.createElement('button');
+          reviewed.className = 'button';
+          reviewed.type = 'button';
+          reviewed.textContent = 'Mark reviewed';
+          reviewed.addEventListener('click', async () => {
+            reviewed.disabled = true;
+            try {
+              await apiRequest(`/api/guilds/${encodeURIComponent(guildId)}/moderation/reviews/${encodeURIComponent(review._id)}`, { method: 'PATCH' });
+              await loadGuildSettings();
+            } catch (error) {
+              reviewed.disabled = false;
+              showMessage(error.message, 'error');
+            }
+          });
+          item.append(detail, reviewed);
+          list.append(item);
+        }
+      }
+
+      async function loadDashboard() {
+        const [user, guilds] = await Promise.all([
+          apiRequest('/api/auth/me'),
+          apiRequest('/api/guilds')
+        ]);
+        if (!Array.isArray(guilds) || !guilds.length) {
+          showMessage(`Signed in as ${user.global_name || user.username}, but no eligible servers were found. JesusBot must be present and you need administrator access.`, 'error');
+          return;
+        }
+        guilds.sort((a, b) => a.name.localeCompare(b.name));
+        for (const guild of guilds) serverSelect.add(new Option(guild.name, guild.id));
+        document.getElementById('settings-panel').hidden = false;
+        await loadGuildSettings();
+      }
+
+      document.getElementById('save-settings').addEventListener('click', async () => {
+        const guildId = serverSelect.value;
+        const minimumAccountAgeDays = Number(ageInput.value);
+        if (enabledInput.checked && !roleSelect.value) {
+          showMessage('Select the server’s Verified role before enabling verification.', 'error');
+          roleSelect.focus();
+          return;
+        }
+        if (!Number.isInteger(minimumAccountAgeDays) || minimumAccountAgeDays < 1 || minimumAccountAgeDays > 90) {
+          showMessage('Choose an account-age threshold from 1 to 90 days.', 'error');
+          ageInput.focus();
+          return;
+        }
+        if (enabledInput.checked && !recaptchaConfigured) {
+          showMessage('The server must be configured with Google reCAPTCHA keys before verification can be enabled.', 'error');
+          return;
+        }
+        saveStatus.textContent = 'Saving…';
+        try {
+          await apiRequest(`/api/guilds/${encodeURIComponent(guildId)}/moderation`, {
+            method: 'PUT',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              verificationEnabled: enabledInput.checked,
+              verificationRoleId: roleSelect.value,
+              reviewNewAccounts: reviewInput.checked,
+              minimumAccountAgeDays
+            })
+          });
+          saveStatus.textContent = 'Saved.';
+          showMessage('Moderation settings saved.', 'success');
+        } catch (error) {
+          saveStatus.textContent = '';
+          showMessage(error.message, 'error');
+        }
+      });
+
+      serverSelect.addEventListener('change', loadGuildSettings);
+      reviewInput.addEventListener('change', () => { ageInput.disabled = !reviewInput.checked; });
+
+      try {
+        accessToken = window.sessionStorage.getItem(tokenKey);
+      } catch {
+        showMessage('This browser cannot access session storage. Sign in again from the dashboard.', 'error');
+      }
+      if (!accessToken) {
+        document.getElementById('sign-in-prompt').hidden = false;
+      } else {
+        document.getElementById('settings-panel').hidden = false;
+        loadDashboard().catch(error => showMessage(error.message, 'error'));
+      }
+    })();
+  </script>
+</body>
+</html>
