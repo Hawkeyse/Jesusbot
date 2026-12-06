@@ -25,17 +25,17 @@ module.exports = {
     .setDescription('Configure server announcements or send an owner broadcast')
     .addSubcommand(sub =>
       sub.setName('set-channel')
-        .setDescription('Opt this server into bot-wide announcements')
+        .setDescription('Choose where this server receives bot-wide announcements')
         .addChannelOption(opt =>
           opt.setName('channel')
-            .setDescription('Where announcements should be posted (defaults to #general)')
+            .setDescription('Where to post (defaults to #general or another available channel)')
             .addChannelTypes(ChannelType.GuildText, ChannelType.GuildAnnouncement)
             .setRequired(false)
         )
     )
     .addSubcommand(sub =>
       sub.setName('clear-channel')
-        .setDescription('Stop receiving bot-wide announcements in this server')
+        .setDescription('Opt this server out of bot-wide announcements')
     )
     .addSubcommand(sub =>
       sub.setName('send')
@@ -130,36 +130,53 @@ module.exports = {
 
         await GuildSettings.findOneAndUpdate(
           { guildId: interaction.guild.id },
-          { guildId: interaction.guild.id, announcementChannelId: channel.id },
+          {
+            guildId: interaction.guild.id,
+            announcementChannelId: channel.id,
+            announcementOptOut: false
+          },
           { upsert: true, new: true }
         );
         return interaction.reply({
           content: autoSelected
-            ? `This server opted in. Bot-wide announcements will be posted in ${channel} (auto-selected${channel.name.toLowerCase() === 'general' ? ' as the general channel' : ''}).`
-            : `This server opted in. Bot-wide announcements will be posted in ${channel}.`,
+            ? `Bot-wide announcements will be posted in ${channel} (auto-selected${channel.name.toLowerCase() === 'general' ? ' as the general channel' : ''}).`
+            : `Bot-wide announcements will be posted in ${channel}.`,
           ephemeral: true
         });
       }
 
       await GuildSettings.findOneAndUpdate(
         { guildId: interaction.guild.id },
-        { guildId: interaction.guild.id, announcementChannelId: null },
+        {
+          guildId: interaction.guild.id,
+          announcementChannelId: null,
+          announcementOptOut: true
+        },
         { upsert: true, new: true }
       );
-      return interaction.reply({ content: 'This server will no longer receive bot-wide announcements.', ephemeral: true });
+      return interaction.reply({ content: 'This server opted out of bot-wide announcements.', ephemeral: true });
     }
 
     if (interaction.user.id !== DEV_ID) {
       return interaction.reply({ content: 'This command is restricted to the bot owner.', ephemeral: true });
     }
 
-    const targets = await GuildSettings.find({
-      announcementChannelId: { $type: 'string', $ne: '' }
-    }).select('guildId announcementChannelId').lean();
+    const guilds = [...interaction.client.guilds.cache.values()];
+    const guildIds = guilds.map(guild => guild.id);
+    const settings = await GuildSettings.find({ guildId: { $in: guildIds } })
+      .select('guildId announcementChannelId announcementOptOut')
+      .lean();
+    const settingsByGuild = new Map(settings.map(setting => [setting.guildId, setting]));
+    const targets = guilds
+      .filter(guild => !settingsByGuild.get(guild.id)?.announcementOptOut)
+      .map(guild => ({
+        guildId: guild.id,
+        announcementChannelId: settingsByGuild.get(guild.id)?.announcementChannelId || null
+      }));
 
     if (!targets.length) {
       return interaction.reply({
-        content: 'No servers have opted in yet. Server admins can use `/broadcast set-channel` to choose a channel.',
+        content: 'There are no servers available to receive this broadcast.',
         ephemeral: true
       });
     }
@@ -211,10 +228,10 @@ module.exports = {
     const confirmId = `broadcast-confirm-${interaction.id}`;
     const cancelId = `broadcast-cancel-${interaction.id}`;
     const row = new ActionRowBuilder().addComponents(
-      new ButtonBuilder().setCustomId(confirmId).setLabel('Send to opted-in servers').setStyle(ButtonStyle.Danger),
+      new ButtonBuilder().setCustomId(confirmId).setLabel(`Send to ${targets.length} servers`).setStyle(ButtonStyle.Danger),
       new ButtonBuilder().setCustomId(cancelId).setLabel('Cancel').setStyle(ButtonStyle.Secondary)
     );
-    embed.setFooter({ text: `Preview • ${targets.length} opted-in server(s)` });
+    embed.setFooter({ text: `Preview • ${targets.length} server(s)` });
 
     await interaction.editReply({
       embeds: [embed],
@@ -245,7 +262,7 @@ module.exports = {
     }
 
     await confirmation.deferUpdate();
-    await interaction.editReply({ content: 'Sending to opted-in servers…', embeds: [], components: [] });
+    await interaction.editReply({ content: 'Sending to servers…', embeds: [], components: [] });
 
     let sent = 0;
     let failed = 0;
@@ -258,23 +275,47 @@ module.exports = {
         return;
       }
 
-      let channel = guild.channels.cache.get(target.announcementChannelId);
-      if (!channel) {
+      let botMember;
+      try {
+        botMember = await guild.members.fetchMe();
+      } catch (error) {
+        failed++;
+        console.error(`[broadcast] Could not fetch bot member for guild ${target.guildId}:`, error.message);
+        return;
+      }
+
+      let channel = target.announcementChannelId
+        ? guild.channels.cache.get(target.announcementChannelId)
+        : null;
+      if (target.announcementChannelId && !channel) {
+        channel = await guild.channels.fetch(target.announcementChannelId).catch(() => null);
+      }
+
+      const canSend = candidate =>
+        candidate?.isTextBased() &&
+        typeof candidate.send === 'function' &&
+        candidate.permissionsFor(botMember)?.has(PermissionFlagsBits.SendMessages);
+
+      if (!canSend(channel)) {
         try {
-          channel = await guild.channels.fetch(target.announcementChannelId);
+          const channels = await guild.channels.fetch();
+          const eligibleChannels = channels.filter(candidate =>
+            [ChannelType.GuildText, ChannelType.GuildAnnouncement].includes(candidate.type) &&
+            !candidate.nsfw &&
+            canSend(candidate)
+          );
+          channel = eligibleChannels.find(candidate => candidate.name.toLowerCase() === 'general')
+            || eligibleChannels.random();
         } catch (error) {
           failed++;
-          console.error(`[broadcast] Could not fetch channel for guild ${target.guildId}:`, error.message);
+          console.error(`[broadcast] Could not find a channel for guild ${target.guildId}:`, error.message);
           return;
         }
       }
 
-      if (!channel?.isTextBased() || typeof channel.send !== 'function') {
+      if (!channel) {
         skipped++;
-        return;
-      }
-      if (!channel.permissionsFor(interaction.client.user)?.has(PermissionFlagsBits.SendMessages)) {
-        skipped++;
+        console.warn(`[broadcast] No sendable text channel found for guild ${target.guildId}`);
         return;
       }
 
