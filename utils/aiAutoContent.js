@@ -115,11 +115,34 @@ const DAILY_LIGHT_THEMES = [
   { key: 'presence', prompt: 'Reflect on Psalm 23:4 and the comfort of not being alone in a frightening or uncertain season.' }
 ];
 
-const DAILY_LIGHT_SYSTEM = `Write a Daily Light reflection for a Christian community, like a thoughtful, compassionate person speaking plainly to someone they care about.
+const DAILY_LIGHT_MAX_WORDS = 45;
 
-Vary the length naturally: sometimes write a concise 1-2 sentence thought; other times write a fuller reflection of 2 short paragraphs. Let the idea determine the length and never pad it. Start from the biblical teaching or passage provided, explain what it means in everyday life, and connect it to a real struggle or choice with empathy and understanding. Go deeper than repeating the verse: offer a clear insight and, when it fits, a grounded, hopeful next step. Sound human and warm, not like a sermon, a greeting card, or a generic AI motivational quote. A brief accurate Bible reference is welcome, but do not invent references or present a verse by itself. Do not shame people, oversimplify suffering, or promise that faith makes every problem disappear. No title, quotation marks, or prayer.
+const DAILY_LIGHT_SYSTEM = `Write a concise Daily Light reflection for a Christian community, like a thoughtful, compassionate person speaking plainly to someone they care about.
+
+Write one short paragraph of about 30 to 45 words, usually two or three short sentences. Never exceed 45 words. Start from the biblical teaching or passage provided, connect it to an everyday struggle or choice, and offer one clear, kind insight. Sound human and warm, not like a sermon or a generic motivational quote. A brief accurate Bible reference is welcome, but do not invent references or present a verse by itself. Do not shame people or promise that faith makes every problem disappear. Do not use hyphens, dashes, or semicolons. Use plain wording with commas and periods. No title, quotation marks, or prayer.
 
 Respond with only the reflection text.`;
+
+function cleanDailyLightMessage(text) {
+  const cleaned = text
+    .replace(/^["']|["']$/g, '')
+    .replace(/(\d)\s*[-‐‑‒–—−]\s*(\d)/g, '$1 to $2')
+    .replace(/[-‐‑‒–—−]/g, ' ')
+    .replace(/\s*;\s*/g, '. ')
+    .replace(/\s+/g, ' ')
+    .trim();
+  const words = cleaned.split(' ');
+  if (words.length <= DAILY_LIGHT_MAX_WORDS) return cleaned;
+
+  const shortened = words.slice(0, DAILY_LIGHT_MAX_WORDS).join(' ');
+  const sentenceEnd = Math.max(
+    shortened.lastIndexOf('.'),
+    shortened.lastIndexOf('!'),
+    shortened.lastIndexOf('?')
+  );
+  if (sentenceEnd >= 0) return shortened.slice(0, sentenceEnd + 1).trim();
+  return `${shortened.replace(/[,:]+$/, '')}.`;
+}
 
 async function generateDailyLightMessage(guildId) {
   const [recentTexts, recentThemes] = await Promise.all([
@@ -139,10 +162,10 @@ async function generateDailyLightMessage(guildId) {
         { role: 'user', content: `Write today's Daily Light reflection. ${theme.prompt}\n${avoidNote}` }
       ],
       temperature: 0.95,
-      max_tokens: 240
+      max_tokens: 120
     });
 
-    const message = completion.choices[0].message.content.trim().replace(/^["']|["']$/g, '');
+    const message = cleanDailyLightMessage(completion.choices[0].message.content.trim());
     if (!message) return null;
 
     await Promise.all([
@@ -295,6 +318,7 @@ async function generateReflectionQuestion(guildId) {
 module.exports = {
   generateDailyPrayer,
   generateDailyLightMessage,
+  cleanDailyLightMessage,
   generateVerseReference,
   generateReflectionQuestion
 };
