@@ -96,6 +96,66 @@ async function generateDailyPrayer(guildId) {
 }
 
 // ---------------------------------------------------------------------------
+// Daily Light
+// ---------------------------------------------------------------------------
+
+const DAILY_LIGHT_THEMES = [
+  { key: 'waiting', prompt: 'Reflect on what can grow in a season of waiting.' },
+  { key: 'courage', prompt: 'Reflect on quiet courage when the next step feels difficult.' },
+  { key: 'grace', prompt: 'Reflect on receiving grace without needing to earn it.' },
+  { key: 'grief', prompt: 'Offer a gentle, honest reflection for someone carrying grief.' },
+  { key: 'purpose', prompt: 'Reflect on finding meaning in small acts of faithfulness.' },
+  { key: 'rest', prompt: 'Reflect on rest as trust rather than giving up.' },
+  { key: 'forgiveness', prompt: 'Reflect on the slow, freeing work of forgiveness.' },
+  { key: 'hope', prompt: 'Reflect on hope that can exist alongside uncertainty.' },
+  { key: 'identity', prompt: 'Reflect on worth that is not measured by achievement or approval.' },
+  { key: 'perseverance', prompt: 'Reflect on continuing through a hard season one honest step at a time.' },
+  { key: 'compassion', prompt: 'Reflect on choosing compassion when it would be easier to judge.' },
+  { key: 'presence', prompt: 'Reflect on noticing God’s presence in ordinary moments.' }
+];
+
+const DAILY_LIGHT_SYSTEM = `Write an original Daily Light reflection for a Christian community.
+
+Write 1-3 thoughtful sentences, about 20-45 words total. Make it deep, powerful, compassionate, and specific—not a generic motivational slogan. It may be spiritually rooted and draw on Christian hope, but it must NOT quote, paraphrase, cite, or sound like a Bible verse. Do not include a reference, title, quotation marks, or a prayer. Keep it suitable for someone who may be hurting or uncertain.
+
+Respond with only the reflection text.`;
+
+async function generateDailyLightMessage(guildId) {
+  const [recentTexts, recentThemes] = await Promise.all([
+    getRecent(guildId, 'recentDailyLightTexts'),
+    getRecent(guildId, 'recentDailyLightThemes')
+  ]);
+  const theme = pickAvoiding(DAILY_LIGHT_THEMES, recentThemes);
+  const avoidNote = recentTexts.length
+    ? `Avoid repeating these recent messages or their imagery:\n${recentTexts.join('\n')}`
+    : '';
+
+  try {
+    const completion = await openai.chat.completions.create({
+      model: 'gpt-4o-mini',
+      messages: [
+        { role: 'system', content: DAILY_LIGHT_SYSTEM },
+        { role: 'user', content: `${theme.prompt}\n${avoidNote}` }
+      ],
+      temperature: 0.95,
+      max_tokens: 120
+    });
+
+    const message = completion.choices[0].message.content.trim().replace(/^["']|["']$/g, '');
+    if (!message) return null;
+
+    await Promise.all([
+      pushRecent(guildId, 'recentDailyLightTexts', message),
+      pushRecent(guildId, 'recentDailyLightThemes', theme.key)
+    ]);
+    return message;
+  } catch (err) {
+    console.error('generateDailyLightMessage failed:', err.message);
+    return null;
+  }
+}
+
+// ---------------------------------------------------------------------------
 // Daily verse
 // ---------------------------------------------------------------------------
 
@@ -231,4 +291,9 @@ async function generateReflectionQuestion(guildId) {
   }
 }
 
-module.exports = { generateDailyPrayer, generateVerseReference, generateReflectionQuestion };
+module.exports = {
+  generateDailyPrayer,
+  generateDailyLightMessage,
+  generateVerseReference,
+  generateReflectionQuestion
+};

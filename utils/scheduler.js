@@ -3,7 +3,12 @@ const { EmbedBuilder, AttachmentBuilder } = require('discord.js');
 const AutoSettings = require('../models/AutoSettings');
 const { fetchVerse } = require('./bible');
 const { BIBLE, MEGAPHONE } = require('./emojis');
-const { generateDailyPrayer, generateVerseReference, generateReflectionQuestion } = require('./aiAutoContent');
+const {
+  generateDailyPrayer,
+  generateDailyLightMessage,
+  generateVerseReference,
+  generateReflectionQuestion
+} = require('./aiAutoContent');
 const { generateVerseCard } = require('./verseCard');
 const { COLORS, generateDailyLightCard } = require('./dailyLightCard');
 const { getPlan, hasPremiumAccess } = require('./subscription');
@@ -284,15 +289,11 @@ async function startDailyLightJob(client, settings) {
       const channel = await client.channels.fetch(settings.dailyLightChannelId).catch(() => null);
       if (!channel) return;
 
-      const translation = settings.dailyLightTranslation || 'web';
-      let ref = await generateVerseReference(settings.guildId);
-      let verse = ref ? await fetchVerse({ ...ref, translation }) : null;
-
-      if (!verse) {
-        ref = randomItem(QUOTE_VERSES);
-        verse = await fetchVerse({ ...ref, translation });
+      const message = await generateDailyLightMessage(settings.guildId);
+      if (!message) {
+        console.error(`Daily Light skipped for guild ${settings.guildId}: no reflection was generated`);
+        return;
       }
-      if (!verse) return;
 
       let content = null;
       const pingType = settings.dailyLightPingType || 'none';
@@ -308,15 +309,15 @@ async function startDailyLightJob(client, settings) {
         const color = requestedColor === 'random'
           ? COLORS[Math.floor(Math.random() * COLORS.length)]
           : requestedColor;
-        const buffer = await generateDailyLightCard(verse, color);
+        const buffer = await generateDailyLightCard(message, color);
         payload.files = [new AttachmentBuilder(buffer, { name: `${color}-daily-light.png` })];
       } else {
         payload.embeds = [
           new EmbedBuilder()
             .setColor(0x5865F2)
             .setTitle('✝️ Daily Light')
-            .setDescription(`**${verse.reference}**\n\n${verse.text}`)
-            .setFooter({ text: `${verse.translation} • Jesus Bot Daily Light` })
+            .setDescription(message)
+            .setFooter({ text: 'Jesus Bot • Daily Light' })
         ];
       }
 

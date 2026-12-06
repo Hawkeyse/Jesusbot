@@ -35,48 +35,38 @@ async function getBackground(color) {
   return imageCache.get(color);
 }
 
-async function generateDailyLightCard(verse, color) {
+async function generateDailyLightCard(message, color) {
   const selectedColor = COLORS.includes(color) ? color : COLORS[Math.floor(Math.random() * COLORS.length)];
   const background = await getBackground(selectedColor);
   const canvas = createCanvas(background.width, background.height);
   const ctx = canvas.getContext('2d');
   ctx.drawImage(background, 0, 0);
 
-  const cleanText = verse.text
-    .replace(/^\*\*\d+\*\*\s*/, '')
-    .replace(/\*\*(\d+)\*\*/g, '$1')
+  const cleanText = message
     .replace(/\s+/g, ' ')
     .trim();
 
   const maxWidth = background.width * 0.68;
-  const verseZoneHeight = background.height * 0.44;
-  let fontSize = 72;
+  const textZoneTop = background.height * 0.30;
+  const textZoneHeight = background.height * 0.40;
+  let fontSize = 78;
   let lines = [];
   let lineHeight = 100;
 
   while (fontSize >= 38) {
-    ctx.font = `${fontSize}px "Inter"`;
+    ctx.font = `${fontSize}px "Inter Bold"`;
     lines = wrapText(ctx, cleanText, maxWidth);
     lineHeight = Math.round(fontSize * 1.32);
-    if (lines.length * lineHeight <= verseZoneHeight) break;
+    if (lines.length * lineHeight <= textZoneHeight) break;
     fontSize -= 2;
   }
 
   ctx.textAlign = 'center';
   ctx.textBaseline = 'alphabetic';
   ctx.fillStyle = '#111827';
-
-  let referenceSize = 78;
-  ctx.font = `${referenceSize}px "Inter Bold"`;
-  while (ctx.measureText(verse.reference.toUpperCase()).width > background.width * 0.72 && referenceSize > 42) {
-    referenceSize -= 2;
-    ctx.font = `${referenceSize}px "Inter Bold"`;
-  }
-  ctx.fillText(verse.reference.toUpperCase(), background.width / 2, background.height * 0.36);
-
-  ctx.font = `${fontSize}px "Inter"`;
+  ctx.font = `${fontSize}px "Inter Bold"`;
   const blockHeight = lines.length * lineHeight;
-  const startY = background.height * 0.43 + (verseZoneHeight - blockHeight) / 2;
+  const startY = textZoneTop + (textZoneHeight - blockHeight) / 2 + lineHeight * 0.78;
   lines.forEach((line, index) => {
     ctx.fillText(line, background.width / 2, startY + index * lineHeight);
   });

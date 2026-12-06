@@ -32,11 +32,12 @@ const autoSettingsSchema = new mongoose.Schema({
   dailyLightChannelId: { type: String, default: null },
   dailyLightIntervalHours: { type: Number, default: 24 },
   dailyLightCron: { type: String, default: '0 8 * * *' },
-  dailyLightTranslation: { type: String, default: 'web' },
   dailyLightFormat: { type: String, default: 'canvas', enum: ['text', 'canvas'] },
   dailyLightColor: { type: String, default: 'random' },
   dailyLightPingType: { type: String, default: 'none', enum: ['none', 'everyone', 'role'] },
   dailyLightPingRoleId: { type: String, default: null },
+  recentDailyLightTexts: { type: [String], default: [] },
+  recentDailyLightThemes: { type: [String], default: [] },
 
   // Auto Reflection (daily faith/reflection question)
   reflectionEnabled: { type: Boolean, default: false },
