@@ -17,13 +17,13 @@ const CATEGORIES = [
     key: 'auto',
     label: 'Auto Content',
     emoji: PRAYING,
-    commands: ['autoprayer', 'autoverse', 'autoreflection']
+    commands: ['autoprayer', 'autoverse', 'dailylight', 'autoreflection']
   },
   {
     key: 'bible',
     label: 'Bible & AI',
     emoji: BIBLE,
-    commands: ['biblequiz', 'aichat', 'aivoice']
+    commands: ['quote', 'biblequiz', 'aichat', 'aivoice']
   },
   {
     key: 'transcription',

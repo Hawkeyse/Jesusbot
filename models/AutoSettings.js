@@ -27,6 +27,17 @@ const autoSettingsSchema = new mongoose.Schema({
   // Post format for auto-verse — 'text' (embed) or 'canvas' (rendered image card)
   quoteFormat: { type: String, default: 'text', enum: ['text', 'canvas'] },
 
+  // Daily Light
+  dailyLightEnabled: { type: Boolean, default: false },
+  dailyLightChannelId: { type: String, default: null },
+  dailyLightIntervalHours: { type: Number, default: 24 },
+  dailyLightCron: { type: String, default: '0 8 * * *' },
+  dailyLightTranslation: { type: String, default: 'web' },
+  dailyLightFormat: { type: String, default: 'canvas', enum: ['text', 'canvas'] },
+  dailyLightColor: { type: String, default: 'random' },
+  dailyLightPingType: { type: String, default: 'none', enum: ['none', 'everyone', 'role'] },
+  dailyLightPingRoleId: { type: String, default: null },
+
   // Auto Reflection (daily faith/reflection question)
   reflectionEnabled: { type: Boolean, default: false },
   reflectionChannelId: { type: String, default: null },

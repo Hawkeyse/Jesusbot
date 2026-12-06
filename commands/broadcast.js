@@ -4,6 +4,7 @@ const {
   ActionRowBuilder,
   ButtonBuilder,
   ButtonStyle,
+  AttachmentBuilder,
   ChannelType,
   PermissionFlagsBits
 } = require('discord.js');
@@ -27,9 +28,9 @@ module.exports = {
         .setDescription('Opt this server into bot-wide announcements')
         .addChannelOption(opt =>
           opt.setName('channel')
-            .setDescription('Where announcements should be posted')
+            .setDescription('Where announcements should be posted (defaults to #general)')
             .addChannelTypes(ChannelType.GuildText, ChannelType.GuildAnnouncement)
-            .setRequired(true)
+            .setRequired(false)
         )
     )
     .addSubcommand(sub =>
@@ -56,6 +57,11 @@ module.exports = {
             .setDescription('The main message')
             .setMaxLength(2500)
             .setRequired(true)
+        )
+        .addAttachmentOption(opt =>
+          opt.setName('image')
+            .setDescription('Optional image to include with the announcement')
+            .setRequired(false)
         )
         .addStringOption(opt =>
           opt.setName('title')
@@ -95,8 +101,29 @@ module.exports = {
       }
 
       if (subcommand === 'set-channel') {
-        const channel = interaction.options.getChannel('channel', true);
         const botMember = await interaction.guild.members.fetchMe();
+        let channel = interaction.options.getChannel('channel');
+        let autoSelected = false;
+        if (!channel) {
+          const channels = await interaction.guild.channels.fetch();
+          const eligibleChannels = channels.filter(candidate =>
+            [ChannelType.GuildText, ChannelType.GuildAnnouncement].includes(candidate.type) &&
+            !candidate.nsfw &&
+            candidate.permissionsFor(botMember)?.has(PermissionFlagsBits.SendMessages)
+          );
+          channel = eligibleChannels.find(candidate => candidate.name.toLowerCase() === 'general');
+          if (!channel && eligibleChannels.size) {
+            channel = eligibleChannels.random();
+          }
+          if (!channel) {
+            return interaction.reply({
+              content: 'I could not find a text channel where I can post. Please choose one with `/broadcast set-channel channel`.',
+              ephemeral: true
+            });
+          }
+          autoSelected = true;
+        }
+
         if (!channel.permissionsFor(botMember)?.has(PermissionFlagsBits.SendMessages)) {
           return interaction.reply({ content: `I need permission to send messages in ${channel}.`, ephemeral: true });
         }
@@ -107,7 +134,9 @@ module.exports = {
           { upsert: true, new: true }
         );
         return interaction.reply({
-          content: `This server opted in. Bot-wide announcements will be posted in ${channel}.`,
+          content: autoSelected
+            ? `This server opted in. Bot-wide announcements will be posted in ${channel} (auto-selected${channel.name.toLowerCase() === 'general' ? ' as the general channel' : ''}).`
+            : `This server opted in. Bot-wide announcements will be posted in ${channel}.`,
           ephemeral: true
         });
       }
@@ -137,12 +166,38 @@ module.exports = {
 
     const type = interaction.options.getString('type', true);
     const message = interaction.options.getString('message', true);
+    const image = interaction.options.getAttachment('image');
     const config = ANNOUNCEMENT_TYPES[type];
+
+    await interaction.deferReply({ ephemeral: true });
+
+    let imageBuffer = null;
+    let imageName = null;
+    if (image) {
+      if (!image.contentType?.startsWith('image/')) {
+        return interaction.editReply({ content: 'Please attach an image file.' });
+      }
+      if (image.size > 8 * 1024 * 1024) {
+        return interaction.editReply({ content: 'Images must be 8 MB or smaller.' });
+      }
+
+      try {
+        const response = await fetch(image.url, { signal: AbortSignal.timeout(10_000) });
+        if (!response.ok) throw new Error(`Image fetch failed with HTTP ${response.status}`);
+        imageBuffer = Buffer.from(await response.arrayBuffer());
+      } catch (error) {
+        console.error('[broadcast] Could not download announcement image:', error.message);
+        return interaction.editReply({ content: 'I could not read that image. Please try attaching it again.' });
+      }
+      imageName = image.name.replace(/[^\w.-]/g, '_') || 'announcement-image.png';
+    }
+
     const embed = new EmbedBuilder()
       .setColor(config.color)
       .setTitle(interaction.options.getString('title') || config.title)
       .setDescription(message)
       .setTimestamp();
+    if (imageBuffer) embed.setImage(`attachment://${imageName}`);
 
     for (const [option, label] of [
       ['added', 'Added'],
@@ -161,7 +216,11 @@ module.exports = {
     );
     embed.setFooter({ text: `Preview • ${targets.length} opted-in server(s)` });
 
-    await interaction.reply({ embeds: [embed], components: [row], ephemeral: true });
+    await interaction.editReply({
+      embeds: [embed],
+      components: [row],
+      files: imageBuffer ? [new AttachmentBuilder(imageBuffer, { name: imageName })] : []
+    });
     const previewMessage = await interaction.fetchReply();
 
     let confirmation;
@@ -220,7 +279,11 @@ module.exports = {
       }
 
       try {
-        await channel.send({ embeds: [embed], allowedMentions: { parse: [] } });
+        await channel.send({
+          embeds: [embed],
+          files: imageBuffer ? [new AttachmentBuilder(imageBuffer, { name: imageName })] : [],
+          allowedMentions: { parse: [] }
+        });
         sent++;
       } catch (error) {
         failed++;

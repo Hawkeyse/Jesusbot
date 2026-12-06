@@ -5,6 +5,7 @@ const { fetchVerse } = require('./bible');
 const { BIBLE, MEGAPHONE } = require('./emojis');
 const { generateDailyPrayer, generateVerseReference, generateReflectionQuestion } = require('./aiAutoContent');
 const { generateVerseCard } = require('./verseCard');
+const { COLORS, generateDailyLightCard } = require('./dailyLightCard');
 const { getPlan, hasPremiumAccess } = require('./subscription');
 
 // Active cron jobs: key = `${guildId}:${type}` -> task
@@ -266,6 +267,75 @@ async function startQuoteJob(client, settings) {
   jobs.set(key, task);
 }
 
+async function startDailyLightJob(client, settings) {
+  const key = `${settings.guildId}:dailylight`;
+  stopJob(key);
+
+  if (!settings.dailyLightEnabled || !settings.dailyLightChannelId) return;
+
+  const cronExpr = settings.dailyLightCron || '0 8 * * *';
+  if (!cron.validate(cronExpr)) {
+    console.error(`Invalid Daily Light cron for guild ${settings.guildId}: ${cronExpr}`);
+    return;
+  }
+
+  const task = cron.schedule(cronExpr, async () => {
+    try {
+      const channel = await client.channels.fetch(settings.dailyLightChannelId).catch(() => null);
+      if (!channel) return;
+
+      const translation = settings.dailyLightTranslation || 'web';
+      let ref = await generateVerseReference(settings.guildId);
+      let verse = ref ? await fetchVerse({ ...ref, translation }) : null;
+
+      if (!verse) {
+        ref = randomItem(QUOTE_VERSES);
+        verse = await fetchVerse({ ...ref, translation });
+      }
+      if (!verse) return;
+
+      let content = null;
+      const pingType = settings.dailyLightPingType || 'none';
+      if (pingType === 'everyone') {
+        content = `${MEGAPHONE} @everyone`;
+      } else if (pingType === 'role' && settings.dailyLightPingRoleId) {
+        content = `${MEGAPHONE} <@&${settings.dailyLightPingRoleId}>`;
+      }
+
+      const payload = {};
+      if (settings.dailyLightFormat === 'canvas') {
+        const requestedColor = settings.dailyLightColor || 'random';
+        const color = requestedColor === 'random'
+          ? COLORS[Math.floor(Math.random() * COLORS.length)]
+          : requestedColor;
+        const buffer = await generateDailyLightCard(verse, color);
+        payload.files = [new AttachmentBuilder(buffer, { name: `${color}-daily-light.png` })];
+      } else {
+        payload.embeds = [
+          new EmbedBuilder()
+            .setColor(0x5865F2)
+            .setTitle('✝️ Daily Light')
+            .setDescription(`**${verse.reference}**\n\n${verse.text}`)
+            .setFooter({ text: `${verse.translation} • Jesus Bot Daily Light` })
+        ];
+      }
+
+      if (content) {
+        payload.content = content;
+        payload.allowedMentions = pingType === 'everyone'
+          ? { parse: ['everyone'] }
+          : { roles: [settings.dailyLightPingRoleId] };
+      }
+
+      await channel.send(payload);
+    } catch (err) {
+      console.error('Daily Light error:', err.message);
+    }
+  }, { timezone: 'UTC' });
+
+  jobs.set(key, task);
+}
+
 /**
  * Load all enabled auto settings and start their jobs. Called once after the
  * client is ready, and then periodically re-run to pick up dashboard changes
@@ -275,12 +345,18 @@ async function startQuoteJob(client, settings) {
 async function loadAllJobs(client, { silent = false } = {}) {
   try {
     const all = await AutoSettings.find({
-      $or: [{ prayerEnabled: true }, { quoteEnabled: true }, { reflectionEnabled: true }]
+      $or: [
+        { prayerEnabled: true },
+        { quoteEnabled: true },
+        { dailyLightEnabled: true },
+        { reflectionEnabled: true }
+      ]
     });
 
     for (const settings of all) {
       await startPrayerJob(client, settings);
       await startQuoteJob(client, settings);
+      await startDailyLightJob(client, settings);
       await startReflectionJob(client, settings);
     }
     if (!silent) console.log(`Scheduler: loaded ${all.length} guild auto-settings`);
@@ -297,11 +373,13 @@ async function refreshGuildJobs(client, guildId) {
   if (!settings) {
     stopJob(`${guildId}:prayer`);
     stopJob(`${guildId}:quote`);
+    stopJob(`${guildId}:dailylight`);
     stopJob(`${guildId}:reflection`);
     return;
   }
   await startPrayerJob(client, settings);
   await startQuoteJob(client, settings);
+  await startDailyLightJob(client, settings);
   await startReflectionJob(client, settings);
 }
 
