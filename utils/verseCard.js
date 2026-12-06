@@ -11,6 +11,8 @@ const BACKGROUND_PATH = path.join(IMAGE_DIR, 'Bible 1.png');
 GlobalFonts.registerFromPath(path.join(FONT_DIR, 'PlayfairDisplay-Bold.ttf'), 'Playfair Display Bold');
 GlobalFonts.registerFromPath(path.join(FONT_DIR, 'EBGaramond-Regular.ttf'), 'EB Garamond');
 GlobalFonts.registerFromPath(path.join(FONT_DIR, 'EBGaramond-SemiBold.ttf'), 'EB Garamond SemiBold');
+GlobalFonts.registerFromPath(path.join(FONT_DIR, 'Inter-Regular.ttf'), 'Inter');
+GlobalFonts.registerFromPath(path.join(FONT_DIR, 'Inter-Bold.ttf'), 'Inter Bold');
 
 const INK = '#1A1A1A';
 
@@ -42,7 +44,7 @@ function fitVerseText(ctx, text, { maxWidth, maxHeight, maxFontSize = 60, minFon
   let lines = [];
   let lineHeight = 0;
   while (fontSize >= minFontSize) {
-    ctx.font = `${fontSize}px "EB Garamond SemiBold"`;
+    ctx.font = `${fontSize}px "Inter"`;
     lines = wrapText(ctx, text, maxWidth);
     lineHeight = Math.round(fontSize * lineHeightRatio);
     if (lines.length * lineHeight <= maxHeight) break;
@@ -97,16 +99,16 @@ async function generateVerseCard(verse) {
   let referenceFontSize = 96;
   const referenceMaxWidth = W * 0.82;
   while (referenceFontSize > 42) {
-    ctx.font = `${referenceFontSize}px "Playfair Display Bold"`;
+    ctx.font = `${referenceFontSize}px "Inter Bold"`;
     if (ctx.measureText(reference).width <= referenceMaxWidth) break;
     referenceFontSize -= 2;
   }
-  ctx.font = `${referenceFontSize}px "Playfair Display Bold"`;
+  ctx.font = `${referenceFontSize}px "Inter Bold"`;
   ctx.fillStyle = INK;
   ctx.textAlign = 'center';
   ctx.fillText(reference, W / 2, referenceY);
 
-  ctx.font = `${fontSize}px "EB Garamond SemiBold"`;
+  ctx.font = `${fontSize}px "Inter"`;
   ctx.fillStyle = INK;
   ctx.textAlign = 'center';
   lines.forEach((line, i) => {
