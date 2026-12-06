@@ -212,8 +212,7 @@ module.exports = {
     const embed = new EmbedBuilder()
       .setColor(config.color)
       .setTitle(interaction.options.getString('title') || config.title)
-      .setDescription(message)
-      .setTimestamp();
+      .setDescription(message);
     if (imageBuffer) embed.setImage(`attachment://${imageName}`);
 
     for (const [option, label] of [
@@ -231,8 +230,6 @@ module.exports = {
       new ButtonBuilder().setCustomId(confirmId).setLabel(`Send to ${targets.length} servers`).setStyle(ButtonStyle.Danger),
       new ButtonBuilder().setCustomId(cancelId).setLabel('Cancel').setStyle(ButtonStyle.Secondary)
     );
-    embed.setFooter({ text: `Preview • ${targets.length} server(s)` });
-
     await interaction.editReply({
       embeds: [embed],
       components: [row],
@@ -284,52 +281,68 @@ module.exports = {
         return;
       }
 
-      let channel = target.announcementChannelId
-        ? guild.channels.cache.get(target.announcementChannelId)
-        : null;
-      if (target.announcementChannelId && !channel) {
-        channel = await guild.channels.fetch(target.announcementChannelId).catch(() => null);
-      }
-
       const canSend = candidate =>
         candidate?.isTextBased() &&
         typeof candidate.send === 'function' &&
         candidate.permissionsFor(botMember)?.has(PermissionFlagsBits.SendMessages);
 
-      if (!canSend(channel)) {
-        try {
-          const channels = await guild.channels.fetch();
-          const eligibleChannels = channels.filter(candidate =>
-            [ChannelType.GuildText, ChannelType.GuildAnnouncement].includes(candidate.type) &&
-            !candidate.nsfw &&
-            canSend(candidate)
-          );
-          channel = eligibleChannels.find(candidate => candidate.name.toLowerCase() === 'general')
-            || eligibleChannels.random();
-        } catch (error) {
-          failed++;
-          console.error(`[broadcast] Could not find a channel for guild ${target.guildId}:`, error.message);
-          return;
-        }
+      let channels = guild.channels.cache;
+      try {
+        channels = await guild.channels.fetch();
+      } catch (error) {
+        console.error(`[broadcast] Could not fetch channels for guild ${target.guildId}:`, error.message);
       }
 
-      if (!channel) {
+      const eligibleChannels = [...channels.values()].filter(candidate =>
+        [ChannelType.GuildText, ChannelType.GuildAnnouncement].includes(candidate.type) &&
+        !candidate.nsfw &&
+        canSend(candidate)
+      );
+      const preferredChannel = target.announcementChannelId
+        ? channels.get(target.announcementChannelId) || guild.channels.cache.get(target.announcementChannelId)
+        : null;
+      const candidateChannels = [];
+      const addCandidate = candidate => {
+        if (canSend(candidate) && !candidateChannels.some(channel => channel.id === candidate.id)) {
+          candidateChannels.push(candidate);
+        }
+      };
+
+      addCandidate(preferredChannel);
+      addCandidate(eligibleChannels.find(candidate => candidate.name.toLowerCase() === 'general'));
+
+      const remainingChannels = eligibleChannels.filter(candidate =>
+        !candidateChannels.some(channel => channel.id === candidate.id)
+      );
+      while (remainingChannels.length) {
+        const index = Math.floor(Math.random() * remainingChannels.length);
+        candidateChannels.push(remainingChannels.splice(index, 1)[0]);
+      }
+
+      if (!candidateChannels.length) {
         skipped++;
         console.warn(`[broadcast] No sendable text channel found for guild ${target.guildId}`);
         return;
       }
 
-      try {
-        await channel.send({
-          embeds: [embed],
-          files: imageBuffer ? [new AttachmentBuilder(imageBuffer, { name: imageName })] : [],
-          allowedMentions: { parse: [] }
-        });
-        sent++;
-      } catch (error) {
-        failed++;
-        console.error(`[broadcast] Could not send to guild ${target.guildId}:`, error.message);
+      for (const channel of candidateChannels) {
+        try {
+          await channel.send({
+            embeds: [embed],
+            files: imageBuffer ? [new AttachmentBuilder(imageBuffer, { name: imageName })] : [],
+            allowedMentions: { parse: [] }
+          });
+          sent++;
+          return;
+        } catch (error) {
+          console.error(
+            `[broadcast] Could not send to channel ${channel.id} in guild ${target.guildId}:`,
+            error.message
+          );
+        }
       }
+
+      failed++;
     }
 
     for (let index = 0; index < targets.length; index += 5) {

@@ -17,7 +17,7 @@ module.exports = {
     .addStringOption(option =>
       option
         .setName('text')
-        .setDescription('The quote text to display')
+        .setDescription('Quote text, including Unicode or server emoji')
         .setRequired(true)
         .setMaxLength(500)
     )
