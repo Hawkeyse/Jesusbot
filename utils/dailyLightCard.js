@@ -11,20 +11,25 @@ const COLORS = ['yellow', 'purple', 'teal', 'navy', 'red', 'green', 'brown', 'bu
 const imageCache = new Map();
 
 function wrapText(ctx, text, maxWidth) {
-  const words = text.split(/\s+/);
   const lines = [];
-  let current = '';
 
-  for (const word of words) {
-    const test = current ? `${current} ${word}` : word;
-    if (current && ctx.measureText(test).width > maxWidth) {
-      lines.push(current);
-      current = word;
-    } else {
-      current = test;
+  const paragraphs = text.split(/\n+/).filter(paragraph => paragraph.trim());
+  for (let index = 0; index < paragraphs.length; index += 1) {
+    const paragraph = paragraphs[index];
+    if (index) lines.push('');
+    const words = paragraph.trim().split(/\s+/);
+    let current = '';
+    for (const word of words) {
+      const test = current ? `${current} ${word}` : word;
+      if (current && ctx.measureText(test).width > maxWidth) {
+        lines.push(current);
+        current = word;
+      } else {
+        current = test;
+      }
     }
+    if (current) lines.push(current);
   }
-  if (current) lines.push(current);
   return lines;
 }
 
@@ -43,7 +48,7 @@ async function generateDailyLightCard(message, color) {
   ctx.drawImage(background, 0, 0);
 
   const cleanText = message
-    .replace(/\s+/g, ' ')
+    .replace(/\r\n/g, '\n')
     .trim();
 
   const maxWidth = background.width * 0.68;

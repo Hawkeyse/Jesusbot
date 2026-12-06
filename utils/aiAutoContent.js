@@ -100,23 +100,24 @@ async function generateDailyPrayer(guildId) {
 // ---------------------------------------------------------------------------
 
 const DAILY_LIGHT_THEMES = [
-  { key: 'waiting', prompt: 'Reflect on what can grow in a season of waiting.' },
-  { key: 'courage', prompt: 'Reflect on quiet courage when the next step feels difficult.' },
-  { key: 'grace', prompt: 'Reflect on receiving grace without needing to earn it.' },
-  { key: 'grief', prompt: 'Offer a gentle, honest reflection for someone carrying grief.' },
-  { key: 'purpose', prompt: 'Reflect on finding meaning in small acts of faithfulness.' },
-  { key: 'rest', prompt: 'Reflect on rest as trust rather than giving up.' },
-  { key: 'forgiveness', prompt: 'Reflect on the slow, freeing work of forgiveness.' },
-  { key: 'hope', prompt: 'Reflect on hope that can exist alongside uncertainty.' },
-  { key: 'identity', prompt: 'Reflect on worth that is not measured by achievement or approval.' },
-  { key: 'perseverance', prompt: 'Reflect on continuing through a hard season one honest step at a time.' },
-  { key: 'compassion', prompt: 'Reflect on choosing compassion when it would be easier to judge.' },
-  { key: 'presence', prompt: 'Reflect on noticing God’s presence in ordinary moments.' }
+  { key: 'waiting', prompt: 'Reflect on Isaiah 40:31 and how hope can sustain someone while they wait, without promising an easy outcome.' },
+  { key: 'courage', prompt: 'Reflect on Joshua 1:9 and the kind of courage that can take one small step while still feeling afraid.' },
+  { key: 'grace', prompt: 'Reflect on Ephesians 2:8-10 and how grace frees people from believing they must earn their worth.' },
+  { key: 'grief', prompt: 'Reflect gently on Psalm 34:18 for someone carrying grief; do not rush them toward a silver lining.' },
+  { key: 'purpose', prompt: 'Reflect on Colossians 3:23 and the dignity of doing ordinary work with care and love.' },
+  { key: 'rest', prompt: 'Reflect on Matthew 11:28-30 and rest as an invitation to bring burdens honestly, not pretend they are gone.' },
+  { key: 'forgiveness', prompt: 'Reflect on Colossians 3:13 and the difficult, gradual work of forgiveness without minimizing harm.' },
+  { key: 'hope', prompt: 'Reflect on Romans 5:3-5 and hope that can grow through hardship without calling suffering good.' },
+  { key: 'identity', prompt: 'Reflect on Ephesians 2:10 and a sense of worth that is not measured by achievement or approval.' },
+  { key: 'perseverance', prompt: 'Reflect on Galatians 6:9 and continuing to do good when results are slow or unseen.' },
+  { key: 'compassion', prompt: 'Reflect on Luke 10:25-37 and choosing practical compassion over judging someone from a distance.' },
+  { key: 'self-control', prompt: 'Reflect on Ephesians 5:18: explain the wisdom of staying clear-minded and seeking life-giving comfort instead of numbing pain. Be compassionate and never shame people facing addiction.' },
+  { key: 'presence', prompt: 'Reflect on Psalm 23:4 and the comfort of not being alone in a frightening or uncertain season.' }
 ];
 
-const DAILY_LIGHT_SYSTEM = `Write an original Daily Light reflection for a Christian community.
+const DAILY_LIGHT_SYSTEM = `Write a Daily Light reflection for a Christian community, like a thoughtful, compassionate person speaking plainly to someone they care about.
 
-Write 1-3 thoughtful sentences, about 20-45 words total. Make it deep, powerful, compassionate, and specific—not a generic motivational slogan. It may be spiritually rooted and draw on Christian hope, but it must NOT quote, paraphrase, cite, or sound like a Bible verse. Do not include a reference, title, quotation marks, or a prayer. Keep it suitable for someone who may be hurting or uncertain.
+Vary the length naturally: sometimes write a concise 1-2 sentence thought; other times write a fuller reflection of 2 short paragraphs. Let the idea determine the length and never pad it. Start from the biblical teaching or passage provided, explain what it means in everyday life, and connect it to a real struggle or choice with empathy and understanding. Go deeper than repeating the verse: offer a clear insight and, when it fits, a grounded, hopeful next step. Sound human and warm, not like a sermon, a greeting card, or a generic AI motivational quote. A brief accurate Bible reference is welcome, but do not invent references or present a verse by itself. Do not shame people, oversimplify suffering, or promise that faith makes every problem disappear. No title, quotation marks, or prayer.
 
 Respond with only the reflection text.`;
 
@@ -135,10 +136,10 @@ async function generateDailyLightMessage(guildId) {
       model: 'gpt-4o-mini',
       messages: [
         { role: 'system', content: DAILY_LIGHT_SYSTEM },
-        { role: 'user', content: `${theme.prompt}\n${avoidNote}` }
+        { role: 'user', content: `Write today's Daily Light reflection. ${theme.prompt}\n${avoidNote}` }
       ],
       temperature: 0.95,
-      max_tokens: 120
+      max_tokens: 240
     });
 
     const message = completion.choices[0].message.content.trim().replace(/^["']|["']$/g, '');
