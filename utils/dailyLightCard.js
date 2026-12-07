@@ -1,5 +1,6 @@
 const path = require('path');
 const { createCanvas, loadImage, GlobalFonts } = require('@napi-rs/canvas');
+const { drawPoweredBy } = require('./poweredByBadge');
 
 const IMAGE_DIR = path.join(__dirname, '..', 'assets', 'images');
 const FONT_DIR = path.join(__dirname, '..', 'assets', 'fonts');
@@ -79,6 +80,8 @@ async function generateDailyLightCard(message, color) {
   ctx.font = '38px "Inter Bold"';
   ctx.fillStyle = '#111827';
   ctx.fillText('DAILY LIGHT', background.width / 2, background.height * 0.90);
+
+  await drawPoweredBy(ctx, background.width, background.height);
 
   return canvas.toBuffer('image/png');
 }

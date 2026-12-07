@@ -1,6 +1,7 @@
 const path = require('path');
 const { createCanvas, loadImage, GlobalFonts } = require('@napi-rs/canvas');
 const emojiRegex = require('emoji-regex');
+const { drawPoweredBy } = require('./poweredByBadge');
 
 const IMAGE_DIR = path.join(__dirname, '..', 'assets', 'images');
 const FONT_DIR = path.join(__dirname, '..', 'assets', 'fonts');
@@ -10,7 +11,6 @@ GlobalFonts.registerFromPath(path.join(FONT_DIR, 'Inter-Bold.ttf'), 'Inter Bold'
 
 const imageCache = new Map();
 const emojiImageCache = new Map();
-let logoPromise;
 
 function emojiUrl(emoji) {
   const customMatch = emoji.match(/^<a?:([a-zA-Z0-9_]{2,32}):(\d{17,20})>$/);
@@ -144,70 +144,8 @@ async function getBackground(color) {
   return imageCache.get(color);
 }
 
-async function getLogo() {
-  if (!logoPromise) {
-    logoPromise = loadImage(path.join(IMAGE_DIR, 'black and white jesusbot logo.png'));
-  }
-  return logoPromise;
-}
-
-function drawRoundedRect(ctx, x, y, width, height, radius) {
-  ctx.beginPath();
-  ctx.moveTo(x + radius, y);
-  ctx.lineTo(x + width - radius, y);
-  ctx.quadraticCurveTo(x + width, y, x + width, y + radius);
-  ctx.lineTo(x + width, y + height - radius);
-  ctx.quadraticCurveTo(x + width, y + height, x + width - radius, y + height);
-  ctx.lineTo(x + radius, y + height);
-  ctx.quadraticCurveTo(x, y + height, x, y + height - radius);
-  ctx.lineTo(x, y + radius);
-  ctx.quadraticCurveTo(x, y, x + radius, y);
-  ctx.closePath();
-}
-
-function drawPoweredBy(ctx, width, height, logo) {
-  const scale = width / 3500;
-  const pillWidth = 860 * scale;
-  const pillHeight = 112 * scale;
-  const pillX = (width - pillWidth) / 2;
-  const pillY = height - 220 * scale;
-  const logoSize = 70 * scale;
-  const gap = 26 * scale;
-  const fontSize = 30 * scale;
-  const letterSpacing = 2.4 * scale;
-  const label = 'POWERED BY JESUSBOT';
-
-  ctx.save();
-  ctx.shadowColor = 'rgba(17, 24, 39, 0.13)';
-  ctx.shadowBlur = 20 * scale;
-  ctx.shadowOffsetY = 7 * scale;
-  drawRoundedRect(ctx, pillX, pillY, pillWidth, pillHeight, pillHeight / 2);
-  ctx.fillStyle = '#ffffff';
-  ctx.fill();
-  ctx.restore();
-
-  ctx.font = `${fontSize}px "Inter Bold"`;
-  const textWidth = [...label].reduce(
-    (total, character) => total + ctx.measureText(character).width,
-    0
-  ) + (label.length - 1) * letterSpacing;
-  const groupWidth = logoSize + gap + textWidth;
-  const groupX = (width - groupWidth) / 2;
-  ctx.drawImage(logo, groupX, pillY + (pillHeight - logoSize) / 2, logoSize, logoSize);
-
-  ctx.fillStyle = '#374151';
-  ctx.textAlign = 'left';
-  ctx.textBaseline = 'middle';
-  let textX = groupX + logoSize + gap;
-  const textY = pillY + pillHeight / 2;
-  for (const character of label) {
-    ctx.fillText(character, textX, textY);
-    textX += ctx.measureText(character).width + letterSpacing;
-  }
-}
-
 async function generateCustomQuoteCard({ text, displayName, serverName, color }) {
-  const [background, logo] = await Promise.all([getBackground(color), getLogo()]);
+  const background = await getBackground(color);
   const canvas = createCanvas(background.width, background.height);
   const ctx = canvas.getContext('2d');
   ctx.drawImage(background, 0, 0);
@@ -260,7 +198,7 @@ async function generateCustomQuoteCard({ text, displayName, serverName, color })
   }
   ctx.fillText(serverName, textX, attributionY + serverSize * 1.35);
 
-  drawPoweredBy(ctx, background.width, background.height, logo);
+  await drawPoweredBy(ctx, background.width, background.height);
 
   return canvas.toBuffer('image/png');
 }
