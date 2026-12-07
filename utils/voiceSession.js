@@ -25,7 +25,7 @@ const sessions = new Map();
 
 const SILENCE_REMIND_MS = 4 * 60 * 1000;
 const SILENCE_LEAVE_MS  = 5 * 60 * 1000;
-const MIN_CHUNK_BYTES = 4000; // ignore very short noise bursts
+const MIN_CHUNK_BYTES = 24_000; // about 125 ms of 48 kHz stereo s16le audio
 const READY_TIMEOUT_MS = 30_000;
 // Below this average loudness, treat the chunk as "nobody is actually
 // speaking" (room noise / mic hiss / a stray pop Discord's own VAD let
@@ -112,9 +112,26 @@ function pcmToWav(pcmPath) {
   execFileSync(ffmpegPath, [
     '-y', '-f', 's16le', '-ar', '48000', '-ac', '2', '-i', pcmPath,
     '-af', 'highpass=f=100,lowpass=f=8000,afftdn=nf=-25,agate=threshold=0.02:ratio=9:attack=3:release=150,dynaudnorm=f=150:g=15',
-    '-ar', '16000', '-ac', '1',
+    '-ar', '16000', '-ac', '1', '-c:a', 'pcm_s16le', '-f', 'wav',
     wavPath
   ], { stdio: 'ignore' });
+  const header = Buffer.alloc(12);
+  const descriptor = fs.openSync(wavPath, 'r');
+  let bytesRead;
+  try {
+    bytesRead = fs.readSync(descriptor, header, 0, header.length, 0);
+  } finally {
+    fs.closeSync(descriptor);
+  }
+  const wavSize = fs.statSync(wavPath).size;
+  if (
+    wavSize <= 44 ||
+    bytesRead !== header.length ||
+    header.toString('ascii', 0, 4) !== 'RIFF' ||
+    header.toString('ascii', 8, 12) !== 'WAVE'
+  ) {
+    throw new Error('Audio conversion did not produce a valid WAV file');
+  }
   return wavPath;
 }
 
@@ -150,7 +167,8 @@ async function transcribeChunk(pcmPath) {
     const text = (resp.text || '').trim();
     return text ? collapseEcho(text) : text;
   } catch (err) {
-    console.error('Live chunk transcription failed:', err.message);
+    const status = err.status ? `HTTP ${err.status}` : err.code || 'unknown error';
+    console.error(`Live chunk transcription failed (${status}):`, err.message);
     return null;
   }
 }
