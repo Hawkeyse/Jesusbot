@@ -34,6 +34,26 @@ function wrapText(ctx, text, maxWidth) {
   return lines;
 }
 
+function getContrastTextColor(ctx, x, y) {
+  const [red, green, blue] = ctx.getImageData(x, y, 1, 1).data;
+  const linearize = value => {
+    const channel = value / 255;
+    return channel <= 0.04045
+      ? channel / 12.92
+      : ((channel + 0.055) / 1.055) ** 2.4;
+  };
+  const backgroundLuminance =
+    0.2126 * linearize(red) +
+    0.7152 * linearize(green) +
+    0.0722 * linearize(blue);
+  const darkLuminance = 0.2126 * linearize(17) + 0.7152 * linearize(24) + 0.0722 * linearize(39);
+  const contrast = foreground =>
+    (Math.max(foreground, backgroundLuminance) + 0.05) /
+    (Math.min(foreground, backgroundLuminance) + 0.05);
+
+  return contrast(1) > contrast(darkLuminance) ? '#ffffff' : '#111827';
+}
+
 async function getBackground(color) {
   if (!imageCache.has(color)) {
     imageCache.set(color, loadImage(path.join(IMAGE_DIR, `${color} quote.png`)));
@@ -77,9 +97,10 @@ async function generateDailyLightCard(message, color) {
     ctx.fillText(line, background.width / 2, startY + index * lineHeight);
   });
 
-  ctx.font = '38px "Inter Bold"';
-  ctx.fillStyle = '#111827';
-  ctx.fillText('DAILY LIGHT', background.width / 2, background.height * 0.90);
+  const labelY = background.height * 0.90;
+  ctx.font = '42px "Inter Bold"';
+  ctx.fillStyle = getContrastTextColor(ctx, Math.floor(background.width / 2), Math.floor(labelY));
+  ctx.fillText('DAILY LIGHT', background.width / 2, labelY);
 
   await drawPoweredBy(ctx, background.width, background.height);
 
