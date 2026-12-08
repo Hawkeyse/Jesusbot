@@ -11,30 +11,35 @@ const CATEGORIES = [
     key: 'moderation',
     label: 'Moderation',
     emoji: MODERATION,
-    commands: ['warn', 'removewarn', 'mute', 'unmute', 'ban', 'unban', 'lock', 'unlock', 'clean', 'case', 'donotpost', 'setmodlog', 'aimod', 'ticketpanel', 'ticket']
+    summary: 'Protect and manage your community.',
+    commands: ['warn', 'removewarn', 'mute', 'unmute', 'ban', 'unban', 'lock', 'unlock', 'clean', 'case', 'donotpost', 'setmodlog', 'aimod']
   },
   {
     key: 'auto',
-    label: 'Auto Content',
+    label: 'Daily Encouragement',
     emoji: PRAYING,
+    summary: 'Schedule prayers, verses, reflections, and daily light.',
     commands: ['autoprayer', 'autoverse', 'dailylight', 'autoreflection']
   },
   {
     key: 'bible',
     label: 'Bible & AI',
     emoji: BIBLE,
+    summary: 'Study Scripture, ask faith questions, and take quizzes.',
     commands: ['quote', 'biblequiz', 'aichat', 'aivoice']
   },
   {
     key: 'transcription',
-    label: 'Transcription',
+    label: 'Audio & Transcription',
     emoji: MIC,
+    summary: 'Radio is in beta testing and is not currently available. Use /transcribe meanwhile.',
     commands: ['transcribe', 'radio']
   },
   {
     key: 'utility',
     label: 'Utility',
     emoji: UTILITY,
+    summary: 'Find bot info, plans, links, and useful tools.',
     commands: ['ping', 'subscribemenu', 'invite', 'help', 'botinfo', 'broadcast']
   }
 ];
@@ -51,8 +56,8 @@ function formatLines(commandsCollection, names, isSupportServer) {
     // guildOnly commands (e.g. ticket management) only exist on the support
     // server — leave them out of the listing anywhere else.
     .filter(cmd => isSupportServer || !cmd.guildOnly)
-    .map(cmd => `\`/${cmd.data.name}\` — ${cmd.data.description}`)
-    .join('\n');
+    .map(cmd => `**\`/${cmd.data.name}\`**\n${cmd.data.description}`)
+    .join('\n\n');
 }
 
 function baseEmbed(client) {
@@ -64,11 +69,14 @@ function baseEmbed(client) {
 
 function buildOverviewEmbed(client) {
   return baseEmbed(client)
-    .setTitle('✝️ Jesus Bot — Commands')
-    .setDescription(
-      'Pick a category from the menu below to see what I can do there.\n\n' +
-      CATEGORIES.map(c => `${c.emoji} **${c.label}**`).join('\n')
-    );
+    .setTitle('✝️ Jesus Bot Command Center')
+    .setDescription('Find the right tool for your community. Select a category below to explore commands.')
+    .addFields(CATEGORIES.map(category => ({
+      name: `${category.emoji} ${category.label}`,
+      value: category.summary,
+      inline: true
+    })))
+    .setFooter({ text: 'Choose a category below • Use /subscribemenu to view plans' });
 }
 
 function buildCategoryEmbed(client, commandsCollection, key, guildId) {
@@ -76,10 +84,14 @@ function buildCategoryEmbed(client, commandsCollection, key, guildId) {
   if (!category) return buildOverviewEmbed(client);
 
   const isSupportServer = guildId === SUPPORT_SERVER_ID;
+  const commandLines = formatLines(commandsCollection, category.commands, isSupportServer);
 
   return baseEmbed(client)
     .setTitle(`${category.emoji} ${category.label}`)
-    .setDescription(formatLines(commandsCollection, category.commands, isSupportServer) || '*No commands available.*');
+    .setDescription(
+      `*${category.summary}*\n\n${commandLines || '*No commands available.*'}`
+    )
+    .setFooter({ text: 'Choose another category below • Use /subscribemenu to view plans' });
 }
 
 function buildCategorySelect(selectedKey) {
@@ -90,7 +102,7 @@ function buildCategorySelect(selectedKey) {
   menu.addOptions({
     label: 'Overview',
     value: 'overview',
-    description: 'Back to the category list',
+    description: 'See all command categories',
     emoji: '📋',
     default: !selectedKey
   });
@@ -99,7 +111,7 @@ function buildCategorySelect(selectedKey) {
     const option = {
       label: c.label,
       value: c.key,
-      description: `View ${c.label} commands`,
+      description: c.summary,
       default: c.key === selectedKey
     };
     const emoji = parseCustomEmoji(c.emoji);

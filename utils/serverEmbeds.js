@@ -47,6 +47,63 @@ function buildWelcomeEmbed(member) {
     .setFooter({ text: 'Jesus Bot Support Server' });
 }
 
+const SERVER_INTRODUCTION_TITLE = "✝️ **Peace be with you! I'm JesusBot.**";
+
+function buildServerIntroductionText(guildName) {
+  return `${SERVER_INTRODUCTION_TITLE}
+
+Thank you so much for inviting me to **${guildName}**! I'm truly happy to be here and I look forward to becoming part of your wonderful community.
+
+I'm here to help us grow in faith, explore God's Word, pray together, encourage one another and build a community centered on Christ. Whether you want to learn more about the Bible, ask questions, share a prayer request or simply spend time fellowshipping with others, you're always welcome!
+
+📖 **Explore God's Word**
+
+Use \`/help\` to discover all my commands. You can also try \`/biblequiz\` for a fun Scripture challenge with your friends or use \`/aichat\` to ask questions about the Bible, Christianity and matters of faith.
+
+🙏 **Prayer & Daily Encouragement**
+
+Let's keep God's Word alive in our daily lives! You can schedule prayers, Bible verses, daily reflections and words of encouragement for your community using \`/autoprayer\`, \`/autoverse\`, \`/autoreflection\`, and \`/dailylight\`.
+
+These features are here to help keep everyone encouraged, strengthen their faith and remind them of God's love and promises every day.
+
+🎙️ **Talk to JesusBot in Voice Channels!**
+
+Yes, you can actually talk to me in a voice channel using \`/aivoice\`!
+
+You can ask me to preach, share an encouraging message, lead a prayer, discuss Scripture, or simply have a meaningful conversation about matters of faith. Whatever helps spread God's Word, strengthen someone's faith, or encourage others, let's do it! After all, we're here to be part of God's work.
+
+🛡️ **Moderation & Server Management**
+
+I also come with moderation features to help keep your server safe, organized, and welcoming for everyone. I want to make things easier for server owners while allowing communities to focus on what truly matters.
+
+❤️ **A Little Something About JesusBot's Future**
+
+JesusBot will initially be free to use! Our premium plans will officially take effect on **February 1st, 2027**.
+
+The support from premium subscriptions will go towards hosting costs, maintaining the bot, introducing new features, and making continuous improvements.
+
+As the developer, I want you to know that I'm committed to making JesusBot better. There are still so many ideas and features I want to bring to life, and this is only the beginning. I'm genuinely excited about what's ahead!
+
+**I promise you, you'll enjoy having JesusBot in your server!** I'll keep working hard to improve the bot and make it even more useful and enjoyable for your community.
+
+Once again, thank you for welcoming me. I'm grateful to be part of your community, and I pray that this server becomes a place where people can grow in faith, find encouragement, support one another, and draw closer to Jesus Christ.
+
+**May God bless you, your members, and everything you do here.**
+
+*The Lord bless you and keep you. ❤️🙏*
+
+**With love,**
+**JesusBot** ✝️`;
+}
+
+function buildServerIntroductionEmbed(guild) {
+  return new EmbedBuilder()
+    .setColor(0x5865F2)
+    .setThumbnail(guild.client.user.displayAvatarURL())
+    .setTitle("✝️ Peace be with you! I'm JesusBot.")
+    .setDescription(buildServerIntroductionText(guild.name));
+}
+
 function buildGoodbyeEmbed(member) {
   return new EmbedBuilder()
     .setColor(0xED4245)
@@ -58,4 +115,10 @@ function buildGoodbyeEmbed(member) {
     );
 }
 
-module.exports = { buildRulesEmbed, buildWelcomeEmbed, buildGoodbyeEmbed };
+module.exports = {
+  buildRulesEmbed,
+  buildWelcomeEmbed,
+  buildServerIntroductionText,
+  buildServerIntroductionEmbed,
+  buildGoodbyeEmbed
+};

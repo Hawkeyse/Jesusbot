@@ -3,11 +3,16 @@ const { SUPPORT_SERVER_ID, SUPPORT_SERVER_ONLY } = require('../config');
 const { sendLog } = require('../utils/logger');
 const { upsertBotGuild, removeBotGuild } = require('../utils/botGuilds');
 const { updatePresence } = require('../utils/presence');
+const { sendServerIntroduction } = require('../utils/serverIntroduction');
 
 module.exports = {
   name: Events.GuildCreate,
   once: false,
   async execute(guild) {
+    if (guild.id !== SUPPORT_SERVER_ID && !SUPPORT_SERVER_ONLY) {
+      await sendServerIntroduction(guild);
+    }
+
     await upsertBotGuild(guild);
     updatePresence(guild.client);
 

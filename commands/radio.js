@@ -55,7 +55,7 @@ function describeFinalResult(result, transcriptChannel) {
 module.exports = {
   data: new SlashCommandBuilder()
     .setName('radio')
-    .setDescription('Host a sermon or Bible study in a voice channel')
+    .setDescription('Radio is in beta testing and is not currently available')
     .addSubcommand(sub =>
       sub.setName('start')
         .setDescription('Start a session and create a transcript and study notes')
