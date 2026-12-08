@@ -12,6 +12,12 @@ const mongoose = require('mongoose');
 const cors = require('cors');
 const crypto = require('node:crypto');
 require('dotenv').config();
+const apiEnvValues = require('dotenv').config({
+  path: require('node:path').join(__dirname, '.env')
+}).parsed || {};
+for (const name of ['TOPGG_API_TOKEN', 'TOPGG_WEBHOOK_SECRET', 'TOPGG_VOTER_ROLE_ID']) {
+  if (!process.env[name] && apiEnvValues[name]) process.env[name] = apiEnvValues[name];
+}
 const OpenAI = require('openai');
 const {
   generateSalvationPrayer,
@@ -32,7 +38,11 @@ const VERIFICATION_REDIRECT_URI = process.env.DISCORD_VERIFICATION_REDIRECT_URI
   || `http://localhost:${process.env.API_PORT || 3001}/api/verification/callback`;
 
 // ===== MIDDLEWARE =====
-app.use(express.json());
+app.use(express.json({
+  verify(req, res, buffer) {
+    req.rawBody = Buffer.from(buffer);
+  }
+}));
 app.use(cors({
   origin: process.env.WEBSITE_URL || 'http://localhost:3000'
 }));
@@ -63,6 +73,7 @@ const { createRadioStreamRouter } = require('./radioStreams');
 const { getUsage } = require('../utils/transcribeUsage');
 const { getAllAiUsage, FREE_MINUTES } = require('../utils/aiUsage');
 const { getPlan, hasPremiumAccess } = require('../utils/subscription');
+const { createTopggWebhookHandler } = require('./topggWebhook');
 
 app.use(createRadioStreamRouter({ RadioSession, RadioArchive }));
 
@@ -77,6 +88,14 @@ if (!CLIENT_ID || !CLIENT_SECRET) {
   console.warn('[API] OAuth login will not work until these are configured');
   console.warn('[API] See INTEGRATION_SETUP.md for instructions');
 }
+
+app.post('/api/topgg/webhook', createTopggWebhookHandler({
+  webhookSecret: process.env.TOPGG_WEBHOOK_SECRET,
+  voterRoleId: process.env.TOPGG_VOTER_ROLE_ID,
+  botToken: process.env.DISCORD_TOKEN,
+  discordClientId: CLIENT_ID,
+  axiosClient: axios
+}));
 
 // ===== HELPERS =====
 // Auth is stateless: the browser holds the Discord access token (from the
@@ -1222,7 +1241,7 @@ app.get('/api/health', (req, res) => {
 });
 
 // ===== START SERVER =====
-const PORT = process.env.API_PORT || 3001;
+const PORT = process.env.PORT || process.env.API_PORT || 3001;
 app.listen(PORT, () => {
   console.log(`[API] Server running on port ${PORT}`);
   console.log(`[API] OAuth redirect: ${REDIRECT_URI}`);

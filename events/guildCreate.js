@@ -4,6 +4,7 @@ const { sendLog } = require('../utils/logger');
 const { upsertBotGuild, removeBotGuild } = require('../utils/botGuilds');
 const { updatePresence } = require('../utils/presence');
 const { sendServerIntroduction } = require('../utils/serverIntroduction');
+const { postTopggStats } = require('../utils/topgg');
 
 module.exports = {
   name: Events.GuildCreate,
@@ -16,7 +17,10 @@ module.exports = {
     await upsertBotGuild(guild);
     updatePresence(guild.client);
 
-    if (guild.id === SUPPORT_SERVER_ID) return;
+    if (guild.id === SUPPORT_SERVER_ID) {
+      postTopggStats(guild.client);
+      return;
+    }
 
     // Best-effort lookup of who actually added the bot — requires View Audit Log
     // in that server, so this can silently fail and just say "Unknown".
@@ -40,7 +44,10 @@ module.exports = {
       );
     sendLog(guild.client, 'join', joinEmbed);
 
-    if (!SUPPORT_SERVER_ONLY) return;
+    if (!SUPPORT_SERVER_ONLY) {
+      postTopggStats(guild.client);
+      return;
+    }
 
     console.log(`Leaving unauthorized guild: ${guild.name} (${guild.id})`);
 
@@ -52,5 +59,6 @@ module.exports = {
     await guild.leave().catch(err => console.error('Failed to leave guild:', err.message));
     await removeBotGuild(guild.id);
     updatePresence(guild.client);
+    postTopggStats(guild.client);
   }
 };

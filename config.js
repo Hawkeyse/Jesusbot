@@ -1,5 +1,6 @@
 module.exports = {
   SUPPORT_SERVER_ID: '1536018921084293211',
+  TOPGG_VOTE_CHANNEL_ID: '1579795499899166810',
   DEV_ID: '1045400374313484419',
 
   // These are for YOUR support server only (bot owner logs)

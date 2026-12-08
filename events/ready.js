@@ -4,6 +4,7 @@ const { loadAllJobs } = require('../utils/scheduler');
 const { syncAllBotGuilds } = require('../utils/botGuilds');
 const { updatePresence } = require('../utils/presence');
 const { SUPPORT_SERVER_ID, SUPPORT_SERVER_ONLY } = require('../config');
+const { postTopggStats } = require('../utils/topgg');
 
 module.exports = {
   name: Events.ClientReady,
@@ -49,6 +50,13 @@ module.exports = {
     // guilds joined/left while the bot was offline, and the support server
     // itself (which guildCreate never sees since it joined it long ago).
     await syncAllBotGuilds(client);
+
+    if (process.env.TOPGG_API_TOKEN) {
+      postTopggStats(client);
+      setInterval(() => postTopggStats(client), 30 * 60 * 1000).unref();
+    } else {
+      console.info('[Top.gg] Stats posting disabled; TOPGG_API_TOKEN is not configured.');
+    }
 
     // Status text (e.g. "🙏 Praying for 3 servers") — guildCreate/guildDelete
     // keep this current after startup, this just sets the initial count.

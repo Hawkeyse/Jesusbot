@@ -3,10 +3,17 @@ const dns = require('node:dns');
 dns.setServers(['8.8.8.8', '1.1.1.1']);
 
 require('dotenv').config();
-const { Client, GatewayIntentBits, Partials, Collection } = require('discord.js');
-const mongoose = require('mongoose');
 const fs = require('fs');
 const path = require('path');
+const apiEnvPath = path.join(__dirname, 'api', '.env');
+if (fs.existsSync(apiEnvPath)) {
+  const apiEnvValues = require('dotenv').parse(fs.readFileSync(apiEnvPath));
+  if (!process.env.TOPGG_API_TOKEN && apiEnvValues.TOPGG_API_TOKEN) {
+    process.env.TOPGG_API_TOKEN = apiEnvValues.TOPGG_API_TOKEN;
+  }
+}
+const { Client, GatewayIntentBits, Partials, Collection } = require('discord.js');
+const mongoose = require('mongoose');
 
 // ---------- CLIENT ----------
 const client = new Client({

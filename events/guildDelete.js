@@ -3,6 +3,7 @@ const { SUPPORT_SERVER_ID } = require('../config');
 const { sendLog } = require('../utils/logger');
 const { removeBotGuild } = require('../utils/botGuilds');
 const { updatePresence } = require('../utils/presence');
+const { postTopggStats } = require('../utils/topgg');
 
 module.exports = {
   name: Events.GuildDelete,
@@ -10,6 +11,7 @@ module.exports = {
   async execute(guild) {
     await removeBotGuild(guild.id);
     updatePresence(guild.client);
+    postTopggStats(guild.client);
 
     if (guild.id === SUPPORT_SERVER_ID) return;
 
