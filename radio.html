@@ -5,7 +5,8 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#153a35">
   <meta name="description" content="Listen to people-led preaching and Bible study from JesusBot Radio.">
-  <meta name="jesusbot-api-url" content="http://localhost:3001">
+  <meta name="jesusbot-api-url" content="https://api.getjesusbot.xyz">
+  <script src="assets/js/apiBase.js"></script>
   <title>JesusBot Radio | Listen Together</title>
   <style>
     @font-face {
@@ -539,7 +540,7 @@
 
   <script>
     (() => {
-      const apiBase = document.querySelector('meta[name="jesusbot-api-url"]')?.content.trim().replace(/\/+$/, '');
+      const apiBase = window.JESUSBOT_API_URL;
       const archiveList = document.getElementById('archive-list');
       const archiveMessage = document.getElementById('archive-message');
 

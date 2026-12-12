@@ -5,7 +5,8 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#f7f5ef">
   <meta name="description" content="Bring scripture, prayer, and meaningful voice fellowship to your Discord community with JesusBot.">
-  <meta name="jesusbot-api-url" content="http://localhost:3001">
+  <meta name="jesusbot-api-url" content="https://api.getjesusbot.xyz">
+  <script src="assets/js/apiBase.js"></script>
   <title>JesusBot | Faith and Community</title>
   <script>
     window.JESUSBOT_TOKEN_KEY = 'jesusbot-dashboard-token';
@@ -88,12 +89,20 @@
       box-sizing: border-box;
     }
 
+    img {
+      -webkit-user-drag: none;
+      user-select: none;
+    }
+
+    .image-load-failed {
+      opacity: 0;
+    }
+
     [hidden] {
       display: none !important;
     }
 
     body {
-      min-width: 320px;
       min-height: 100vh;
       margin: 0;
       background:
@@ -116,7 +125,7 @@
       min-height: 100vh;
     }
 
-    .sidebar {
+    .site-header {
       display: flex;
       position: sticky;
       z-index: 20;
@@ -130,6 +139,60 @@
       box-shadow: 0 8px 28px rgba(21, 58, 53, .12);
       color: #f7f5ef;
       backdrop-filter: blur(18px);
+    }
+
+    .site-navigation {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .site-navigation-link {
+      display: inline-flex;
+      min-height: 40px;
+      align-items: center;
+      padding: 0 14px;
+      border: 1px solid rgba(255, 255, 255, .16);
+      border-radius: 999px;
+      color: #e6eee9;
+      font-size: 12px;
+      font-weight: 700;
+      white-space: nowrap;
+      transition: background-color .2s ease, border-color .2s ease, color .2s ease;
+    }
+
+    .site-navigation-link:hover {
+      border-color: rgba(255, 255, 255, .28);
+      background: rgba(255, 255, 255, .1);
+      color: #fff;
+    }
+
+    .site-navigation-link .nav-tag {
+      margin-left: 5px;
+      padding: 3px 6px;
+      border: 1px solid rgba(240, 205, 135, .32);
+      border-radius: 999px;
+      background: rgba(240, 205, 135, .12);
+      color: #f3d99e;
+      font-size: 7px;
+      font-weight: 850;
+      letter-spacing: .06em;
+      text-transform: uppercase;
+      white-space: nowrap;
+    }
+
+    .site-navigation-link .nav-tag {
+      margin-left: 5px;
+      padding: 3px 6px;
+      border: 1px solid rgba(240, 205, 135, .32);
+      border-radius: 999px;
+      background: rgba(240, 205, 135, .12);
+      color: #f3d99e;
+      font-size: 7px;
+      font-weight: 850;
+      letter-spacing: .06em;
+      text-transform: uppercase;
+      white-space: nowrap;
     }
 
     .brand {
@@ -168,156 +231,11 @@
       text-transform: uppercase;
     }
 
-    .nav-label {
-      display: none;
-    }
-
-    .nav-list {
-      display: flex;
-      align-items: center;
-      flex: 1;
-      justify-content: flex-end;
-      gap: 4px;
-      margin: 0;
-      padding: 0;
-      list-style: none;
-    }
-
-    .nav-item {
-      display: flex;
-      align-items: center;
-      gap: 9px;
-      min-height: 40px;
-      padding: 0 10px;
-      border: 1px solid transparent;
-      border-radius: 999px;
-      color: #c4d6d0;
-      font-size: 13px;
-      font-weight: 600;
-      white-space: nowrap;
-      transition: background-color .2s ease, color .2s ease, transform .2s ease;
-    }
-
-    .nav-item[aria-current="page"] {
-      border-color: rgba(242, 222, 177, .2);
-      background: rgba(255, 255, 255, .1);
-      color: #fff;
-    }
-
-    .nav-item:hover {
-      background: rgba(255, 255, 255, .09);
-      color: #fff;
-      transform: translateY(-1px);
-    }
-
-    .nav-icon {
-      display: grid;
-      width: 19px;
-      height: 19px;
-      flex: 0 0 auto;
-      place-items: center;
-      color: #f0cd87;
-      font-size: 16px;
-    }
-
-    .nav-icon svg {
-      width: 17px;
-      height: 17px;
-      fill: none;
-      stroke: currentColor;
-      stroke-linecap: round;
-      stroke-linejoin: round;
-      stroke-width: 1.7;
-    }
-
-    .nav-tag {
-      margin-left: auto;
-      color: #a9beb7;
-      font-size: 8px;
-      font-weight: 700;
-      letter-spacing: .07em;
-      text-transform: uppercase;
-    }
-
-    .sidebar-spacer {
-      display: none;
-    }
-
-    .preview-note {
-      display: none;
-    }
-
-    .preview-note strong {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      font-size: 12px;
-    }
-
-    .preview-dot {
-      width: 7px;
-      height: 7px;
-      border-radius: 50%;
-      background: var(--gold);
-      box-shadow: 0 0 0 4px rgba(239, 184, 92, .12);
-    }
-
-    .preview-note p {
-      margin: 8px 0 0;
-      color: #9eafc5;
-      font-size: 11px;
-      line-height: 1.55;
-    }
-
     .main {
       min-width: 0;
       max-width: 1480px;
       margin: 0 auto;
-      padding: 25px clamp(22px, 5vw, 84px) 60px;
-    }
-
-    .topbar {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 16px;
-      max-width: 1120px;
-      margin: 0 auto 48px;
-    }
-
-    .breadcrumb {
-      color: #7d8981;
-      font-size: 11px;
-      font-weight: 750;
-      letter-spacing: .12em;
-      text-transform: uppercase;
-    }
-
-    .topbar-status {
-      display: inline-flex;
-      align-items: center;
-      gap: 8px;
-      padding: 8px 11px;
-      border: 1px solid #e4e0d6;
-      border-radius: 999px;
-      background: rgba(255, 255, 255, .76);
-      color: #53665e;
-      font-size: 11px;
-      font-weight: 700;
-    }
-
-    .topbar-status::before {
-      width: 7px;
-      height: 7px;
-      border-radius: 50%;
-      background: #d7a64e;
-      content: "";
-    }
-
-    .topbar-actions {
-      display: flex;
-      align-items: center;
-      gap: 9px;
+      padding: 0 clamp(22px, 5vw, 84px) 60px;
     }
 
     .auth-button {
@@ -342,247 +260,11 @@
       transform: translateY(-1px);
     }
 
-    .server-dashboard {
-      margin: 0 0 56px;
-      padding: clamp(20px, 3vw, 30px);
-      border: 1px solid rgba(218, 224, 211, .9);
-      border-radius: 22px;
-      background: rgba(255, 255, 255, .72);
-      box-shadow: 0 18px 48px rgba(34, 62, 50, .06);
-      scroll-margin-top: 90px;
-    }
-
-    .server-dashboard-heading {
-      display: flex;
-      align-items: start;
-      justify-content: space-between;
-      gap: 20px;
-      margin-bottom: 20px;
-    }
-
-    .server-dashboard-heading h2 {
-      margin: 0;
-      color: var(--ink);
-      font-family: "Playfair Display", Georgia, serif;
-      font-size: 25px;
-      font-weight: 400;
-      letter-spacing: -.025em;
-    }
-
-    .server-dashboard-heading p {
-      margin: 6px 0 0;
-      color: #718078;
-      font-size: 12px;
-      line-height: 1.55;
-    }
-
-    .login-card {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 20px;
-      padding: 17px;
-      border: 1px solid #e7e5dc;
-      border-radius: 15px;
-      background: #fff;
-      box-shadow: 0 8px 22px rgba(34, 62, 50, .04);
-    }
-
-    .login-card h3 {
-      margin: 0;
-      color: #263f38;
-      font-size: 14px;
-      font-weight: 750;
-    }
-
-    .login-card p {
-      max-width: 560px;
-      margin: 6px 0 0;
-      color: #748078;
-      font-size: 12px;
-      line-height: 1.6;
-    }
-
-    .server-controls {
-      display: grid;
-      gap: 14px;
-    }
-
-    .server-picker {
-      display: grid;
-      max-width: 360px;
-      gap: 6px;
-    }
-
-    .server-picker label {
-      color: #6d7d74;
-      font-size: 10px;
-      font-weight: 800;
-      letter-spacing: .1em;
-      text-transform: uppercase;
-    }
-
-    .server-picker select {
-      width: 100%;
-      min-height: 40px;
-      padding: 0 11px;
-      border: 1px solid #dfded4;
-      border-radius: 11px;
-      background: #fff;
-      color: #263f38;
-      font: inherit;
-      font-size: 12px;
-    }
-
-    .dashboard-message {
-      margin: 0;
-      color: #718078;
-      font-size: 11px;
-      line-height: 1.6;
-    }
-
-    .dashboard-message[data-kind="error"] {
-      color: #a63d3d;
-    }
-
-    .radio-status-card {
-      padding: 16px;
-      border: 1px solid #dce8df;
-      border-radius: 15px;
-      background: linear-gradient(135deg, #fff 0%, #f5faf5 100%);
-    }
-
-    .radio-status-header {
-      display: flex;
-      align-items: center;
-      gap: 12px;
-    }
-
-    .radio-status-icon {
-      display: grid;
-      width: 39px;
-      height: 39px;
+    .discord-icon {
+      width: 17px;
+      height: 17px;
       flex: 0 0 auto;
-      place-items: center;
-      border-radius: 11px;
-      background: #e7f2ed;
-      color: #287c73;
-      font-size: 19px;
-    }
-
-    .radio-status-title {
-      min-width: 0;
-      flex: 1;
-    }
-
-    .radio-status-title h3 {
-      margin: 0;
-      color: #263f38;
-      font-size: 13px;
-      font-weight: 760;
-    }
-
-    .radio-status-title p {
-      margin: 4px 0 0;
-      color: #829087;
-      font-size: 10px;
-    }
-
-    .radio-state {
-      display: inline-flex;
-      align-items: center;
-      gap: 7px;
-      padding: 6px 9px;
-      border-radius: 999px;
-      background: #f0f1eb;
-      color: #64736a;
-      font-size: 9px;
-      font-weight: 800;
-      letter-spacing: .07em;
-      text-transform: uppercase;
-    }
-
-    .radio-state::before {
-      width: 6px;
-      height: 6px;
-      border-radius: 50%;
-      background: #9aa79d;
-      content: "";
-    }
-
-    .radio-state[data-active="true"] {
-      background: #e7f2e8;
-      color: #397b4e;
-    }
-
-    .radio-state[data-active="true"]::before {
-      background: #48a56f;
-      box-shadow: 0 0 0 3px rgba(72, 165, 111, .12);
-    }
-
-    .radio-details {
-      display: grid;
-      grid-template-columns: repeat(3, minmax(0, 1fr));
-      gap: 10px;
-      margin-top: 15px;
-      padding-top: 14px;
-      border-top: 1px solid #e8e9df;
-    }
-
-    .radio-detail {
-      min-width: 0;
-    }
-
-    .radio-detail span {
-      display: block;
-      color: #839087;
-      font-size: 9px;
-      font-weight: 750;
-      letter-spacing: .09em;
-      text-transform: uppercase;
-    }
-
-    .radio-detail strong {
-      display: block;
-      overflow: hidden;
-      margin-top: 5px;
-      color: #334b42;
-      font-size: 11px;
-      font-weight: 700;
-      text-overflow: ellipsis;
-      white-space: nowrap;
-    }
-
-    .radio-listeners {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      margin-left: auto;
-      padding: 7px 10px;
-      border: 1px solid #dce8df;
-      border-radius: 12px;
-      background: #f5faf5;
-    }
-
-    .radio-listeners strong {
-      color: #287c73;
-      font-size: 20px;
-      font-weight: 800;
-      letter-spacing: -.04em;
-    }
-
-    .radio-listeners span {
-      max-width: 60px;
-      color: #718078;
-      font-size: 9px;
-      line-height: 1.3;
-    }
-
-    .refresh-note {
-      margin: 0;
-      color: #859087;
-      font-size: 9px;
-      text-align: right;
+      fill: currentColor;
     }
 
     .content {
@@ -597,77 +279,132 @@
       display: grid;
       grid-template-columns: minmax(0, 1fr);
       align-items: center;
-      min-height: clamp(430px, 42vw, 520px);
-      padding: clamp(34px, 5vw, 68px);
-      border: 1px solid rgba(255, 255, 255, .18);
-      border-radius: 28px;
+      min-height: clamp(500px, 56vh, 660px);
+      margin: 0 calc(-1 * clamp(22px, 5vw, 84px)) clamp(48px, 6vw, 84px);
+      padding: clamp(48px, 7vw, 100px);
+      border-radius: 0 0 28px 28px;
       background-color: #1c2822;
       background-image:
-        linear-gradient(90deg, rgba(11, 25, 21, .93) 0%, rgba(11, 25, 21, .79) 38%, rgba(11, 25, 21, .36) 68%, rgba(11, 25, 21, .04) 100%),
-        linear-gradient(0deg, rgba(11, 25, 21, .22), transparent 58%),
-        url("assets/images/resurrection.webp");
-      background-position: center, center, 50% 56%;
+        linear-gradient(90deg, rgba(7, 22, 18, .8) 0%, rgba(7, 22, 18, .54) 45%, rgba(7, 22, 18, .12) 100%),
+        linear-gradient(180deg, rgba(7, 22, 18, .12), transparent 42%, rgba(7, 22, 18, .3)),
+        url("assets/images/jesusbackground.jpg");
+      background-position: center, center, 50% 50%;
       background-size: cover;
-      box-shadow: 0 28px 80px rgba(34, 48, 39, .2);
+      box-shadow: 0 24px 70px rgba(13, 42, 30, .2);
+    }
+
+    .hero-auth {
+      position: absolute;
+      top: 24px;
+      right: 24px;
+      z-index: 2;
+      display: flex;
+      align-items: center;
+      gap: 9px;
+    }
+
+    .hero-auth[hidden] {
+      display: none;
+    }
+
+    .hero-status {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 11px;
+      border: 1px solid rgba(255, 255, 255, .25);
+      border-radius: 999px;
+      background: rgba(12, 27, 22, .62);
+      color: rgba(255, 255, 255, .92);
+      font-size: 10px;
+      font-weight: 700;
+      backdrop-filter: blur(10px);
+    }
+
+    .hero-status::before {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: #d7a64e;
+      content: "";
+    }
+
+    .hero-status[data-state="connected"]::before {
+      background: #48a56f;
+      box-shadow: 0 0 0 3px rgba(72, 165, 111, .14);
+    }
+
+    .hero-status[data-state="connecting"]::before {
+      background: #d7a64e;
+      box-shadow: 0 0 0 3px rgba(215, 166, 78, .15);
+    }
+
+    .hero-status[data-state="error"] {
+      border-color: rgba(255, 211, 199, .42);
+      background: rgba(91, 39, 31, .76);
+    }
+
+    .hero-status[data-state="error"]::before {
+      background: #f27b68;
+      box-shadow: 0 0 0 3px rgba(242, 123, 104, .16);
+    }
+
+    .hero-status[hidden] {
+      display: none;
     }
 
     .hero-content {
       position: relative;
       z-index: 1;
-      max-width: 620px;
+      max-width: 700px;
+      padding: 0;
     }
 
-    .eyebrow {
+    .hero-eyebrow {
       display: inline-flex;
       align-items: center;
-      gap: 9px;
-      margin-bottom: 20px;
-      padding: 8px 13px;
-      border: 1px solid rgba(255, 255, 255, .26);
+      gap: 8px;
+      margin-bottom: 18px;
+      padding: 7px 11px;
+      border: 1px solid rgba(255, 255, 255, .28);
       border-radius: 999px;
-      background: rgba(255, 255, 255, .09);
-      color: #f6e8c4;
+      background: rgba(8, 27, 21, .46);
+      color: #fffaf0;
       font-size: 10px;
       font-weight: 800;
-      letter-spacing: .11em;
+      letter-spacing: .13em;
       text-transform: uppercase;
-      backdrop-filter: blur(10px);
-      animation: fade-up .65s both;
+      backdrop-filter: blur(8px);
     }
 
-    .eyebrow-mark {
-      display: grid;
-      width: 19px;
-      height: 19px;
-      place-items: center;
+    .hero-eyebrow::before {
+      width: 7px;
+      height: 7px;
       border-radius: 50%;
-      background: #e6c77e;
-      color: #3d3928;
-    }
-
-    .eyebrow-mark::before {
-      content: "✦";
-      font-size: 11px;
+      background: #d7edb4;
+      box-shadow: 0 0 0 4px rgba(215, 237, 180, .14);
+      content: "";
     }
 
     h1 {
-      max-width: 620px;
+      max-width: 700px;
       margin: 0;
-      color: #fffdf6;
-      font-family: "Playfair Display", Georgia, serif;
-      font-size: clamp(44px, 5.8vw, 72px);
-      font-weight: 400;
-      letter-spacing: -.055em;
-      line-height: 1.05;
+      color: #fff;
+      font-family: "Segoe UI", ui-sans-serif, system-ui, sans-serif;
+      font-size: clamp(46px, 5.4vw, 76px);
+      font-weight: 750;
+      letter-spacing: -.06em;
+      line-height: 1.02;
+      text-shadow: 0 4px 28px rgba(0, 0, 0, .24);
       animation: fade-up .75s .06s both;
     }
 
     .hero-highlight {
       color: #f0cd87;
-      font-family: "EB Garamond", "Playfair Display", Georgia, serif;
-      font-style: italic;
-      font-weight: 400;
-      letter-spacing: -.045em;
+      font-family: inherit;
+      font-style: normal;
+      font-weight: 750;
+      letter-spacing: inherit;
     }
 
     .hero-copy {
@@ -676,6 +413,7 @@
       color: rgba(255, 253, 246, .82);
       font-size: 15px;
       line-height: 1.75;
+      text-shadow: 0 2px 16px rgba(0, 0, 0, .26);
       animation: fade-up .75s .13s both;
     }
 
@@ -713,15 +451,16 @@
     }
 
     .button-primary {
-      background: linear-gradient(135deg, #2d897c, #21675f);
+      background: linear-gradient(135deg, #29b765, #168b50);
       color: var(--white);
-      box-shadow: 0 12px 24px rgba(40, 124, 115, .22);
+      box-shadow: 0 12px 26px rgba(20, 132, 74, .3);
     }
 
     .button-secondary {
       border: 1px solid #deded3;
-      background: rgba(255, 255, 255, .7);
-      color: #465f54;
+      background: rgba(255, 255, 255, .92);
+      color: #1d3c30;
+      backdrop-filter: blur(8px);
     }
 
     .button:hover {
@@ -729,15 +468,16 @@
     }
 
     .button:focus-visible,
-    .nav-item:focus-visible,
-    .auth-button:focus-visible {
+    .site-navigation-link:focus-visible,
+    .auth-button:focus-visible,
+    .hero-auth .auth-button:focus-visible {
       outline: 3px solid rgba(240, 205, 135, .8);
       outline-offset: 3px;
     }
 
     .button-primary:hover {
-      background: linear-gradient(135deg, #319487, #1d625b);
-      box-shadow: 0 16px 30px rgba(40, 124, 115, .27);
+      background: linear-gradient(135deg, #35c673, #168b50);
+      box-shadow: 0 16px 30px rgba(20, 132, 74, .36);
     }
 
     .button-secondary:hover {
@@ -748,6 +488,19 @@
       cursor: default;
     }
 
+    .button-tag {
+      padding: 5px 8px;
+      border: 1px solid rgba(21, 58, 53, .13);
+      border-radius: 999px;
+      background: rgba(21, 58, 53, .08);
+      color: #42584f;
+      font-size: 8px;
+      font-weight: 800;
+      letter-spacing: .07em;
+      text-transform: uppercase;
+      white-space: nowrap;
+    }
+
     .preview-caption {
       margin: 13px 0 0;
       color: rgba(255, 253, 246, .66);
@@ -756,14 +509,26 @@
     }
 
     .hero .button-primary {
-      background: linear-gradient(135deg, #f0d99f, #d5ab56);
-      color: #293a31;
-      box-shadow: 0 12px 28px rgba(6, 18, 14, .2);
+      border: 1px solid rgba(255, 255, 255, .2);
+      background: linear-gradient(135deg, #6875ff, #4d59d9);
+      color: #fff;
+      box-shadow: 0 12px 28px rgba(7, 17, 15, .26);
+    }
+
+    .hero .button-primary .discord-icon {
+      fill: currentColor;
+      stroke: none;
     }
 
     .hero .button-primary:hover {
-      background: linear-gradient(135deg, #f7e7bd, #dfbc70);
-      box-shadow: 0 16px 32px rgba(6, 18, 14, .28);
+      background: linear-gradient(135deg, #7782ff, #5865f2);
+      box-shadow: 0 16px 32px rgba(7, 17, 15, .32);
+    }
+
+    .hero .button-secondary .button-tag {
+      border-color: rgba(255, 255, 255, .18);
+      background: rgba(255, 255, 255, .12);
+      color: #f6e8c4;
     }
 
     .hero .button-secondary {
@@ -1141,68 +906,154 @@
       align-items: end;
       justify-content: space-between;
       gap: 20px;
-      margin-bottom: 22px;
+      margin-bottom: 24px;
     }
 
     .section-heading h2 {
       margin: 0;
       color: var(--ink);
-      font-family: "Playfair Display", Georgia, serif;
-      font-size: clamp(26px, 3vw, 36px);
-      font-weight: 400;
-      letter-spacing: -.035em;
+      font-family: "Segoe UI", ui-sans-serif, system-ui, sans-serif;
+      font-size: clamp(30px, 3vw, 40px);
+      font-weight: 750;
+      letter-spacing: -.05em;
+      line-height: 1.08;
     }
 
     .section-heading p {
-      margin: 8px 0 0;
+      max-width: 560px;
+      margin: 10px 0 0;
       color: #718078;
-      font-size: 13px;
-      line-height: 1.55;
+      font-size: 14px;
+      line-height: 1.6;
     }
 
     .section-kicker {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
       padding: 7px 10px;
-      border: 1px solid #e4e3d9;
+      border: 1px solid #dfe9df;
       border-radius: 999px;
-      background: rgba(255, 255, 255, .6);
-      color: #7d8a80;
-      font-size: 9px;
+      background: #eff5ef;
+      color: #34654e;
+      font-size: 10px;
       font-weight: 800;
       letter-spacing: .12em;
       text-transform: uppercase;
       white-space: nowrap;
     }
 
-    .feature-grid {
+    .section-kicker::before {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: #39a36b;
+      box-shadow: 0 0 0 3px rgba(57, 163, 107, .12);
+      content: "";
+    }
+
+    #features {
+      scroll-margin-top: 96px;
+    }
+
+    .feature-marquee {
+      overflow: hidden;
+      padding: 4px 0 18px;
+      contain: layout paint;
+    }
+
+    .feature-track {
+      width: 100%;
+    }
+
+    .feature-set {
       display: grid;
       grid-template-columns: repeat(4, minmax(0, 1fr));
-      gap: 15px;
-      perspective: 1000px;
+      gap: 16px;
+    }
+
+    .feature-marquee.is-running .feature-track {
+      display: flex;
+      width: max-content;
+      animation: feature-marquee 120s linear infinite;
+      will-change: transform;
+      transform: translate3d(0, 0, 0);
+      backface-visibility: hidden;
+    }
+
+    .feature-marquee.is-running.is-paused .feature-track {
+      animation-play-state: paused;
+    }
+
+    .feature-marquee.is-running:hover .feature-track,
+    .feature-marquee.is-running:focus-within .feature-track {
+      animation-play-state: paused;
+    }
+
+    .feature-marquee.is-running .feature-set {
+      display: flex;
+      flex: 0 0 auto;
+      gap: 16px;
+      padding-right: 16px;
+    }
+
+    .feature-marquee.is-running .feature-card {
+      flex: 0 0 clamp(235px, 23vw, 292px);
+    }
+
+    @keyframes feature-marquee {
+      to {
+        transform: translateX(-50%);
+      }
     }
 
     .feature-card {
       position: relative;
       overflow: hidden;
-      min-height: 198px;
-      padding: 21px;
-      border: 1px solid #e5e5db;
-      border-radius: 18px;
-      background: rgba(255, 255, 255, .76);
-      box-shadow: 0 9px 24px rgba(34, 62, 50, .035);
+      display: flex;
+      min-height: 340px;
+      flex-direction: column;
+      padding: 0;
+      border: 1px solid rgba(255, 255, 255, .24);
+      border-radius: 20px;
+      background: #24352d;
+      box-shadow: 0 14px 32px rgba(28, 54, 40, .1);
       animation: fade-in .7s both;
       transition: transform .25s ease, box-shadow .25s ease, border-color .25s ease;
     }
 
-    .feature-card::after {
+    .feature-photo {
       position: absolute;
-      top: -34px;
-      right: -34px;
-      width: 90px;
-      height: 90px;
-      border-radius: 50%;
-      background: rgba(40, 124, 115, .055);
+      z-index: 0;
+      inset: 0;
+      margin: 0;
+      overflow: hidden;
+      background: #dce5dc;
+    }
+
+    .feature-photo img {
+      display: block;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      transition: transform .55s ease;
+      -webkit-user-drag: none;
+      user-select: none;
+      pointer-events: none;
+    }
+
+    .feature-photo::after {
+      position: absolute;
+      inset: 0;
+      background:
+        linear-gradient(180deg, rgba(8, 21, 17, .08) 8%, rgba(8, 21, 17, .04) 34%, rgba(8, 21, 17, .84) 100%),
+        linear-gradient(90deg, rgba(8, 21, 17, .14), transparent 70%);
       content: "";
-      transition: transform .3s ease, background-color .3s ease;
+      pointer-events: none;
+    }
+
+    .feature-card:nth-child(2) .feature-photo img {
+      object-position: center 65%;
     }
 
     .feature-card:nth-child(2) {
@@ -1218,26 +1069,30 @@
     }
 
     .feature-card:hover {
-      transform: translateY(-6px);
-      border-color: #cadfd2;
-      box-shadow: 0 20px 36px rgba(34, 62, 50, .1);
+      transform: translateY(-5px);
+      border-color: rgba(255, 255, 255, .52);
+      box-shadow: 0 24px 44px rgba(28, 54, 40, .18);
     }
 
-    .feature-card:hover::after {
-      transform: scale(1.7);
-      background: rgba(40, 124, 115, .09);
+    .feature-card:hover .feature-photo img {
+      transform: scale(1.055);
     }
 
     .feature-card-icon {
+      position: absolute;
+      z-index: 2;
+      top: 18px;
+      left: 18px;
       display: grid;
-      width: 48px;
-      height: 48px;
+      width: 42px;
+      height: 42px;
       place-items: center;
-      border: 1px solid rgba(40, 124, 115, .1);
-      border-radius: 15px;
-      background: #e7f2ed;
+      border: 1px solid rgba(255, 255, 255, .6);
+      border-radius: 13px;
+      background: rgba(255, 255, 255, .88);
       color: #287c73;
-      box-shadow: 0 8px 18px rgba(40, 124, 115, .08);
+      box-shadow: 0 8px 22px rgba(8, 21, 17, .18);
+      backdrop-filter: blur(8px);
     }
 
     .feature-card-icon svg {
@@ -1251,76 +1106,63 @@
     }
 
     .feature-card:nth-child(2) .feature-card-icon {
-      border-color: rgba(215, 166, 78, .16);
-      background: #fbf1de;
+      background: rgba(255, 248, 231, .92);
       color: #a56d13;
     }
 
     .feature-card:nth-child(3) .feature-card-icon {
-      border-color: rgba(112, 87, 189, .12);
-      background: #f2efff;
+      background: rgba(245, 242, 255, .92);
       color: #7057bd;
     }
 
     .feature-card:nth-child(4) .feature-card-icon {
-      border-color: rgba(67, 130, 96, .13);
-      background: #eaf5ee;
+      background: rgba(234, 245, 238, .92);
       color: #438260;
     }
 
     .feature-card h3 {
       position: relative;
       z-index: 1;
-      margin: 18px 0 7px;
-      color: #243f37;
-      font-family: "Playfair Display", Georgia, serif;
-      font-size: 17px;
-      font-weight: 400;
+      margin: auto 19px 8px;
+      color: #fff;
+      font-family: "Segoe UI", ui-sans-serif, system-ui, sans-serif;
+      font-size: 20px;
+      font-weight: 700;
+      letter-spacing: -.025em;
+      line-height: 1.2;
+      text-shadow: 0 2px 14px rgba(0, 0, 0, .28);
+    }
+
+    .feature-tag {
+      display: table;
+      margin-top: 9px;
+      padding: 5px 8px;
+      border: 1px solid rgba(255, 255, 255, .28);
+      border-radius: 999px;
+      background: rgba(255, 255, 255, .14);
+      color: #f5d894;
+      font-family: "Segoe UI", ui-sans-serif, system-ui, sans-serif;
+      font-size: 9px;
+      font-weight: 800;
+      letter-spacing: .07em;
+      text-transform: uppercase;
+      backdrop-filter: blur(8px);
     }
 
     .feature-card p {
       position: relative;
       z-index: 1;
-      margin: 0;
-      color: #758178;
-      font-size: 12px;
-      line-height: 1.7;
-    }
-
-    .bottom-note {
-      display: flex;
-      align-items: center;
-      gap: 12px;
-      margin-top: 26px;
-      padding: 17px 19px;
-      border: 1px solid #dce8df;
-      border-radius: 15px;
-      background: #edf4ee;
-      color: #526b5e;
-      font-size: 12px;
+      margin: 0 19px 20px;
+      color: rgba(255, 255, 255, .84);
+      font-size: 13px;
       line-height: 1.6;
-    }
-
-    .bottom-note strong {
-      color: #275b4e;
-    }
-
-    .bottom-note-icon {
-      display: grid;
-      width: 26px;
-      height: 26px;
-      flex: 0 0 auto;
-      place-items: center;
-      border-radius: 8px;
-      background: #d8e9dc;
-      color: #287c73;
-      font-weight: 800;
+      text-shadow: 0 2px 12px rgba(0, 0, 0, .28);
     }
 
     .footer {
       display: flex;
       align-items: center;
-      justify-content: space-between;
+      justify-content: center;
       gap: 16px;
       max-width: 1210px;
       margin: 34px auto 0;
@@ -1328,10 +1170,1213 @@
       border-top: 1px solid #e5e1d7;
       color: #859087;
       font-size: 10px;
+      text-align: center;
     }
 
-    #features {
+    .partnership-section {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 32px;
+      margin-top: clamp(36px, 5vw, 64px);
+      padding: clamp(26px, 4vw, 42px);
       scroll-margin-top: 96px;
+      border: 1px solid rgba(255, 255, 255, .12);
+      border-radius: 24px;
+      background:
+        radial-gradient(ellipse at 92% 8%, rgba(240, 205, 135, .18), transparent 22rem),
+        linear-gradient(135deg, #153a35, #1c5547);
+      box-shadow: 0 18px 42px rgba(21, 58, 53, .13);
+    }
+
+    .partnership-copy {
+      max-width: 720px;
+    }
+
+    .partnership-eyebrow {
+      color: #f0cd87;
+      font-size: 10px;
+      font-weight: 800;
+      letter-spacing: .13em;
+      text-transform: uppercase;
+    }
+
+    .partnership-section h2 {
+      margin: 10px 0 9px;
+      color: #fffdf6;
+      font-size: clamp(24px, 3vw, 34px);
+      font-weight: 750;
+      letter-spacing: -.045em;
+      line-height: 1.12;
+    }
+
+    .partnership-section p {
+      max-width: 600px;
+      margin: 0;
+      color: rgba(255, 253, 246, .78);
+      font-size: 13px;
+      line-height: 1.7;
+    }
+
+    .partnership-link {
+      display: inline-flex;
+      min-height: 48px;
+      flex: 0 0 auto;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      padding: 0 18px;
+      border: 1px solid rgba(255, 255, 255, .68);
+      border-radius: 12px;
+      background: #fffdf6;
+      color: #1d493d;
+      font-size: 12px;
+      font-weight: 800;
+      white-space: nowrap;
+      transition: transform .2s ease, box-shadow .2s ease, background-color .2s ease;
+    }
+
+    .partnership-link:hover {
+      transform: translateY(-2px);
+      background: #fff;
+      box-shadow: 0 10px 24px rgba(4, 22, 16, .2);
+    }
+
+    .partnership-link:focus-visible {
+      outline: 3px solid #f0cd87;
+      outline-offset: 4px;
+    }
+
+    .command-dashboard {
+      position: relative;
+      isolation: isolate;
+      overflow: hidden;
+      margin: 0 auto 34px;
+      padding: clamp(22px, 3.6vw, 44px);
+      border: 1px solid rgba(220, 226, 214, .9);
+      border-radius: 28px;
+      background:
+        radial-gradient(ellipse at 98% 0, rgba(215, 166, 78, .13), transparent 22rem),
+        radial-gradient(ellipse at 0 28%, rgba(40, 124, 115, .08), transparent 28rem),
+        linear-gradient(155deg, rgba(255, 255, 255, .78), rgba(248, 247, 240, .96));
+      box-shadow: 0 24px 64px rgba(34, 62, 50, .09);
+      scroll-margin-top: 96px;
+    }
+
+    .dashboard-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 24px;
+      margin-bottom: 26px;
+      padding-bottom: 24px;
+      border-bottom: 1px solid rgba(213, 221, 209, .8);
+    }
+
+    .dashboard-eyebrow,
+    .dashboard-card-eyebrow {
+      color: #438260;
+      font-size: 10px;
+      font-weight: 850;
+      letter-spacing: .13em;
+      text-transform: uppercase;
+    }
+
+    .dashboard-header .dashboard-eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 7px 10px;
+      border: 1px solid #dfe9df;
+      border-radius: 999px;
+      background: rgba(239, 245, 239, .86);
+      letter-spacing: .1em;
+    }
+
+    .dashboard-header h2 {
+      margin: 13px 0 8px;
+      color: var(--ink);
+      font-family: "Playfair Display", Georgia, serif;
+      font-size: clamp(30px, 3.3vw, 44px);
+      font-weight: 780;
+      letter-spacing: -.04em;
+      line-height: 1.1;
+      text-wrap: balance;
+    }
+
+    .dashboard-header p {
+      max-width: 640px;
+      margin: 0;
+      color: var(--muted);
+      font-size: 14px;
+      line-height: 1.65;
+    }
+
+    .dashboard-account {
+      display: flex;
+      min-width: 265px;
+      align-items: center;
+      gap: 11px;
+      padding: 10px 11px;
+      border: 1px solid #dfe8de;
+      border-radius: 17px;
+      background: rgba(255, 255, 255, .78);
+      box-shadow: 0 10px 26px rgba(34, 62, 50, .07);
+      backdrop-filter: blur(12px);
+    }
+
+    .dashboard-avatar {
+      display: grid;
+      width: 42px;
+      height: 42px;
+      flex: 0 0 auto;
+      place-items: center;
+      border: 1px solid #dcebe1;
+      border-radius: 13px;
+      background: linear-gradient(145deg, #e8f4ec, #fff5dc);
+      color: #28644a;
+      font-size: 16px;
+      font-weight: 850;
+    }
+
+    .dashboard-account-copy {
+      display: grid;
+      min-width: 0;
+      flex: 1 1 auto;
+      gap: 3px;
+    }
+
+    .dashboard-account-copy span {
+      color: #829087;
+      font-size: 9px;
+      font-weight: 800;
+      letter-spacing: .09em;
+      text-transform: uppercase;
+    }
+
+    .dashboard-account-copy strong {
+      overflow: hidden;
+      color: #244b3b;
+      font-size: 12px;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .dashboard-account .auth-button {
+      flex: 0 0 auto;
+    }
+
+    .dashboard-overview {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr);
+      gap: 16px;
+      margin-bottom: 36px;
+    }
+
+    .dashboard-surface {
+      min-width: 0;
+      padding: 24px 28px;
+      border: 1px solid rgba(223, 229, 218, .92);
+      border-radius: 22px;
+      background:
+        radial-gradient(ellipse at 100% 0, rgba(215, 166, 78, .1), transparent 18rem),
+        rgba(255, 255, 255, .84);
+      box-shadow: 0 14px 34px rgba(34, 62, 50, .065);
+    }
+
+    .server-card {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(260px, .72fr);
+      grid-template-areas:
+        "heading label"
+        "status picker"
+        "support picker";
+      align-items: center;
+      column-gap: 28px;
+    }
+
+    .server-card-heading {
+      grid-area: heading;
+      display: flex;
+      align-items: flex-start;
+      gap: 12px;
+    }
+
+    .dashboard-tile-icon {
+      display: grid;
+      width: 39px;
+      height: 39px;
+      flex: 0 0 auto;
+      place-items: center;
+      border: 1px solid #e1eee5;
+      border-radius: 12px;
+      background: #f0f7f1;
+      font-size: 19px;
+    }
+
+    .server-card-heading h3 {
+      margin: 1px 0 4px;
+      color: #244b3b;
+      font-size: 17px;
+      font-weight: 780;
+      letter-spacing: -.02em;
+    }
+
+    .server-card-heading p {
+      margin: 0;
+      color: #7b8880;
+      font-size: 11px;
+      line-height: 1.5;
+    }
+
+    .server-select-label {
+      grid-area: label;
+      display: block;
+      margin: 0 0 6px;
+      color: #52665a;
+      font-size: 10px;
+      font-weight: 800;
+      align-self: end;
+      letter-spacing: .04em;
+    }
+
+    .server-control-row {
+      grid-area: picker;
+      display: flex;
+      align-self: start;
+      gap: 8px;
+      margin-top: 0;
+    }
+
+    .server-status {
+      grid-area: status;
+    }
+
+    .server-support-link {
+      grid-area: support;
+    }
+
+    .server-picker {
+      width: 100%;
+      min-width: 0;
+      min-height: 48px;
+      padding: 0 14px;
+      border: 1px solid #d7e3d8;
+      border-radius: 12px;
+      background: rgba(255, 255, 255, .96);
+      color: #244b3b;
+      font: inherit;
+      font-size: 12px;
+      box-shadow: 0 5px 14px rgba(34, 62, 50, .045);
+      transition: border-color .18s ease, box-shadow .18s ease;
+    }
+
+    .server-picker:focus-visible,
+    .command-search input:focus-visible {
+      outline: 3px solid rgba(40, 124, 115, .23);
+      outline-offset: 2px;
+      border-color: #6da990;
+    }
+
+    .server-picker:hover:not(:disabled) {
+      border-color: #a9c8b3;
+      box-shadow: 0 7px 18px rgba(34, 62, 50, .08);
+    }
+
+    .server-refresh {
+      min-width: 48px;
+      min-height: 48px;
+      border: 1px solid #d7e3d8;
+      border-radius: 12px;
+      background: linear-gradient(145deg, #f8fbf7, #edf5ee);
+      color: #37684f;
+      cursor: pointer;
+      font-size: 17px;
+      box-shadow: 0 5px 14px rgba(34, 62, 50, .045);
+      transition: background-color .18s ease, border-color .18s ease, transform .18s ease;
+    }
+
+    .server-refresh:hover:not(:disabled) {
+      transform: translateY(-1px);
+      border-color: #b7cfbd;
+      background: #edf5ee;
+    }
+
+    .server-refresh:disabled {
+      cursor: wait;
+      opacity: .6;
+    }
+
+    .server-status {
+      min-height: 32px;
+      margin: 12px 0 0;
+      color: #718078;
+      font-size: 10px;
+      line-height: 1.55;
+    }
+
+    .server-support-link {
+      display: inline-flex;
+      margin-top: 4px;
+      color: #287c73;
+      font-size: 10px;
+      font-weight: 750;
+      text-decoration: underline;
+      text-decoration-color: rgba(40, 124, 115, .28);
+      text-underline-offset: 3px;
+    }
+
+    .command-count-card {
+      display: flex;
+      min-height: 100%;
+      flex-direction: column;
+      justify-content: space-between;
+      background:
+        radial-gradient(ellipse at 92% 8%, rgba(215, 166, 78, .14), transparent 10rem),
+        rgba(255, 255, 255, .9);
+    }
+
+    .command-count-card .dashboard-tile-icon {
+      border-color: #f1e8d3;
+      background: #fff8e9;
+    }
+
+    .command-count-value {
+      display: block;
+      margin-top: 14px;
+      color: #204c3a;
+      font-size: clamp(34px, 4vw, 48px);
+      font-weight: 800;
+      letter-spacing: -.07em;
+      line-height: 1;
+    }
+
+    .command-count-label {
+      display: block;
+      margin-top: 5px;
+      color: #718078;
+      font-size: 11px;
+      font-weight: 650;
+    }
+
+    .command-count-note {
+      margin: 14px 0 0;
+      color: #68786e;
+      font-size: 10px;
+      line-height: 1.5;
+    }
+
+    .radio-coming-soon {
+      display: flex;
+      min-height: 100%;
+      flex-direction: column;
+      align-items: flex-start;
+      justify-content: space-between;
+      padding: 21px;
+      border: 1px solid rgba(255, 255, 255, .17);
+      border-radius: 19px;
+      background:
+        radial-gradient(ellipse at 90% 5%, rgba(240, 205, 135, .2), transparent 11rem),
+        linear-gradient(145deg, #153a35, #1d5b48);
+      box-shadow: 0 12px 30px rgba(21, 58, 53, .12);
+      color: #fffdf6;
+    }
+
+    .radio-coming-soon .dashboard-tile-icon {
+      border-color: rgba(255, 255, 255, .2);
+      background: rgba(255, 255, 255, .12);
+    }
+
+    .radio-status {
+      display: inline-flex;
+      margin-top: 16px;
+      padding: 5px 8px;
+      border: 1px solid rgba(240, 205, 135, .35);
+      border-radius: 999px;
+      background: rgba(240, 205, 135, .12);
+      color: #f3d99e;
+      font-size: 8px;
+      font-weight: 850;
+      letter-spacing: .09em;
+      text-transform: uppercase;
+    }
+
+    .radio-coming-soon h3 {
+      margin: 10px 0 6px;
+      color: #fffdf6;
+      font-size: 17px;
+      font-weight: 780;
+      letter-spacing: -.025em;
+    }
+
+    .radio-coming-soon p {
+      margin: 0;
+      color: rgba(255, 253, 246, .78);
+      font-size: 11px;
+      line-height: 1.6;
+    }
+
+    .radio-coming-soon a {
+      display: inline-flex;
+      margin-top: 15px;
+      color: #f7dda4;
+      font-size: 10px;
+      font-weight: 800;
+      text-decoration: underline;
+      text-decoration-color: rgba(247, 221, 164, .42);
+      text-underline-offset: 4px;
+    }
+
+    .command-library {
+      scroll-margin-top: 96px;
+    }
+
+    .command-library-header {
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 22px;
+      margin-bottom: 20px;
+    }
+
+    .command-library-heading h2 {
+      margin: 8px 0 7px;
+      color: var(--ink);
+      font-size: clamp(26px, 3vw, 36px);
+      font-weight: 780;
+      letter-spacing: -.05em;
+      line-height: 1.1;
+    }
+
+    .command-library-heading p {
+      max-width: 580px;
+      margin: 0;
+      color: var(--muted);
+      font-size: 12px;
+      line-height: 1.6;
+    }
+
+    .command-search {
+      display: flex;
+      width: min(100%, 340px);
+      min-height: 44px;
+      flex: 0 0 340px;
+      align-items: center;
+      gap: 9px;
+      padding: 0 13px;
+      border: 1px solid #e4e6dc;
+      border-radius: 12px;
+      background: rgba(255, 255, 255, .88);
+      color: #718078;
+    }
+
+    .command-search-icon {
+      font-size: 17px;
+      line-height: 1;
+    }
+
+    .command-search input {
+      width: 100%;
+      min-width: 0;
+      border: 0;
+      outline: 0;
+      background: transparent;
+      color: #244b3b;
+      font: inherit;
+      font-size: 11px;
+    }
+
+    .command-search input::placeholder {
+      color: #8b9690;
+    }
+
+    .command-filters {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin: 0 0 12px;
+    }
+
+    .command-filter-button {
+      min-height: 34px;
+      padding: 0 12px;
+      border: 1px solid #e2e6dc;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, .78);
+      color: #5e7065;
+      cursor: pointer;
+      font: inherit;
+      font-size: 10px;
+      font-weight: 750;
+      transition: background-color .18s ease, color .18s ease, border-color .18s ease, transform .18s ease;
+    }
+
+    .command-filter-button:hover {
+      transform: translateY(-1px);
+      border-color: #c6d9cd;
+      background: #f1f7f1;
+    }
+
+    .command-filter-button[aria-pressed="true"] {
+      border-color: #285d46;
+      background: #285d46;
+      color: #fff;
+    }
+
+    .command-filter-button:focus-visible,
+    .server-refresh:focus-visible,
+    .command-details summary:focus-visible,
+    .command-load-error button:focus-visible {
+      outline: 3px solid rgba(40, 124, 115, .25);
+      outline-offset: 3px;
+    }
+
+    .command-result-count {
+      min-height: 17px;
+      margin: 0 0 13px;
+      color: #77847c;
+      font-size: 10px;
+    }
+
+    .command-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 13px;
+    }
+
+    .command-card {
+      display: flex;
+      min-width: 0;
+      flex-direction: column;
+      padding: 17px;
+      border: 1px solid #e8e4d9;
+      border-radius: 16px;
+      background: rgba(255, 255, 255, .92);
+      box-shadow: 0 9px 24px rgba(34, 62, 50, .045);
+      transition: transform .2s ease, border-color .2s ease, box-shadow .2s ease;
+    }
+
+    .command-card:hover {
+      transform: translateY(-2px);
+      border-color: #d3e2d6;
+      box-shadow: 0 14px 28px rgba(34, 62, 50, .08);
+    }
+
+    .command-card-top {
+      display: flex;
+      min-height: 30px;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .command-category-label {
+      overflow: hidden;
+      color: #718078;
+      font-size: 9px;
+      font-weight: 800;
+      letter-spacing: .06em;
+      text-overflow: ellipsis;
+      text-transform: uppercase;
+      white-space: nowrap;
+    }
+
+    .command-badge {
+      flex: 0 0 auto;
+      padding: 4px 7px;
+      border: 1px solid #e6eadf;
+      border-radius: 999px;
+      background: #f6f8f2;
+      color: #66776b;
+      font-size: 8px;
+      font-weight: 800;
+      line-height: 1.2;
+    }
+
+    .command-badge-coming {
+      border-color: #f0e2c6;
+      background: #fff8e8;
+      color: #96702d;
+    }
+
+    .command-card h3 {
+      overflow-wrap: anywhere;
+      margin: 12px 0 7px;
+      color: #244b3b;
+      font-family: ui-monospace, SFMono-Regular, Consolas, monospace;
+      font-size: 16px;
+      font-weight: 800;
+      letter-spacing: -.035em;
+    }
+
+    .command-card > p {
+      flex: 1 1 auto;
+      margin: 0;
+      color: #6e7d73;
+      font-size: 11px;
+      line-height: 1.6;
+    }
+
+    .command-details {
+      margin-top: 14px;
+      padding-top: 10px;
+      border-top: 1px solid #edf0e9;
+    }
+
+    .command-details summary {
+      width: fit-content;
+      color: #397454;
+      cursor: pointer;
+      font-size: 10px;
+      font-weight: 800;
+      list-style-position: inside;
+    }
+
+    .command-option-list {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 5px;
+      margin-top: 9px;
+    }
+
+    .command-option-list code {
+      padding: 4px 6px;
+      border: 1px solid #e7ece4;
+      border-radius: 6px;
+      background: #f7f9f5;
+      color: #55705e;
+      font-size: 9px;
+    }
+
+    .command-load-error {
+      padding: 18px;
+      border: 1px solid #efd6cf;
+      border-radius: 14px;
+      background: #fff8f5;
+      color: #76493e;
+      font-size: 12px;
+    }
+
+    .command-load-error p {
+      margin: 0 0 12px;
+      line-height: 1.55;
+    }
+
+    .command-load-error button {
+      min-height: 36px;
+      padding: 0 12px;
+      border: 1px solid #d8b7ae;
+      border-radius: 9px;
+      background: #fff;
+      color: #71453b;
+      cursor: pointer;
+      font: inherit;
+      font-size: 10px;
+      font-weight: 800;
+    }
+
+    .server-controls {
+      margin: 0 0 50px;
+      scroll-margin-top: 96px;
+    }
+
+    .server-controls-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 24px;
+      margin-bottom: 19px;
+    }
+
+    .server-controls-header h2 {
+      margin: 9px 0 7px;
+      color: var(--ink);
+      font-family: "Playfair Display", Georgia, serif;
+      font-size: clamp(27px, 3vw, 38px);
+      font-weight: 700;
+      letter-spacing: -.035em;
+      line-height: 1.12;
+    }
+
+    .server-controls-header p {
+      max-width: 610px;
+      margin: 0;
+      color: var(--muted);
+      font-size: 12px;
+      line-height: 1.6;
+    }
+
+    .server-controls-context {
+      display: inline-flex;
+      min-height: 38px;
+      align-items: center;
+      gap: 8px;
+      padding: 0 13px;
+      border: 1px solid #dde8df;
+      border-radius: 999px;
+      background: #eff6f0;
+      color: #3f6852;
+      font-size: 9px;
+      font-weight: 800;
+      letter-spacing: .06em;
+      text-transform: uppercase;
+      white-space: nowrap;
+    }
+
+    .server-controls-context::before {
+      width: 7px;
+      height: 7px;
+      flex: 0 0 auto;
+      border-radius: 50%;
+      background: #d7a64e;
+      box-shadow: 0 0 0 3px rgba(215, 166, 78, .15);
+      content: "";
+    }
+
+    .feature-settings summary:focus-visible,
+    .channel-picker:focus-visible,
+    .channel-save:focus-visible,
+    .format-save:focus-visible,
+    .schedule-save:focus-visible {
+      outline: 3px solid rgba(40, 124, 115, .25);
+      outline-offset: 3px;
+    }
+
+    .control-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 16px;
+    }
+
+    .control-card {
+      display: flex;
+      min-width: 0;
+      flex-direction: column;
+      min-height: 258px;
+      padding: 22px;
+      border: 1px solid rgba(198, 211, 199, .8);
+      border-radius: 21px;
+      background:
+        radial-gradient(circle at 100% 0, rgba(226, 239, 226, .72), transparent 46%),
+        linear-gradient(145deg, rgba(255, 255, 255, .98), rgba(253, 253, 249, .96));
+      box-shadow: 0 12px 30px rgba(34, 62, 50, .06);
+      transition: transform .22s ease, border-color .22s ease, box-shadow .22s ease;
+    }
+
+    .control-card:hover {
+      transform: translateY(-4px);
+      border-color: #a9c8b3;
+      box-shadow: 0 20px 42px rgba(34, 62, 50, .11);
+    }
+
+    .control-card-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .control-card-icon {
+      display: grid;
+      width: 39px;
+      height: 39px;
+      place-items: center;
+      border: 1px solid #d8e8dc;
+      border-radius: 13px;
+      background: linear-gradient(145deg, #e1f2e7, #f8f2df);
+      color: #28664a;
+      font-size: 19px;
+    }
+
+    .control-status {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 9px;
+      border: 1px solid #ead2ce;
+      border-radius: 999px;
+      background: #fff5f2;
+      color: #9a5149;
+      font-size: 9px;
+      font-weight: 850;
+      letter-spacing: .06em;
+      text-transform: uppercase;
+    }
+
+    .control-status::before {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: #c96a61;
+      content: "";
+    }
+
+    .control-status[data-enabled="true"] {
+      border-color: #cde5d3;
+      background: #eff8f0;
+      color: #347552;
+    }
+
+    .control-status[data-enabled="true"]::before {
+      background: #48a56f;
+      box-shadow: 0 0 0 3px rgba(72, 165, 111, .12);
+    }
+
+    .control-card h3 {
+      margin: 17px 0 7px;
+      color: #244b3b;
+      font-size: 18px;
+      font-weight: 780;
+      letter-spacing: -.025em;
+    }
+
+    .control-card > p:not(.control-card-note) {
+      min-height: 42px;
+      margin: 0;
+      color: #708078;
+      font-size: 12px;
+      line-height: 1.55;
+    }
+
+    .control-card-actions {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 9px;
+      margin-top: 17px;
+    }
+
+    .feature-settings {
+      margin-top: 15px;
+      border-top: 1px solid #e8eee8;
+    }
+
+    .feature-settings summary {
+      display: flex;
+      min-height: 42px;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      color: #4a7058;
+      cursor: pointer;
+      font-size: 11px;
+      font-weight: 750;
+      list-style: none;
+    }
+
+    .feature-settings summary::-webkit-details-marker {
+      display: none;
+    }
+
+    .feature-settings summary::after {
+      content: "+";
+      color: #378052;
+      font-size: 19px;
+      font-weight: 500;
+    }
+
+    .feature-settings[open] summary::after {
+      content: "−";
+    }
+
+    .feature-settings summary:focus-visible {
+      outline: 3px solid rgba(40, 124, 115, .25);
+      outline-offset: 3px;
+    }
+
+    .channel-setting {
+      display: grid;
+      gap: 6px;
+      margin-top: 14px;
+      padding-top: 13px;
+      border-top: 1px solid #edf0e9;
+    }
+
+    .channel-setting label {
+      color: #52665a;
+      font-size: 9px;
+      font-weight: 800;
+      letter-spacing: .04em;
+    }
+
+    .channel-setting-row {
+      display: flex;
+      gap: 7px;
+    }
+
+    .channel-picker {
+      width: 100%;
+      min-width: 0;
+      min-height: 35px;
+      padding: 0 9px;
+      border: 1px solid #dfe6dc;
+      border-radius: 9px;
+      background: #fff;
+      color: #244b3b;
+      font: inherit;
+      font-size: 10px;
+    }
+
+    .channel-picker:disabled {
+      cursor: not-allowed;
+      opacity: .62;
+    }
+
+    .channel-save,
+    .format-save {
+      min-height: 35px;
+      flex: 0 0 auto;
+      padding: 0 10px;
+      border: 1px solid #cdded2;
+      border-radius: 9px;
+      background: #f2f7f3;
+      color: #35684f;
+      cursor: pointer;
+      font: inherit;
+      font-size: 9px;
+      font-weight: 820;
+    }
+
+    .channel-save:hover:not(:disabled),
+    .format-save:hover:not(:disabled) {
+      background: #e6f2e9;
+    }
+
+    .format-setting {
+      display: grid;
+      gap: 6px;
+      margin-top: 12px;
+    }
+
+    .format-setting label {
+      color: #52665a;
+      font-size: 9px;
+      font-weight: 800;
+      letter-spacing: .04em;
+    }
+
+    .format-setting-row {
+      display: flex;
+      gap: 7px;
+    }
+
+    .format-picker {
+      width: 100%;
+      min-width: 0;
+      min-height: 35px;
+      padding: 0 9px;
+      border: 1px solid #dfe6dc;
+      border-radius: 9px;
+      background: #fff;
+      color: #244b3b;
+      font: inherit;
+      font-size: 10px;
+    }
+
+    .format-picker:disabled {
+      cursor: not-allowed;
+      opacity: .62;
+    }
+
+    .schedule-setting {
+      display: grid;
+      gap: 6px;
+      margin-top: 12px;
+    }
+
+    .schedule-setting label {
+      color: #52665a;
+      font-size: 9px;
+      font-weight: 800;
+      letter-spacing: .04em;
+    }
+
+    .schedule-setting-row {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+      gap: 7px;
+    }
+
+    .schedule-time,
+    .schedule-interval {
+      width: 100%;
+      min-width: 0;
+      min-height: 35px;
+      padding: 0 9px;
+      border: 1px solid #dfe6dc;
+      border-radius: 9px;
+      background: #fff;
+      color: #244b3b;
+      font: inherit;
+      font-size: 10px;
+    }
+
+    .schedule-time:disabled,
+    .schedule-interval:disabled {
+      cursor: not-allowed;
+      opacity: .62;
+    }
+
+    .schedule-save {
+      width: 100%;
+      min-height: 35px;
+      margin-top: 7px;
+      border: 1px solid #cdded2;
+      border-radius: 9px;
+      background: #f2f7f3;
+      color: #35684f;
+      cursor: pointer;
+      font: inherit;
+      font-size: 9px;
+      font-weight: 820;
+    }
+
+    .schedule-save:hover:not(:disabled) {
+      background: #e6f2e9;
+    }
+
+    .schedule-save:disabled {
+      cursor: not-allowed;
+      opacity: .58;
+    }
+
+    .channel-save:disabled,
+    .format-save:disabled {
+      cursor: not-allowed;
+      opacity: .58;
+    }
+
+    .control-toggle {
+      width: 100%;
+      min-height: 40px;
+      padding: 0 14px;
+      border: 1px solid #b9d9c2;
+      border-radius: 10px;
+      background: #21884e;
+      color: #fff;
+      cursor: pointer;
+      font: inherit;
+      font-size: 11px;
+      font-weight: 820;
+      box-shadow: 0 7px 16px rgba(33, 136, 78, .16);
+      transition: transform .18s ease, background-color .18s ease, border-color .18s ease, box-shadow .18s ease;
+    }
+
+    .control-toggle:hover:not(:disabled) {
+      transform: translateY(-1px);
+      border-color: #176f3e;
+      background: #197943;
+      box-shadow: 0 9px 20px rgba(33, 136, 78, .22);
+    }
+
+    .control-toggle[data-enabled="true"] {
+      border-color: #c96a61;
+      background: #b94b43;
+      color: #fff;
+      box-shadow: 0 7px 16px rgba(185, 75, 67, .16);
+    }
+
+    .control-toggle[data-enabled="true"]:hover:not(:disabled) {
+      border-color: #9f4039;
+      background: #a94039;
+      box-shadow: 0 9px 20px rgba(185, 75, 67, .22);
+    }
+
+    .control-toggle:disabled {
+      cursor: not-allowed;
+      opacity: .58;
+    }
+
+    .control-toggle:focus-visible {
+      outline: 3px solid rgba(40, 124, 115, .25);
+      outline-offset: 3px;
+    }
+
+    .control-card-note {
+      min-height: 0;
+      margin: 9px 0 0;
+      color: #7b8880;
+      font-size: 9px;
+      line-height: 1.45;
+    }
+
+    .control-card-note[data-kind="error"] {
+      color: #9a5549;
+    }
+
+    .coming-soon-section {
+      margin: 0 0 46px;
+      scroll-margin-top: 96px;
+    }
+
+    .coming-soon-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 13px;
+    }
+
+    .coming-soon-card {
+      position: relative;
+      overflow: hidden;
+      min-height: 188px;
+      padding: 20px;
+      border: 1px solid rgba(255, 255, 255, .14);
+      border-radius: 18px;
+      background:
+        radial-gradient(ellipse at 93% 2%, rgba(240, 205, 135, .16), transparent 12rem),
+        linear-gradient(145deg, #153a35, #1d5b48);
+      box-shadow: 0 12px 30px rgba(21, 58, 53, .11);
+      color: #fffdf6;
+    }
+
+    .coming-soon-card::after {
+      position: absolute;
+      right: -28px;
+      bottom: -34px;
+      width: 112px;
+      height: 112px;
+      border: 1px solid rgba(255, 255, 255, .09);
+      border-radius: 50%;
+      content: "";
+    }
+
+    .coming-soon-card-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .coming-soon-card-icon {
+      font-size: 23px;
+    }
+
+    .coming-soon-badge {
+      padding: 5px 8px;
+      border: 1px solid rgba(240, 205, 135, .33);
+      border-radius: 999px;
+      background: rgba(240, 205, 135, .12);
+      color: #f3d99e;
+      font-size: 8px;
+      font-weight: 850;
+      letter-spacing: .08em;
+      text-transform: uppercase;
+    }
+
+    .coming-soon-card h3 {
+      margin: 16px 0 7px;
+      color: #fffdf6;
+      font-size: 17px;
+      font-weight: 780;
+      letter-spacing: -.025em;
+    }
+
+    .coming-soon-card p {
+      max-width: 340px;
+      margin: 0;
+      color: rgba(255, 253, 246, .76);
+      font-size: 11px;
+      line-height: 1.6;
     }
 
     @keyframes fade-up {
@@ -1340,42 +2385,51 @@
         transform: translateY(18px);
       }
 
-      @keyframes fade-in {
-        from {
-          opacity: 0;
-        }
-
-        to {
-          opacity: 1;
-        }
-      }
-
       to {
         opacity: 1;
         transform: translateY(0);
       }
     }
 
+    @keyframes fade-in {
+      from {
+        opacity: 0;
+      }
+
+      to {
+        opacity: 1;
+      }
+    }
+
     @media (max-width: 1000px) {
-      .feature-grid {
+      .feature-set {
         grid-template-columns: repeat(2, minmax(0, 1fr));
       }
 
-      .sidebar {
+      .dashboard-overview {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+
+      .control-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+
+      .coming-soon-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .server-card {
+        grid-column: 1 / -1;
+      }
+
+      .command-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+
+      .site-header {
         gap: 16px;
         padding-right: 22px;
         padding-left: 22px;
-      }
-
-      .nav-list {
-        gap: 2px;
-      }
-
-      .nav-item {
-        gap: 6px;
-        padding-right: 8px;
-        padding-left: 8px;
-        font-size: 11px;
       }
     }
 
@@ -1384,11 +2438,61 @@
         display: block;
       }
 
-      .sidebar {
-        position: relative;
-        flex-wrap: wrap;
-        gap: 9px 18px;
-        padding: 13px 18px 11px;
+      .partnership-section {
+        align-items: flex-start;
+        flex-direction: column;
+        gap: 18px;
+      }
+
+      .dashboard-header,
+      .command-library-header,
+      .server-controls-header {
+        align-items: flex-start;
+        flex-direction: column;
+      }
+
+      .command-dashboard {
+        padding: 22px;
+        border-radius: 23px;
+      }
+
+      .dashboard-header {
+        gap: 17px;
+        margin-bottom: 22px;
+        padding-bottom: 20px;
+      }
+
+      .dashboard-account {
+        width: min(100%, 390px);
+      }
+
+      .command-search {
+        width: 100%;
+        flex-basis: auto;
+      }
+
+      .site-navigation .partnership-nav-link {
+        display: none;
+      }
+
+      .site-navigation {
+        min-width: 0;
+        flex: 1 1 0;
+        justify-content: flex-start;
+        overflow-x: auto;
+        scrollbar-width: none;
+      }
+
+      .site-navigation::-webkit-scrollbar {
+        display: none;
+      }
+
+      .site-navigation-link {
+        flex: 0 0 auto;
+      }
+
+      .site-header {
+        padding: 11px 18px;
       }
 
       .brand {
@@ -1401,75 +2505,54 @@
         border-radius: 11px;
       }
 
-      .nav-label,
-      .sidebar-spacer,
-      .preview-note {
-        display: none;
-      }
-
-      .nav-list {
-        display: flex;
-        width: 100%;
-        min-width: 0;
-        justify-content: flex-start;
-        overflow-x: auto;
-        gap: 5px;
-        padding-bottom: 2px;
-        scrollbar-width: none;
-      }
-
-      .sidebar nav {
-        width: 100%;
-        min-width: 0;
-        flex: 0 0 100%;
-      }
-
-      .nav-list::-webkit-scrollbar {
-        display: none;
-      }
-
-      .nav-item {
-        min-height: 38px;
-        flex: 0 0 auto;
-        padding: 0 10px;
+      .site-navigation-link {
+        min-height: 36px;
+        padding: 0 12px;
         font-size: 11px;
       }
 
-      .nav-tag {
-        display: none;
-      }
-
       .main {
-        padding: 22px 22px 30px;
-      }
-
-      .topbar {
-        margin-bottom: 32px;
+        padding: 0 22px 30px;
       }
 
       .hero {
         grid-template-columns: 1fr;
-        min-height: 470px;
-        padding: 40px 32px;
+        min-height: 540px;
+        margin-right: -22px;
+        margin-left: -22px;
+        padding: 52px 32px;
         background-image:
-          linear-gradient(90deg, rgba(11, 25, 21, .9) 0%, rgba(11, 25, 21, .72) 62%, rgba(11, 25, 21, .3) 100%),
-          linear-gradient(0deg, rgba(11, 25, 21, .3), transparent 58%),
-          url("assets/images/resurrection.webp");
-        background-position: center, center, 43% 52%;
+          linear-gradient(90deg, rgba(7, 22, 18, .76) 0%, rgba(7, 22, 18, .46) 72%, rgba(7, 22, 18, .24) 100%),
+          linear-gradient(180deg, rgba(7, 22, 18, .12), transparent 42%, rgba(7, 22, 18, .32)),
+          url("assets/images/jesusbackground.jpg");
+        background-position: center, center, 55% 50%;
+      }
+
+      .hero-auth {
+        position: relative;
+        top: auto;
+        right: auto;
+        justify-self: end;
+        margin-bottom: 16px;
       }
     }
 
     @media (max-width: 480px) {
       .main {
+        padding-top: 0;
         padding-right: 16px;
         padding-left: 16px;
       }
 
-      .topbar {
-        margin-bottom: 30px;
+      .hero-auth {
+        position: relative;
+        top: auto;
+        right: auto;
+        justify-self: end;
+        margin-bottom: 16px;
       }
 
-      .topbar-status {
+      .hero-status {
         padding: 7px 9px;
         font-size: 9px;
       }
@@ -1479,51 +2562,159 @@
       }
 
       .hero {
-        min-height: 440px;
-        padding: 30px 21px;
-        border-radius: 22px;
+        min-height: 540px;
+        margin-right: -16px;
+        margin-left: -16px;
+        padding: 42px 21px;
+        border-radius: 0 0 22px 22px;
         background-image:
-          linear-gradient(90deg, rgba(11, 25, 21, .88), rgba(11, 25, 21, .64)),
-          linear-gradient(0deg, rgba(11, 25, 21, .25), transparent 55%),
-          url("assets/images/resurrection.webp");
-        background-position: center, center, 38% 50%;
+          linear-gradient(90deg, rgba(7, 22, 18, .76), rgba(7, 22, 18, .36)),
+          linear-gradient(180deg, rgba(7, 22, 18, .12), transparent 42%, rgba(7, 22, 18, .32)),
+          url("assets/images/jesusbackground.jpg");
+        background-position: center, center, 58% 50%;
       }
 
-      .feature-grid {
+      h1 {
+        font-size: clamp(42px, 11vw, 52px);
+      }
+
+      .hero-copy {
+        max-width: 460px;
+        margin-top: 17px;
+        font-size: 14px;
+      }
+
+      .hero-actions {
+        gap: 10px;
+        margin-top: 24px;
+      }
+
+      .command-dashboard {
+        padding: 18px 15px;
+        border-radius: 20px;
+      }
+
+      .dashboard-header h2 {
+        font-size: clamp(29px, 9vw, 36px);
+      }
+
+      .dashboard-overview {
+        grid-template-columns: 1fr;
+      }
+
+      .dashboard-surface {
+        padding: 20px;
+      }
+
+      .control-card {
+        min-height: 0;
+        padding: 20px;
+      }
+
+      .control-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .server-card {
+        grid-column: auto;
+      }
+
+      .server-card {
+        grid-template-columns: minmax(0, 1fr);
+        grid-template-areas:
+          "heading"
+          "label"
+          "picker"
+          "status"
+          "support";
+        row-gap: 0;
+      }
+
+      .server-select-label {
+        margin-top: 18px;
+      }
+
+      .server-control-row {
+        margin-top: 0;
+      }
+
+      .dashboard-surface,
+      .radio-coming-soon {
+        padding: 18px;
+      }
+
+      .dashboard-account {
+        min-width: 0;
+      }
+
+      .command-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .command-filters {
+        flex-wrap: nowrap;
+        overflow-x: auto;
+        margin-right: -16px;
+        padding: 0 16px 5px 0;
+        scrollbar-width: thin;
+      }
+
+      .command-filter-button {
+        flex: 0 0 auto;
+      }
+
+      .feature-set {
         grid-template-columns: 1fr 1fr;
         gap: 9px;
       }
 
-      .server-dashboard {
-        padding: 15px;
-      }
-
-      .login-card {
-        align-items: start;
-        flex-direction: column;
-      }
-
-      .radio-details {
-        grid-template-columns: 1fr 1fr;
-      }
-
-      .radio-status-header {
-        flex-wrap: wrap;
-      }
-
-      .radio-listeners {
-        margin-left: 0;
-      }
-
       .feature-card {
-        min-height: 180px;
-        padding: 16px;
+        min-height: 320px;
+      }
+
+      .feature-photo {
+        height: auto;
+      }
+
+      .feature-card-icon {
+        top: 13px;
+        left: 13px;
+        width: 37px;
+        height: 37px;
+      }
+
+      .feature-card h3 {
+        margin-right: 12px;
+        margin-bottom: 7px;
+        margin-left: 12px;
+        font-size: 15px;
+      }
+
+      .feature-tag {
+        margin-top: 7px;
+        padding: 4px 6px;
+        font-size: 7px;
+      }
+
+      .feature-card p {
+        margin: 0 12px 15px;
+        font-size: 10.5px;
+        line-height: 1.5;
       }
 
       .section-heading {
         align-items: start;
         flex-direction: column;
         gap: 8px;
+      }
+
+      .partnership-section {
+        padding: 22px 18px;
+        border-radius: 19px;
+      }
+
+      .partnership-link {
+        width: 100%;
       }
 
       .footer {
@@ -1546,144 +2737,462 @@
 </head>
 <body>
   <div class="app-shell">
-    <aside class="sidebar" aria-label="Dashboard navigation">
-      <a class="brand" href="#top" aria-label="JesusBot dashboard home">
+    <header class="site-header">
+      <a class="brand" href="#top" aria-label="JesusBot home">
         <img src="assets/images/Jesusbot.jpg" alt="">
         <span>
           <span class="brand-name">JesusBot</span>
           <span class="brand-caption">Faith &amp; community</span>
         </span>
       </a>
-
-      <div class="nav-label">Workspace</div>
-      <nav aria-label="Dashboard sections">
-        <ul class="nav-list">
-          <li><a class="nav-item" href="#top" aria-current="page"><span class="nav-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="m3 10 9-7 9 7"></path><path d="M5 9v11h14V9M9 20v-6h6v6"></path></svg></span>Overview</a></li>
-          <li><a class="nav-item" href="radio.html"><span class="nav-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="2"></circle><path d="M5.6 5.6a9 9 0 0 0 0 12.8M18.4 5.6a9 9 0 0 1 0 12.8M8.4 8.4a5 5 0 0 0 0 7.2m7.2-7.2a5 5 0 0 1 0 7.2"></path></svg></span>Radio</a></li>
-          <li><a class="nav-item" href="moderation.html"><span class="nav-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 3 4 6v5c0 5 3.4 8.2 8 10 4.6-1.8 8-5 8-10V6l-8-3Z"></path><path d="m9 12 2 2 4-4"></path></svg></span>Moderation</a></li>
-          <li><a class="nav-item" href="#server-dashboard"><span class="nav-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M3 12h4l2.5-6 4 12 2.5-6H21"></path></svg></span>Server status</a></li>
-          <li><a class="nav-item" href="salvation.html"><span class="nav-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 3v18M6 9h12"></path></svg></span>Give your life to Christ</a></li>
-        </ul>
+      <nav class="site-navigation" aria-label="Site navigation">
+        <a class="site-navigation-link" href="#features" data-public-nav>Features</a>
+        <a class="site-navigation-link partnership-nav-link" href="#partnership" data-public-nav>Partner with us</a>
+        <a class="site-navigation-link" id="dashboard-nav" href="#command-dashboard" hidden>Dashboard</a>
+        <a class="site-navigation-link" id="controls-nav" href="#server-controls" hidden>Server controls</a>
+        <a class="site-navigation-link salvation-nav-link" href="salvation.html">
+          Give your life to Christ <span class="nav-tag">Coming soon</span>
+        </a>
       </nav>
-
-      <div class="sidebar-spacer"></div>
-      <div class="preview-note">
-        <strong><span class="preview-dot" aria-hidden="true"></span>Radio status</strong>
-        <p>Read-only live status. Other dashboard controls are still in preview.</p>
-      </div>
-    </aside>
+    </header>
 
     <main class="main" id="top">
-      <header class="topbar">
-        <div class="breadcrumb">A little more faith, every day</div>
-        <div class="topbar-actions">
-          <div class="topbar-status" id="connection-status">Discord not connected</div>
-          <a class="auth-button" id="top-login" href="#">Sign in</a>
-          <button class="auth-button" id="logout-button" type="button" hidden>Sign out</button>
-        </div>
-      </header>
-
       <div class="content">
         <section class="hero" aria-labelledby="hero-title">
+          <div class="hero-auth" id="hero-auth" hidden>
+            <div class="hero-status" id="connection-status" data-state="disconnected" role="status" aria-live="polite" hidden></div>
+          </div>
           <div class="hero-content">
-            <div class="eyebrow"><span class="eyebrow-mark" aria-hidden="true"></span>He is risen · Luke 24:6</div>
+            <span class="hero-eyebrow">Faith &amp; community on Discord</span>
             <h1 id="hero-title">Faith grows <span class="hero-highlight">better together.</span></h1>
             <p class="hero-copy">Bring Scripture, prayer, and uplifting moments into the heart of your Discord community.</p>
-            <div class="hero-actions">
-              <a class="button button-primary" href="salvation.html">Give your life to Christ <span aria-hidden="true">→</span></a>
-              <a class="button button-secondary" href="radio.html"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="2"></circle><path d="M5.6 5.6a9 9 0 0 0 0 12.8M18.4 5.6a9 9 0 0 1 0 12.8m-10-10a5 5 0 0 0 0 7.2m7.2-7.2a5 5 0 0 1 0 7.2"></path></svg>Listen to Radio</a>
+            <div class="hero-actions" id="hero-actions">
+              <a class="button button-primary" id="top-login" href="#">
+                <svg class="discord-icon" id="discord-login-icon" viewBox="0 0 24 24" aria-hidden="true">
+                  <path d="M20.317 4.3698a19.7913 19.7913 0 0 0-4.8851-1.5152c-.211-.0385-.417.0749-.49.2751-.213.5957-.453 1.1787-.718 1.7456a18.2704 18.2704 0 0 0-4.218-.0001 12.4258 12.4258 0 0 1-.724-1.7454.382.382 0 0 0-.49-.2752A19.7363 19.7363 0 0 0 3.902 4.369a.37.37 0 0 0-.159.14C.533 9.137-.32 13.65.108 18.107a.391.391 0 0 0 .157.286 19.899 19.899 0 0 0 5.993 3.03.385.385 0 0 0 .418-.146c.461-.63.87-1.3 1.223-2.003a.38.38 0 0 0-.208-.53 13.1 13.1 0 0 1-1.872-.892.383.383 0 0 1-.039-.633c.126-.094.253-.192.374-.29a.368.368 0 0 1 .386-.04c3.928 1.793 8.18 1.793 12.062 0a.369.369 0 0 1 .39.037c.121.098.248.197.375.291a.383.383 0 0 1-.037.633c-.6.353-1.23.652-1.874.89a.38.38 0 0 0-.205.533c.36.701.769 1.37 1.222 2.001a.385.385 0 0 0 .418.148 19.844 19.844 0 0 0 6.003-3.03.385.385 0 0 0 .156-.282c.51-5.146-.852-9.62-3.635-13.597a.322.322 0 0 0-.157-.14ZM8.02 15.331c-1.183 0-2.157-1.086-2.157-2.419 0-1.332.955-2.419 2.157-2.419 1.211 0 2.175 1.096 2.157 2.419 0 1.333-.955 2.419-2.157 2.419Zm7.975 0c-1.183 0-2.157-1.086-2.157-2.419 0-1.332.955-2.419 2.157-2.419 1.211 0 2.175 1.096 2.157 2.419 0 1.333-.946 2.419-2.157 2.419Z"></path>
+                </svg>
+                <svg class="dashboard-icon" id="dashboard-link-icon" viewBox="0 0 24 24" aria-hidden="true" hidden>
+                  <rect x="3" y="3" width="8" height="8" rx="1.5"></rect>
+                  <rect x="13" y="3" width="8" height="8" rx="1.5"></rect>
+                  <rect x="3" y="13" width="8" height="8" rx="1.5"></rect>
+                  <rect x="13" y="13" width="8" height="8" rx="1.5"></rect>
+                </svg>
+                <span id="login-button-label">Sign in with Discord</span>
+              </a>
             </div>
             <p class="preview-caption">A welcoming space for fellowship, encouragement, and growth.</p>
           </div>
         </section>
 
-        <section class="server-dashboard" id="server-dashboard" aria-labelledby="server-dashboard-title">
-          <div class="server-dashboard-heading">
+        <section class="command-dashboard" id="command-dashboard" aria-labelledby="dashboard-title" hidden>
+          <div class="dashboard-header">
             <div>
-              <h2 id="server-dashboard-title">Your server Radio</h2>
-              <p>See whether a people-led sermon or Bible study is live and how many people are in voice.</p>
+              <span class="dashboard-eyebrow">✦ Your JesusBot command center</span>
+              <h2 id="dashboard-title">Your community, your settings.</h2>
+              <p>Manage your JesusBot features and posting preferences in one place.</p>
             </div>
-            <span class="section-kicker">Read only</span>
+            <div class="dashboard-account">
+              <span class="dashboard-avatar" id="dashboard-user-initial" aria-hidden="true">J</span>
+              <span class="dashboard-account-copy">
+                <span>Connected with Discord</span>
+                <strong id="dashboard-user-name">Discord member</strong>
+              </span>
+              <button class="auth-button" id="logout-button" type="button" hidden>Sign out</button>
+            </div>
           </div>
 
-          <div class="login-card" id="login-card">
-            <div>
-              <h3>Connect Discord to view your servers</h3>
-              <p id="login-description">Sign in securely with Discord. Only servers where you have administrator access and JesusBot is present will be listed.</p>
-            </div>
-            <a class="button button-primary" id="discord-login" href="#">Sign in with Discord</a>
-          </div>
-
-          <div class="server-controls" id="server-controls" hidden>
-            <div class="server-picker">
-              <label for="server-select">Choose a server</label>
-              <select id="server-select"></select>
-            </div>
-            <p class="dashboard-message" id="dashboard-message" role="status" aria-live="polite" hidden></p>
-
-            <article class="radio-status-card" id="radio-status-card" aria-label="Radio session status">
-              <div class="radio-status-header">
-                <div class="radio-status-icon" aria-hidden="true">📻</div>
-                <div class="radio-status-title">
-                  <h3>Radio session</h3>
-                  <p id="radio-server-name">Selected server</p>
-                </div>
-                <span class="radio-state" id="radio-state" data-active="false">Not live</span>
-                <div class="radio-listeners" aria-label="People in the Radio voice channel">
-                  <strong id="radio-participant-count">0</strong>
-                  <span>people in voice</span>
+          <div class="dashboard-overview">
+            <section class="dashboard-surface server-card" aria-labelledby="server-card-title">
+              <div class="server-card-heading">
+                <span class="dashboard-tile-icon" aria-hidden="true">🏰</span>
+                <div>
+                  <h3 id="server-card-title">Your Discord servers</h3>
+                  <p>Only servers you manage with JesusBot installed appear here.</p>
                 </div>
               </div>
-              <div class="radio-details">
-                <div class="radio-detail">
-                  <span>Topic</span>
-                  <strong id="radio-topic">No active session</strong>
-                </div>
-                <div class="radio-detail">
-                  <span>Voice channel</span>
-                  <strong id="radio-channel">—</strong>
-                </div>
-                <div class="radio-detail">
-                  <span>Started</span>
-                  <strong id="radio-started">—</strong>
-                </div>
+              <label class="server-select-label" for="server-picker">Choose a server</label>
+              <div class="server-control-row">
+                <select class="server-picker" id="server-picker" disabled>
+                  <option value="">Loading your servers…</option>
+                </select>
+                <button class="server-refresh" id="refresh-servers" type="button" aria-label="Refresh server list" title="Refresh server list">↻</button>
               </div>
-            </article>
-            <p class="refresh-note" id="refresh-note">Status refreshes every 10 seconds.</p>
+              <p class="server-status" id="server-status" role="status" aria-live="polite">Checking your Discord servers…</p>
+              <a class="server-support-link" href="https://discord.gg/s6gtgQVXTC" target="_blank" rel="noopener noreferrer">Need a hand? Join our support community ↗</a>
+            </section>
+
           </div>
+
+          <section class="server-controls" id="server-controls" aria-labelledby="server-controls-title">
+            <div class="server-controls-header">
+              <div>
+                <span class="dashboard-eyebrow">Server menu</span>
+                <h2 id="server-controls-title">Feature modules</h2>
+                <p>Choose a server, switch features on or off, and open Configure for each module’s settings.</p>
+              </div>
+              <span class="server-controls-context" id="server-controls-context">Choose a server</span>
+            </div>
+            <div class="control-grid">
+              <article class="control-card" data-control="prayer" data-category="daily">
+                <div class="control-card-top">
+                  <span class="control-card-icon" aria-hidden="true">🙏</span>
+                  <span class="control-status" data-enabled="false">Disabled</span>
+                </div>
+                <h3>Auto Prayer</h3>
+                <p>Post scheduled prayers to your server’s configured prayer channel.</p>
+                <div class="control-card-actions">
+                  <button class="control-toggle" type="button" data-enabled="false" disabled>Enable</button>
+                </div>
+                <p class="control-card-note">Choose a server to manage this feature.</p>
+                <details class="feature-settings">
+                  <summary>Configure channel and schedule</summary>
+                <div class="channel-setting">
+                  <label for="prayer-channel">Prayer channel</label>
+                  <div class="channel-setting-row">
+                    <select class="channel-picker" id="prayer-channel" disabled><option value="">Choose a server first</option></select>
+                    <button class="channel-save" type="button" disabled>Set channel</button>
+                  </div>
+                </div>
+                <div class="schedule-setting">
+                  <label for="prayer-time">When to post (UTC)</label>
+                  <div class="schedule-setting-row">
+                    <input class="schedule-time" id="prayer-time" type="time" value="08:00" disabled>
+                    <select class="schedule-interval" id="prayer-interval" disabled>
+                      <option value="">Daily at time</option>
+                    </select>
+                  </div>
+                  <button class="schedule-save" type="button" disabled>Save schedule</button>
+                </div>
+                </details>
+              </article>
+
+              <article class="control-card" data-control="verse" data-category="daily">
+                <div class="control-card-top">
+                  <span class="control-card-icon" aria-hidden="true">📜</span>
+                  <span class="control-status" data-enabled="false">Disabled</span>
+                </div>
+                <h3>Auto Verse</h3>
+                <p>Share Scripture automatically in the configured verse channel.</p>
+                <div class="control-card-actions">
+                  <button class="control-toggle" type="button" data-enabled="false" disabled>Enable</button>
+                </div>
+                <p class="control-card-note">Choose a server to manage this feature.</p>
+                <details class="feature-settings">
+                  <summary>Configure channel, format and schedule</summary>
+                <div class="channel-setting">
+                  <label for="verse-channel">Verse channel</label>
+                  <div class="channel-setting-row">
+                    <select class="channel-picker" id="verse-channel" disabled><option value="">Choose a server first</option></select>
+                    <button class="channel-save" type="button" disabled>Set channel</button>
+                  </div>
+                </div>
+                <div class="format-setting">
+                  <label for="verse-format">Verse post format</label>
+                  <div class="format-setting-row">
+                    <select class="format-picker" id="verse-format" disabled>
+                      <option value="">Choose a server first</option>
+                      <option value="text">Text embed</option>
+                      <option value="canvas">Verse card image</option>
+                    </select>
+                    <button class="format-save" type="button" disabled>Save format</button>
+                  </div>
+                </div>
+                <div class="schedule-setting">
+                  <label for="verse-interval">How often to post</label>
+                  <select class="schedule-interval" id="verse-interval" disabled>
+                    <option value="">Choose a server first</option>
+                  </select>
+                  <button class="schedule-save" type="button" disabled>Save schedule</button>
+                </div>
+                </details>
+              </article>
+
+              <article class="control-card" data-control="reflection" data-category="daily">
+                <div class="control-card-top">
+                  <span class="control-card-icon" aria-hidden="true">💭</span>
+                  <span class="control-status" data-enabled="false">Disabled</span>
+                </div>
+                <h3>Auto Reflection</h3>
+                <p>Post thoughtful faith questions on a regular schedule.</p>
+                <div class="control-card-actions">
+                  <button class="control-toggle" type="button" data-enabled="false" disabled>Enable</button>
+                </div>
+                <p class="control-card-note">Choose a server to manage this feature.</p>
+                <details class="feature-settings">
+                  <summary>Configure channel and schedule</summary>
+                <div class="channel-setting">
+                  <label for="reflection-channel">Reflection channel</label>
+                  <div class="channel-setting-row">
+                    <select class="channel-picker" id="reflection-channel" disabled><option value="">Choose a server first</option></select>
+                    <button class="channel-save" type="button" disabled>Set channel</button>
+                  </div>
+                </div>
+                <div class="schedule-setting">
+                  <label for="reflection-time">When to post (UTC)</label>
+                  <div class="schedule-setting-row">
+                    <input class="schedule-time" id="reflection-time" type="time" value="08:00" disabled>
+                    <select class="schedule-interval" id="reflection-interval" disabled>
+                      <option value="">Daily at time</option>
+                    </select>
+                  </div>
+                  <button class="schedule-save" type="button" disabled>Save schedule</button>
+                </div>
+                </details>
+              </article>
+
+              <article class="control-card" data-control="dailyLight" data-category="daily">
+                <div class="control-card-top">
+                  <span class="control-card-icon" aria-hidden="true">✨</span>
+                  <span class="control-status" data-enabled="false">Disabled</span>
+                </div>
+                <h3>Daily Light</h3>
+                <p>Schedule a deeper daily faith reflection for your community.</p>
+                <div class="control-card-actions">
+                  <button class="control-toggle" type="button" data-enabled="false" disabled>Enable</button>
+                </div>
+                <p class="control-card-note">Choose a server to manage this feature.</p>
+                <details class="feature-settings">
+                  <summary>Configure channel, format and schedule</summary>
+                <div class="channel-setting">
+                  <label for="daily-light-channel">Daily Light channel</label>
+                  <div class="channel-setting-row">
+                    <select class="channel-picker" id="daily-light-channel" disabled><option value="">Choose a server first</option></select>
+                    <button class="channel-save" type="button" disabled>Set channel</button>
+                  </div>
+                </div>
+                <div class="format-setting">
+                  <label for="daily-light-format">Daily Light format</label>
+                  <div class="format-setting-row">
+                    <select class="format-picker" id="daily-light-format" disabled>
+                      <option value="">Choose a server first</option>
+                      <option value="text">Text embed</option>
+                      <option value="canvas">Image card</option>
+                    </select>
+                    <button class="format-save" type="button" disabled>Save format</button>
+                  </div>
+                </div>
+                <div class="schedule-setting">
+                  <label for="daily-light-interval">How often to post</label>
+                  <select class="schedule-interval" id="daily-light-interval" disabled>
+                    <option value="">Choose a server first</option>
+                  </select>
+                  <button class="schedule-save" type="button" disabled>Save schedule</button>
+                </div>
+                </details>
+              </article>
+
+              <article class="control-card" data-control="aiChat" data-category="bible">
+                <div class="control-card-top">
+                  <span class="control-card-icon" aria-hidden="true">💬</span>
+                  <span class="control-status" data-enabled="false">Disabled</span>
+                </div>
+                <h3>AI Chat</h3>
+                <p>Choose the channel where members can ask Bible and faith questions.</p>
+                <div class="control-card-actions">
+                  <button class="control-toggle" type="button" data-enabled="false" disabled>Disable</button>
+                </div>
+                <p class="control-card-note">Choose a server to manage this feature.</p>
+                <details class="feature-settings">
+                  <summary>Configure channel</summary>
+                <div class="channel-setting">
+                  <label for="ai-chat-channel">AI Chat channel</label>
+                  <div class="channel-setting-row">
+                    <select class="channel-picker" id="ai-chat-channel" disabled><option value="">Choose a server first</option></select>
+                    <button class="channel-save" type="button" disabled>Set channel</button>
+                  </div>
+                </div>
+                </details>
+              </article>
+
+              <article class="control-card" data-control="modLog" data-category="moderation">
+                <div class="control-card-top">
+                  <span class="control-card-icon" aria-hidden="true">🛡️</span>
+                  <span class="control-status" data-enabled="false">Disabled</span>
+                </div>
+                <h3>Moderation log</h3>
+                <p>Choose the channel that receives moderation action logs.</p>
+                <div class="control-card-actions">
+                  <button class="control-toggle" type="button" data-enabled="false" disabled>Disable</button>
+                </div>
+                <p class="control-card-note">Choose a server to manage this feature.</p>
+                <details class="feature-settings">
+                  <summary>Configure channel</summary>
+                <div class="channel-setting">
+                  <label for="mod-log-channel">Mod-log channel</label>
+                  <div class="channel-setting-row">
+                    <select class="channel-picker" id="mod-log-channel" disabled><option value="">Choose a server first</option></select>
+                    <button class="channel-save" type="button" disabled>Set channel</button>
+                  </div>
+                </div>
+                </details>
+              </article>
+            </div>
+          </section>
+
+          <section class="coming-soon-section" id="coming-soon" aria-labelledby="coming-soon-title">
+            <div class="server-controls-header">
+              <div>
+                <span class="dashboard-eyebrow">On the horizon</span>
+                <h2 id="coming-soon-title">Coming soon</h2>
+                <p>These experiences are being planned or rebuilt. They are not available yet.</p>
+              </div>
+            </div>
+            <div class="coming-soon-grid">
+              <article class="coming-soon-card">
+                <div class="coming-soon-card-top">
+                  <span class="coming-soon-card-icon" aria-hidden="true">🛡️</span>
+                  <span class="coming-soon-badge">Coming soon</span>
+                </div>
+                <h3>Recaptcha</h3>
+                <p>Human verification for community entry is being prepared for a smoother, safer setup.</p>
+              </article>
+              <article class="coming-soon-card">
+                <div class="coming-soon-card-top">
+                  <span class="coming-soon-card-icon" aria-hidden="true">🤖</span>
+                  <span class="coming-soon-badge">Coming soon</span>
+                </div>
+                <h3>AI moderation rework</h3>
+                <p>A clearer, more reliable AI moderation experience is in development.</p>
+              </article>
+              <article class="coming-soon-card">
+                <div class="coming-soon-card-top">
+                  <span class="coming-soon-card-icon" aria-hidden="true">📻</span>
+                  <span class="coming-soon-badge">Coming soon</span>
+                </div>
+                <h3>Radio page</h3>
+                <p>A dedicated Radio page and community listening experience are on the way.</p>
+              </article>
+            </div>
+          </section>
+
+          <section class="command-library" id="command-library" aria-labelledby="command-library-title">
+            <div class="command-library-header">
+              <div class="command-library-heading">
+                <span class="dashboard-eyebrow">Find your next step</span>
+                <h2 id="command-library-title">Explore every command</h2>
+                <p>Search by name or purpose, or choose a category. Restricted tools are clearly labelled.</p>
+              </div>
+              <label class="command-search">
+                <span class="command-search-icon" aria-hidden="true">⌕</span>
+                <input id="command-search" type="search" placeholder="Search commands…" autocomplete="off">
+              </label>
+            </div>
+            <div class="command-filters" id="command-filters" role="group" aria-label="Filter commands by category"></div>
+            <p class="command-result-count" id="command-result-count" role="status" aria-live="polite">Loading commands…</p>
+            <div class="command-grid" id="command-grid"></div>
+            <p class="command-result-count" id="commands-empty" hidden>No commands match that search. Try another word or category.</p>
+            <div class="command-load-error" id="command-load-error" role="alert" hidden>
+              <p id="command-load-error-message">The command library could not be loaded.</p>
+              <button id="retry-command-load" type="button">Try again</button>
+            </div>
+          </section>
         </section>
 
         <section id="features" aria-labelledby="features-title">
           <div class="section-heading">
             <div>
               <h2 id="features-title">A faith-filled toolkit for your server</h2>
-              <p>Thoughtful features to make everyday community life a little more meaningful.</p>
+              <p>Simple ways to share Scripture, encourage one another, and spend time together.</p>
             </div>
             <span class="section-kicker">Made for fellowship</span>
           </div>
 
-          <div class="feature-grid">
-            <article class="feature-card">
+          <div class="feature-marquee" id="feature-marquee" role="region" aria-roledescription="carousel" aria-label="JesusBot features">
+            <div class="feature-track">
+              <div class="feature-set" role="list" aria-label="Community features">
+            <article class="feature-card" role="listitem">
               <div class="feature-card-icon" aria-hidden="true">
                 <svg viewBox="0 0 24 24">
                   <path d="M12 3v2m-6.4.6 1.4 1.4m12.4-1.4L18 7m-6 1a4 4 0 1 0 0 8 4 4 0 0 0 0-8Z"></path>
                   <path d="M3 19h18M5 16v3m14-3v3"></path>
                 </svg>
               </div>
+              <figure class="feature-photo">
+                <img src="assets/images/dashboard-daily-encouragement.jpg" alt="Golden sunrise spreading over a quiet, misty meadow" loading="lazy" decoding="async">
+              </figure>
               <h3>Daily encouragement</h3>
-              <p>Make room for prayer and uplifting moments in the rhythm of your server.</p>
+              <p>A quick prayer, verse, or encouraging thought to brighten someone's day.</p>
             </article>
-            <article class="feature-card">
+            <article class="feature-card" role="listitem">
+              <div class="feature-card-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24">
+                  <path d="M12 7c-2.2-2-5.3-2.4-9-1.2v13c3.7-1.2 6.8-.8 9 1.2 2.2-2 5.3-2.4 9-1.2v-13c-3.7-1.2-6.8-.8-9 1.2Z"></path>
+                  <path d="M12 7v13"></path>
+                </svg>
+              </div>
+              <figure class="feature-photo">
+                <img src="assets/images/dashboard-daily-verse.jpg" alt="An open Bible ready for reading" loading="lazy" decoding="async">
+              </figure>
+              <h3>Daily verse</h3>
+              <p>Bring Scripture into the chat, one meaningful verse at a time.</p>
+            </article>
+            <article class="feature-card" role="listitem">
+              <div class="feature-card-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24">
+                  <path d="M12 3v3m0 12v3M3 12h3m12 0h3"></path>
+                  <path d="m5.6 5.6 2.1 2.1m8.6 8.6 2.1 2.1m0-12.8-2.1 2.1m-8.6 8.6-2.1 2.1"></path>
+                  <circle cx="12" cy="12" r="4"></circle>
+                </svg>
+              </div>
+              <figure class="feature-photo">
+                <img src="assets/images/dashboard-daily-light.jpg" alt="Sunlight filtering through green forest trees" loading="lazy" decoding="async">
+              </figure>
+              <h3>Daily Light</h3>
+              <p>A thoughtful daily reflection to keep faith close through the day.</p>
+            </article>
+            <article class="feature-card" role="listitem">
+              <div class="feature-card-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24">
+                  <path d="M12 20s-7-4.3-7-9.2A4.3 4.3 0 0 1 12 8.2a4.3 4.3 0 0 1 7 2.6C19 15.7 12 20 12 20Z"></path>
+                  <path d="M12 4V2m-8 7H2m20 0h-2"></path>
+                </svg>
+              </div>
+              <figure class="feature-photo">
+                <img src="assets/images/dashboard-auto-prayer.jpg" alt="Hands resting on an open book in prayer" loading="lazy" decoding="async">
+              </figure>
+              <h3>Auto Prayer</h3>
+              <p>Set a rhythm of prayer for your server, daily or throughout the day.</p>
+            </article>
+            <article class="feature-card" role="listitem">
               <div class="feature-card-icon" aria-hidden="true">
                 <svg viewBox="0 0 24 24">
                   <path d="M12 7c-2.2-2-5.3-2.4-9-1.2v13c3.7-1.2 6.8-.8 9 1.2 2.2-2 5.3-2.4 9-1.2v-13c-3.7-1.2-6.8-.8-9 1.2Z"></path>
                   <path d="M12 7v13m-5-9c1.4 0 2.5.3 3.5 1m6.5-1c-1.4 0-2.5.3-3.5 1"></path>
                 </svg>
               </div>
-              <h3>Scripture together</h3>
-              <p>Share Bible verses and reflections in a clear, welcoming format.</p>
+              <figure class="feature-photo">
+                <img src="assets/images/dashboard-scripture-together.jpg" alt="Two friends reading together outdoors" loading="lazy" decoding="async">
+              </figure>
+              <h3>Study Bible together</h3>
+              <p>Explore a verse, test your knowledge, and grow in understanding together.</p>
             </article>
-            <article class="feature-card">
+            <article class="feature-card" role="listitem">
+              <div class="feature-card-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24">
+                  <path d="M20 11.5a7.5 7.5 0 0 1-7.5 7.5H6l-3 2v-5.5a7.5 7.5 0 1 1 17-4Z"></path>
+                  <path d="M8 11h.01M12 11h.01M16 11h.01"></path>
+                </svg>
+              </div>
+              <figure class="feature-photo">
+                <img src="assets/images/dashboard-jesusbot-chat.jpg" alt="A person using a smartphone to chat" loading="lazy" decoding="async">
+              </figure>
+              <h3>Chat with JesusBot</h3>
+              <p>Ask Bible and faith questions in a dedicated channel.</p>
+            </article>
+            <article class="feature-card" role="listitem">
+              <div class="feature-card-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24">
+                  <rect x="9" y="3" width="6" height="12" rx="3"></rect>
+                  <path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 18v3m-4 0h8M3 8v5m18-5v5"></path>
+                </svg>
+              </div>
+              <figure class="feature-photo">
+                <img src="assets/images/dashboard-jesusbot-voice.jpg" alt="Headphones and microphone in a home recording studio" loading="lazy" decoding="async">
+              </figure>
+              <h3>Speak with JesusBot in voice</h3>
+              <p>Ask questions, request prayer, and talk about faith out loud.</p>
+            </article>
+            <article class="feature-card" role="listitem">
               <div class="feature-card-icon" aria-hidden="true">
                 <svg viewBox="0 0 24 24">
                   <path d="m12 3 1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8L12 3Z"></path>
@@ -1691,103 +3200,898 @@
                   <path d="M5 3v3m-1.5-1.5h3"></path>
                 </svg>
               </div>
+              <figure class="feature-photo">
+                <img src="assets/images/dashboard-gentle-reflection.jpg" alt="A woman praying quietly beneath a sunlit tree" loading="lazy" decoding="async">
+              </figure>
               <h3>Gentle reflection</h3>
-              <p>Invite thoughtful conversation and help your community pause and reflect.</p>
+              <p>A quiet prompt to slow down, pray, and share what's on your heart.</p>
             </article>
-            <article class="feature-card">
+            <article class="feature-card" role="listitem">
               <div class="feature-card-icon" aria-hidden="true">
                 <svg viewBox="0 0 24 24">
                   <rect x="9" y="3" width="6" height="12" rx="3"></rect>
                   <path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 18v3m-4 0h8M3 8v5m18-5v5"></path>
                 </svg>
               </div>
-              <h3>Radio &amp; voice study</h3>
-              <p>Host people-led preaching or Bible study, then keep the transcript and notes.</p>
+              <figure class="feature-photo">
+                <img src="assets/images/dashboard-radio-voice-study.jpg" alt="A church worship gathering with musicians and a congregation" loading="lazy" decoding="async">
+              </figure>
+              <h3>Radio &amp; voice study <span class="feature-tag">Coming soon</span></h3>
+              <p>Gather in voice for teaching and Bible study your community can revisit.</p>
             </article>
+              </div>
+            </div>
           </div>
 
-          <div class="bottom-note">
-            <span class="bottom-note-icon" aria-hidden="true">i</span>
-            <span><strong>Radio status is live and read-only.</strong> Other server settings and dashboard controls are still in preview.</span>
+        </section>
+
+        <section class="partnership-section" id="partnership" aria-labelledby="partnership-title">
+          <div class="partnership-copy">
+            <span class="partnership-eyebrow">Partnerships</span>
+            <h2 id="partnership-title">Let's build something meaningful together.</h2>
+            <p>Have an idea or want to collaborate? Start a conversation with us in our official Discord community.</p>
           </div>
+          <a class="partnership-link" href="https://discord.gg/s6gtgQVXTC" target="_blank" rel="noopener noreferrer">
+            Discuss a partnership
+            <span aria-hidden="true">&rarr;</span>
+          </a>
         </section>
       </div>
 
       <footer class="footer">
-        <span>JesusBot · Built to serve your community</span>
-        <span>Radio status · Read only</span>
+        <span>JesusBot · Built for faith and community on Discord</span>
       </footer>
     </main>
   </div>
+
+  <script>
+    document.querySelectorAll('img').forEach(image => {
+      image.draggable = false;
+      image.addEventListener('contextmenu', event => event.preventDefault());
+      image.addEventListener('error', () => {
+        image.classList.add('image-load-failed');
+        image.setAttribute('aria-hidden', 'true');
+      });
+    });
+  </script>
   <script>
     (() => {
-      const apiBase = document.querySelector('meta[name="jesusbot-api-url"]')?.content.trim().replace(/\/+$/, '');
+      const marquee = document.getElementById('feature-marquee');
+      const track = marquee.querySelector('.feature-track');
+      const featureSet = track.querySelector('.feature-set');
+      const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+      if (prefersReducedMotion) return;
+
+      const duplicateSet = featureSet.cloneNode(true);
+      duplicateSet.setAttribute('aria-hidden', 'true');
+      track.append(duplicateSet);
+      marquee.classList.add('is-running');
+
+      const updateMarqueeActivity = () => {
+        marquee.classList.toggle('is-paused', document.hidden);
+      };
+      document.addEventListener('visibilitychange', updateMarqueeActivity);
+
+      if ('IntersectionObserver' in window) {
+        const observer = new IntersectionObserver(entries => {
+          marquee.classList.toggle('is-paused', !entries[0]?.isIntersecting);
+        }, { threshold: 0.15 });
+        observer.observe(marquee);
+      }
+    })();
+  </script>
+  <script>
+    (() => {
+      const apiBase = window.JESUSBOT_API_URL;
       const tokenKey = window.JESUSBOT_TOKEN_KEY;
-      const loginCard = document.getElementById('login-card');
-      const loginDescription = document.getElementById('login-description');
-      const serverControls = document.getElementById('server-controls');
-      const serverSelect = document.getElementById('server-select');
-      const dashboardMessage = document.getElementById('dashboard-message');
-      const radioState = document.getElementById('radio-state');
-      const radioParticipantCount = document.getElementById('radio-participant-count');
-      const radioTopic = document.getElementById('radio-topic');
-      const radioChannel = document.getElementById('radio-channel');
-      const radioStarted = document.getElementById('radio-started');
-      const radioServerName = document.getElementById('radio-server-name');
+      const heroAuth = document.getElementById('hero-auth');
       const connectionStatus = document.getElementById('connection-status');
-      const loginLinks = [
-        document.getElementById('discord-login'),
-        document.getElementById('top-login')
-      ];
+      const heroActions = document.getElementById('hero-actions');
+      const loginButton = document.getElementById('top-login');
+      const loginButtonLabel = document.getElementById('login-button-label');
+      const discordLoginIcon = document.getElementById('discord-login-icon');
+      const dashboardLinkIcon = document.getElementById('dashboard-link-icon');
       const logoutButton = document.getElementById('logout-button');
-      const refreshNote = document.getElementById('refresh-note');
+      const dashboardSection = document.getElementById('command-dashboard');
+      const featuresSection = document.getElementById('features');
+      const partnershipSection = document.getElementById('partnership');
+      const dashboardNav = document.getElementById('dashboard-nav');
+      const controlsNav = document.getElementById('controls-nav');
+      const publicNavLinks = Array.from(document.querySelectorAll('[data-public-nav]'));
+      const dashboardUserName = document.getElementById('dashboard-user-name');
+      const dashboardUserInitial = document.getElementById('dashboard-user-initial');
+      const serverPicker = document.getElementById('server-picker');
+      const serverStatus = document.getElementById('server-status');
+      const serverRefreshButton = document.getElementById('refresh-servers');
+      const serverControlsContext = document.getElementById('server-controls-context');
+      const controlCards = Array.from(document.querySelectorAll('.control-card'));
+      const commandTotal = document.getElementById('command-total');
+      const commandAvailability = document.getElementById('command-availability');
+      const commandFilters = document.getElementById('command-filters');
+      const commandSearch = document.getElementById('command-search');
+      const commandGrid = document.getElementById('command-grid');
+      const commandResultCount = document.getElementById('command-result-count');
+      const commandsEmpty = document.getElementById('commands-empty');
+      const commandLoadingError = document.getElementById('command-load-error');
+      const commandLoadingErrorMessage = document.getElementById('command-load-error-message');
+      const retryCommandLoadButton = document.getElementById('retry-command-load');
       let accessToken = null;
-      let refreshTimer = null;
-      let requestVersion = 0;
+      let guildRequestId = 0;
+      let channelRequestId = 0;
+      let guildMap = new Map();
+      let commandCatalog = null;
+      let activeCategory = 'all';
 
       class AuthenticationError extends Error {}
 
-      loginLinks.forEach(link => {
-        link.href = `${apiBase}/api/auth/login`;
-      });
+      loginButton.href = `${apiBase}/api/auth/login`;
 
-      function showNotice(message, kind = 'info') {
-        dashboardMessage.textContent = message;
-        dashboardMessage.dataset.kind = kind;
-        dashboardMessage.hidden = !message;
+      function setConnectionStatus(message, state) {
+        connectionStatus.textContent = message;
+        connectionStatus.dataset.state = state;
+        connectionStatus.hidden = state === 'disconnected';
+        heroAuth.hidden = state === 'disconnected';
       }
 
-      function showLogin(message) {
-        if (refreshTimer) {
-          clearInterval(refreshTimer);
-          refreshTimer = null;
-        }
-        requestVersion += 1;
+      function setSignedInView(isSignedIn) {
+        dashboardSection.hidden = !isSignedIn;
+        featuresSection.hidden = isSignedIn;
+        partnershipSection.hidden = isSignedIn;
+        dashboardNav.hidden = !isSignedIn;
+        controlsNav.hidden = !isSignedIn;
+        publicNavLinks.forEach(link => {
+          link.hidden = isSignedIn;
+        });
+      }
+
+      function showSignedOut(message = '', state = 'disconnected') {
         accessToken = null;
-        loginCard.hidden = false;
-        serverControls.hidden = true;
+        guildRequestId += 1;
+        channelRequestId += 1;
+        loginButton.href = `${apiBase}/api/auth/login`;
+        loginButton.hidden = false;
+        heroActions.hidden = false;
+        loginButtonLabel.textContent = 'Sign in with Discord';
+        discordLoginIcon.hidden = false;
+        dashboardLinkIcon.hidden = true;
         logoutButton.hidden = true;
-        loginLinks.forEach(link => { link.hidden = false; });
-        connectionStatus.textContent = 'Discord not connected';
-        if (message) loginDescription.textContent = message;
+        dashboardUserName.textContent = 'Discord member';
+        dashboardUserInitial.textContent = 'J';
+        serverPicker.replaceChildren(new Option('Sign in to load servers', ''));
+        serverPicker.disabled = true;
+        serverStatus.textContent = 'Sign in with Discord to see servers you manage.';
+        guildMap = new Map();
+        renderServerControls();
+        connectionStatus.removeAttribute('title');
+        setSignedInView(false);
+        setConnectionStatus(message, state);
       }
 
-      function showAuthenticated() {
-        loginCard.hidden = true;
-        serverControls.hidden = false;
+      function showSignedIn(user) {
+        const displayName = user.global_name || user.username || 'Discord member';
+        loginButton.href = '#command-dashboard';
+        loginButton.hidden = true;
+        heroActions.hidden = true;
+        loginButtonLabel.textContent = 'Open dashboard';
+        discordLoginIcon.hidden = true;
+        dashboardLinkIcon.hidden = false;
         logoutButton.hidden = false;
-        loginLinks.forEach(link => { link.hidden = true; });
-        connectionStatus.textContent = 'Discord connected';
+        logoutButton.title = `Sign out (${displayName})`;
+        dashboardUserName.textContent = displayName;
+        dashboardUserInitial.textContent = Array.from(displayName.trim())[0]?.toUpperCase() || 'J';
+        setSignedInView(true);
+        setConnectionStatus('Discord connected', 'connected');
+        loadGuilds();
+        loadCommandCatalog();
+        window.requestAnimationFrame(() => {
+          dashboardSection.scrollIntoView({
+            behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth',
+            block: 'start'
+          });
+        });
       }
 
-      async function apiRequest(path) {
+      function renderGuilds(guilds) {
+        guildMap = new Map(guilds.map(guild => [guild.id, guild]));
+        serverPicker.replaceChildren();
+        if (guilds.length === 0) {
+          serverPicker.add(new Option('No eligible servers yet', ''));
+          serverPicker.disabled = true;
+          serverStatus.textContent = 'No servers were found where you have admin access and JesusBot is installed. Add the bot to a server you manage, then refresh.';
+          renderServerControls();
+          return;
+        }
+
+        serverPicker.add(new Option('Choose a server', ''));
+        guilds.forEach(guild => {
+          serverPicker.add(new Option(guild.name, guild.id));
+        });
+        serverPicker.disabled = false;
+        serverPicker.value = guilds[0].id;
+        serverStatus.textContent = `${guilds.length} ${guilds.length === 1 ? 'server is' : 'servers are'} ready. Commands run in Discord in the selected server.`;
+        handleServerChange();
+      }
+
+      const controlDefinitions = {
+        prayer: {
+          enabledField: 'prayerEnabled',
+          channelField: 'prayerChannelId',
+          timeField: 'prayerTime',
+          intervalField: 'prayerIntervalHours',
+          defaultTime: '08:00',
+          command: 'autoprayer',
+          endpoint: 'auto-settings',
+          settingsKey: 'autoSettings'
+        },
+        verse: {
+          enabledField: 'quoteEnabled',
+          channelField: 'quoteChannelId',
+          formatField: 'quoteFormat',
+          defaultFormat: 'text',
+          intervalField: 'quoteIntervalHours',
+          defaultInterval: 6,
+          command: 'autoverse',
+          endpoint: 'auto-settings',
+          settingsKey: 'autoSettings'
+        },
+        reflection: {
+          enabledField: 'reflectionEnabled',
+          channelField: 'reflectionChannelId',
+          timeField: 'reflectionTime',
+          intervalField: 'reflectionIntervalHours',
+          defaultTime: '08:00',
+          command: 'autoreflection',
+          endpoint: 'auto-settings',
+          settingsKey: 'autoSettings'
+        },
+        dailyLight: {
+          enabledField: 'dailyLightEnabled',
+          channelField: 'dailyLightChannelId',
+          formatField: 'dailyLightFormat',
+          defaultFormat: 'canvas',
+          intervalField: 'dailyLightIntervalHours',
+          defaultInterval: 24,
+          command: 'dailylight',
+          endpoint: 'auto-settings',
+          settingsKey: 'autoSettings'
+        },
+        aiChat: {
+          channelField: 'aiChatChannelId',
+          command: 'aichat',
+          endpoint: 'settings',
+          settingsKey: 'settings',
+          channelOnly: true
+        },
+        modLog: {
+          channelField: 'modLogChannelId',
+          command: 'setmodlog',
+          endpoint: 'settings',
+          settingsKey: 'settings',
+          channelOnly: true
+        }
+      };
+
+      function getSelectedGuild() {
+        return guildMap.get(serverPicker.value) || null;
+      }
+
+      function renderServerControls() {
+        const guild = getSelectedGuild();
+        serverControlsContext.textContent = guild ? guild.name : 'Choose a server';
+
+        controlCards.forEach(card => {
+          const control = controlDefinitions[card.dataset.control];
+          const status = card.querySelector('.control-status');
+          const button = card.querySelector('.control-toggle');
+          const channelPicker = card.querySelector('.channel-picker');
+          const channelSave = card.querySelector('.channel-save');
+          const formatPicker = card.querySelector('.format-picker');
+          const formatSave = card.querySelector('.format-save');
+          const scheduleTime = card.querySelector('.schedule-time');
+          const scheduleInterval = card.querySelector('.schedule-interval');
+          const scheduleSave = card.querySelector('.schedule-save');
+          const note = card.querySelector('.control-card-note');
+          const settings = guild?.[control.settingsKey] || {};
+          const enabled = control.channelOnly
+            ? Boolean(settings[control.channelField])
+            : Boolean(settings[control.enabledField]);
+          const channelConfigured = Boolean(settings[control.channelField]);
+
+          card.hidden = false;
+          channelSave.textContent = 'Set channel';
+
+          status.dataset.enabled = String(enabled);
+          status.textContent = control.channelOnly
+            ? (enabled ? 'Active' : 'Not configured')
+            : (enabled ? 'Enabled' : 'Disabled');
+          button.dataset.enabled = String(enabled);
+          button.textContent = control.channelOnly
+            ? (enabled ? 'Disable' : 'Set a channel first')
+            : (enabled ? 'Disable' : 'Enable');
+          button.disabled = !guild || (!enabled && !channelConfigured);
+          button.setAttribute('aria-pressed', String(enabled));
+          button.setAttribute('aria-label', `${enabled ? 'Disable' : 'Enable'} ${card.querySelector('h3').textContent}`);
+
+          channelPicker.replaceChildren();
+          if (!guild) {
+            channelPicker.add(new Option('Choose a server first', ''));
+            channelPicker.disabled = true;
+            channelSave.disabled = true;
+          } else if (guild.channelsLoading) {
+            channelPicker.add(new Option('Loading channels…', ''));
+            channelPicker.disabled = true;
+            channelSave.disabled = true;
+          } else if (guild.channelError) {
+            channelPicker.add(new Option('Channels unavailable', ''));
+            channelPicker.disabled = true;
+            channelSave.disabled = true;
+          } else {
+            channelPicker.add(new Option('Choose a channel', ''));
+            (guild.textChannels || []).forEach(channel => {
+              channelPicker.add(new Option(`#${channel.name}`, channel.id));
+            });
+            channelPicker.disabled = false;
+            channelPicker.value = settings[control.channelField] || '';
+            channelSave.disabled = !channelPicker.value;
+          }
+
+          if (formatPicker) {
+            formatSave.textContent = 'Save format';
+            formatPicker.replaceChildren();
+            if (!guild) {
+              formatPicker.add(new Option('Choose a server first', ''));
+              formatPicker.disabled = true;
+              formatSave.disabled = true;
+            } else {
+              formatPicker.add(new Option('Choose a format', ''));
+              formatPicker.add(new Option('Text embed', 'text'));
+              formatPicker.add(new Option(
+                control.formatField === 'quoteFormat' ? 'Verse card image' : 'Image card',
+                'canvas'
+              ));
+              formatPicker.disabled = false;
+              formatPicker.value = settings[control.formatField] || control.defaultFormat;
+              formatSave.disabled = true;
+            }
+          }
+
+          if (scheduleInterval) {
+            scheduleSave.textContent = 'Save schedule';
+            scheduleInterval.replaceChildren();
+            if (!guild) {
+              scheduleInterval.add(new Option('Choose a server first', ''));
+              scheduleInterval.disabled = true;
+              scheduleSave.disabled = true;
+              if (scheduleTime) {
+                scheduleTime.disabled = true;
+              }
+            } else {
+              if (control.timeField) {
+                scheduleInterval.add(new Option('Daily at time', ''));
+              } else {
+                scheduleInterval.add(new Option('Choose interval', ''));
+              }
+              for (let hours = 1; hours <= 24; hours += 1) {
+                scheduleInterval.add(new Option(`Every ${hours} hour${hours === 1 ? '' : 's'}`, String(hours)));
+              }
+              scheduleInterval.disabled = false;
+              scheduleInterval.value = settings[control.intervalField]
+                ? String(settings[control.intervalField])
+                : (control.timeField ? '' : String(control.defaultInterval));
+
+              if (scheduleTime) {
+                scheduleTime.value = settings[control.timeField] || control.defaultTime;
+                scheduleTime.disabled = Boolean(scheduleInterval.value);
+              }
+              scheduleSave.disabled = true;
+            }
+          }
+
+          if (!guild) {
+            note.textContent = 'Choose a server to manage this feature.';
+            note.dataset.kind = 'info';
+          } else if (guild.channelError) {
+            note.textContent = guild.channelError;
+            note.dataset.kind = 'error';
+          } else if (enabled) {
+            note.textContent = control.channelOnly
+              ? `Channel configured for ${guild.name}.`
+              : `Enabled for ${guild.name}.`;
+            note.dataset.kind = 'info';
+          } else if (!channelConfigured) {
+            note.textContent = `Set a channel in Configure, or use /${control.command} in Discord.`;
+            note.dataset.kind = 'info';
+          } else {
+            note.textContent = 'Channel configured and ready to enable.';
+            note.dataset.kind = 'info';
+          }
+        });
+      }
+
+      function handleServerChange() {
+        renderServerControls();
+        const guild = getSelectedGuild();
+        if (guild) loadChannels(guild.id);
+      }
+
+      async function loadChannels(guildId) {
+        const requestId = ++channelRequestId;
+        const requestToken = accessToken;
+        const guild = guildMap.get(guildId);
+        if (!guild) return;
+
+        guild.channelsLoading = true;
+        guild.channelError = '';
+        guildMap.set(guildId, guild);
+        renderServerControls();
+
+        try {
+          const response = await fetch(`${apiBase}/api/guilds/${encodeURIComponent(guildId)}/channels`, {
+            headers: { Authorization: `Bearer ${requestToken}` }
+          });
+          let payload = null;
+          try {
+            payload = await response.json();
+          } catch {}
+
+          if (requestId !== channelRequestId || requestToken !== accessToken || serverPicker.value !== guildId) return;
+          if (response.status === 401) {
+            throw new AuthenticationError('Your Discord sign-in expired. Please sign in again.');
+          }
+          if (!response.ok) {
+            throw new Error(payload?.error || 'Could not load Discord channels.');
+          }
+          if (!Array.isArray(payload?.textChannels)) {
+            throw new Error('The channel list returned an unexpected response.');
+          }
+
+          guild.textChannels = payload.textChannels;
+          guild.channelsLoading = false;
+          guild.channelError = '';
+          guildMap.set(guildId, guild);
+          renderServerControls();
+        } catch (error) {
+          if (requestId !== channelRequestId || requestToken !== accessToken || serverPicker.value !== guildId) return;
+          if (error instanceof AuthenticationError) {
+            handleSignInError(error);
+            return;
+          }
+          guild.channelsLoading = false;
+          guild.channelError = error.message || 'Could not load Discord channels.';
+          guildMap.set(guildId, guild);
+          renderServerControls();
+        }
+      }
+
+      async function saveControlChannel(card) {
+        const guild = getSelectedGuild();
+        const control = controlDefinitions[card.dataset.control];
+        const channelPicker = card.querySelector('.channel-picker');
+        const channelSave = card.querySelector('.channel-save');
+        const note = card.querySelector('.control-card-note');
+        if (!guild || !control || !channelPicker.value) return;
+
+        channelSave.disabled = true;
+        channelSave.textContent = 'Saving…';
+        note.textContent = 'Saving your channel setting…';
+        note.dataset.kind = 'info';
+
+        try {
+          const response = await fetch(`${apiBase}/api/guilds/${encodeURIComponent(guild.id)}/${control.endpoint}`, {
+            method: 'PUT',
+            headers: {
+              Authorization: `Bearer ${accessToken}`,
+              'Content-Type': 'application/json'
+            },
+            body: JSON.stringify({ [control.channelField]: channelPicker.value })
+          });
+          let payload = null;
+          try {
+            payload = await response.json();
+          } catch {}
+
+          if (response.status === 401) {
+            throw new AuthenticationError('Your Discord sign-in expired. Please sign in again.');
+          }
+
+          if (!response.ok) {
+            throw new Error(payload?.error || 'Could not save this channel.');
+          }
+          if (!payload || typeof payload !== 'object') {
+            throw new Error('The server returned an unexpected response.');
+          }
+
+          guild[control.settingsKey] = payload;
+          guildMap.set(guild.id, guild);
+          renderServerControls();
+        } catch (error) {
+          if (error instanceof AuthenticationError) {
+            handleSignInError(error);
+            return;
+          }
+          note.textContent = error.message || 'Could not save this channel. Please try again.';
+          note.dataset.kind = 'error';
+          channelSave.disabled = false;
+          channelSave.textContent = 'Set channel';
+        }
+      }
+
+      async function saveControlFormat(card) {
+        const guild = getSelectedGuild();
+        const control = controlDefinitions[card.dataset.control];
+        const formatPicker = card.querySelector('.format-picker');
+        const formatSave = card.querySelector('.format-save');
+        const scheduleTime = card.querySelector('.schedule-time');
+        const scheduleInterval = card.querySelector('.schedule-interval');
+        const scheduleSave = card.querySelector('.schedule-save');
+        const note = card.querySelector('.control-card-note');
+        if (!guild || !control?.formatField || !formatPicker.value) return;
+
+        formatSave.disabled = true;
+        formatSave.textContent = 'Saving…';
+        note.textContent = 'Saving your post format…';
+        note.dataset.kind = 'info';
+
+        try {
+          const response = await fetch(`${apiBase}/api/guilds/${encodeURIComponent(guild.id)}/${control.endpoint}`, {
+            method: 'PUT',
+            headers: {
+              Authorization: `Bearer ${accessToken}`,
+              'Content-Type': 'application/json'
+            },
+            body: JSON.stringify({ [control.formatField]: formatPicker.value })
+          });
+          let payload = null;
+          try {
+            payload = await response.json();
+          } catch {}
+
+          if (response.status === 401) {
+            throw new AuthenticationError('Your Discord sign-in expired. Please sign in again.');
+          }
+          if (!response.ok) {
+            throw new Error(payload?.error || 'Could not save this post format.');
+          }
+          if (!payload || typeof payload !== 'object') {
+            throw new Error('The server returned an unexpected response.');
+          }
+
+          guild[control.settingsKey] = payload;
+          guildMap.set(guild.id, guild);
+          renderServerControls();
+        } catch (error) {
+          if (error instanceof AuthenticationError) {
+            handleSignInError(error);
+            return;
+          }
+          note.textContent = error.message || 'Could not save this format. Please try again.';
+          note.dataset.kind = 'error';
+          formatSave.disabled = false;
+          formatSave.textContent = 'Save format';
+        }
+      }
+
+      async function saveControlSchedule(card) {
+        const guild = getSelectedGuild();
+        const control = controlDefinitions[card.dataset.control];
+        const scheduleTime = card.querySelector('.schedule-time');
+        const scheduleInterval = card.querySelector('.schedule-interval');
+        const scheduleSave = card.querySelector('.schedule-save');
+        const note = card.querySelector('.control-card-note');
+        if (!guild || !control?.intervalField || !scheduleInterval) return;
+
+        const interval = scheduleInterval.value ? Number(scheduleInterval.value) : null;
+        const body = { [control.intervalField]: interval };
+        if (control.timeField && scheduleTime) {
+          body[control.timeField] = scheduleTime.value || control.defaultTime;
+        }
+
+        scheduleSave.disabled = true;
+        scheduleSave.textContent = 'Saving…';
+        note.textContent = 'Saving your posting schedule…';
+        note.dataset.kind = 'info';
+
+        try {
+          const response = await fetch(`${apiBase}/api/guilds/${encodeURIComponent(guild.id)}/${control.endpoint}`, {
+            method: 'PUT',
+            headers: {
+              Authorization: `Bearer ${accessToken}`,
+              'Content-Type': 'application/json'
+            },
+            body: JSON.stringify(body)
+          });
+          let payload = null;
+          try {
+            payload = await response.json();
+          } catch {}
+
+          if (response.status === 401) {
+            throw new AuthenticationError('Your Discord sign-in expired. Please sign in again.');
+          }
+          if (!response.ok) {
+            throw new Error(payload?.error || 'Could not save this schedule.');
+          }
+          if (!payload || typeof payload !== 'object') {
+            throw new Error('The server returned an unexpected response.');
+          }
+
+          guild[control.settingsKey] = payload;
+          guildMap.set(guild.id, guild);
+          renderServerControls();
+        } catch (error) {
+          if (error instanceof AuthenticationError) {
+            handleSignInError(error);
+            return;
+          }
+          note.textContent = error.message || 'Could not save this schedule. Please try again.';
+          note.dataset.kind = 'error';
+          scheduleSave.disabled = false;
+          scheduleSave.textContent = 'Save schedule';
+        }
+      }
+
+      async function toggleServerFeature(card) {
+        const guild = getSelectedGuild();
+        const control = controlDefinitions[card.dataset.control];
+        if (!guild || !control) return;
+
+        const button = card.querySelector('.control-toggle');
+        const note = card.querySelector('.control-card-note');
+        const settings = guild[control.settingsKey] || {};
+        const enabled = control.channelOnly
+          ? Boolean(settings[control.channelField])
+          : Boolean(settings[control.enabledField]);
+        const nextEnabled = !enabled;
+        button.disabled = true;
+        button.textContent = nextEnabled ? 'Enabling…' : 'Disabling…';
+        note.textContent = 'Saving your server setting…';
+        note.dataset.kind = 'info';
+
+        try {
+          const body = control.channelOnly
+            ? { [control.channelField]: null }
+            : { [control.enabledField]: nextEnabled };
+          const response = await fetch(`${apiBase}/api/guilds/${encodeURIComponent(guild.id)}/${control.endpoint}`, {
+            method: 'PUT',
+            headers: {
+              Authorization: `Bearer ${accessToken}`,
+              'Content-Type': 'application/json'
+            },
+            body: JSON.stringify(body)
+          });
+          let payload = null;
+          try {
+            payload = await response.json();
+          } catch {}
+
+          if (response.status === 401) {
+            throw new AuthenticationError('Your Discord sign-in expired. Please sign in again.');
+          }
+          if (!response.ok) {
+            throw new Error(payload?.error || 'Could not update this server feature.');
+          }
+          if (!payload || typeof payload !== 'object') {
+            throw new Error('The server returned an unexpected response.');
+          }
+
+          guild[control.settingsKey] = payload;
+          guildMap.set(guild.id, guild);
+          renderServerControls();
+        } catch (error) {
+          if (error instanceof AuthenticationError) {
+            handleSignInError(error);
+            return;
+          }
+          note.textContent = error.message || 'Could not update this feature. Please try again.';
+          note.dataset.kind = 'error';
+          button.disabled = false;
+          button.textContent = enabled ? 'Disable' : 'Enable';
+        }
+      }
+
+      async function loadGuilds() {
+        const requestId = ++guildRequestId;
+        const requestToken = accessToken;
+        channelRequestId += 1;
+        guildMap = new Map();
+        renderServerControls();
+        serverRefreshButton.disabled = true;
+        serverPicker.disabled = true;
+        serverPicker.replaceChildren(new Option('Loading your servers…', ''));
+        serverStatus.textContent = 'Checking your Discord servers…';
+
+        try {
+          const response = await fetch(`${apiBase}/api/guilds`, {
+            headers: { Authorization: `Bearer ${requestToken}` }
+          });
+          let payload = null;
+          try {
+            payload = await response.json();
+          } catch {}
+
+          if (requestId !== guildRequestId || requestToken !== accessToken) return;
+          if (response.status === 401) {
+            throw new AuthenticationError('Your Discord sign-in expired. Please sign in again.');
+          }
+          if (!response.ok) {
+            throw new Error(payload?.error || 'Could not load your Discord servers.');
+          }
+          if (!Array.isArray(payload) || payload.some(guild => !guild || typeof guild.id !== 'string' || typeof guild.name !== 'string')) {
+            throw new Error('The server list returned an unexpected response.');
+          }
+
+          renderGuilds(payload);
+        } catch (error) {
+          if (requestId !== guildRequestId || requestToken !== accessToken) return;
+          if (error instanceof AuthenticationError) {
+            handleSignInError(error);
+            return;
+          }
+          serverPicker.replaceChildren(new Option('Server list unavailable', ''));
+          serverPicker.disabled = true;
+          serverStatus.textContent = error.message || 'Could not load your servers. Please try again.';
+        } finally {
+          if (requestId === guildRequestId) serverRefreshButton.disabled = false;
+        }
+      }
+
+      function createCommandCard(command, category) {
+        const card = document.createElement('article');
+        card.className = 'command-card';
+
+        const top = document.createElement('div');
+        top.className = 'command-card-top';
+        const categoryLabel = document.createElement('span');
+        categoryLabel.className = 'command-category-label';
+        categoryLabel.textContent = `${command.emoji || category.emoji} ${category.label}`;
+        top.append(categoryLabel);
+
+        if (command.scope || command.status === 'coming-soon') {
+          const badge = document.createElement('span');
+          badge.className = `command-badge${command.status === 'coming-soon' ? ' command-badge-coming' : ''}`;
+          badge.textContent = command.status === 'coming-soon' ? 'Coming soon' : command.scope;
+          top.append(badge);
+        }
+
+        const title = document.createElement('h3');
+        title.textContent = `/${command.name}`;
+        const description = document.createElement('p');
+        description.textContent = command.description;
+        card.append(top, title, description);
+
+        if (command.status === 'coming-soon') {
+          const note = document.createElement('p');
+          note.className = 'command-coming-note';
+          note.textContent = 'This feature is being prepared and is not available yet.';
+          card.append(note);
+          return card;
+        }
+
+        const choices = command.subcommands || command.parameters || [];
+        if (choices.length > 0) {
+          const details = document.createElement('details');
+          details.className = 'command-details';
+          const summary = document.createElement('summary');
+          summary.textContent = command.subcommands ? 'Available subcommands' : 'Command options';
+          const choiceList = document.createElement('div');
+          choiceList.className = 'command-option-list';
+          choices.forEach(choice => {
+            const code = document.createElement('code');
+            code.textContent = command.subcommands ? `/${command.name} ${choice}` : `<${choice}>`;
+            choiceList.append(code);
+          });
+          details.append(summary, choiceList);
+          card.append(details);
+        }
+
+        return card;
+      }
+
+      function renderCommands() {
+        if (!commandCatalog) return;
+
+        const categoryMap = new Map(commandCatalog.categories.map(category => [category.id, category]));
+        const searchTerm = commandSearch.value.trim().toLowerCase();
+        const matches = commandCatalog.commands.filter(command => {
+          if (activeCategory !== 'all' && command.category !== activeCategory) return false;
+          const category = categoryMap.get(command.category);
+          const searchableText = [
+            command.name,
+            command.description,
+            category.label,
+            command.scope || '',
+            ...(command.subcommands || []),
+            ...(command.parameters || [])
+          ].join(' ').toLowerCase();
+          return searchableText.includes(searchTerm);
+        });
+
+        commandGrid.replaceChildren();
+        matches.forEach(command => {
+          commandGrid.append(createCommandCard(command, categoryMap.get(command.category)));
+        });
+        commandsEmpty.hidden = matches.length > 0;
+        commandResultCount.textContent = `Showing ${matches.length} of ${commandCatalog.commands.length} commands`;
+      }
+
+      function renderCommandFilters() {
+        const categories = commandCatalog.categories;
+        commandFilters.replaceChildren();
+        const filters = [
+          { id: 'all', label: `All commands · ${commandCatalog.commands.length}`, emoji: '✨' },
+          ...categories.map(category => ({
+            id: category.id,
+            label: category.label,
+            emoji: category.emoji
+          }))
+        ];
+
+        filters.forEach(filter => {
+          const button = document.createElement('button');
+          button.className = 'command-filter-button';
+          button.type = 'button';
+          button.textContent = `${filter.emoji} ${filter.label}`;
+          button.setAttribute('aria-pressed', String(activeCategory === filter.id));
+          button.addEventListener('click', () => {
+            activeCategory = filter.id;
+            commandFilters.querySelectorAll('button').forEach(item => {
+              item.setAttribute('aria-pressed', String(item === button));
+            });
+            renderCommands();
+          });
+          commandFilters.append(button);
+        });
+      }
+
+      async function loadCommandCatalog() {
+        commandLoadingError.hidden = true;
+        retryCommandLoadButton.disabled = true;
+        commandResultCount.textContent = 'Loading commands…';
+        commandGrid.replaceChildren();
+
+        try {
+          const response = await fetch('assets/data/commandCatalog.json');
+          if (!response.ok) {
+            throw new Error(`The command list could not be loaded (HTTP ${response.status}).`);
+          }
+          const catalog = await response.json();
+          if (!Array.isArray(catalog.categories) || !Array.isArray(catalog.commands) || catalog.commands.length === 0) {
+            throw new Error('The command list returned an unexpected response.');
+          }
+          const categoryIds = new Set(catalog.categories.map(category => category.id));
+          if (catalog.commands.some(command => !categoryIds.has(command.category))) {
+            throw new Error('Some commands are missing a display category.');
+          }
+
+          commandCatalog = catalog;
+          activeCategory = 'all';
+          commandSearch.value = '';
+          if (commandTotal) commandTotal.textContent = String(catalog.commands.length);
+          const comingSoonCount = catalog.commands.filter(command => command.status === 'coming-soon').length;
+          if (commandAvailability) commandAvailability.textContent = `${catalog.commands.length - comingSoonCount} available · ${comingSoonCount} coming soon`;
+          renderCommandFilters();
+          renderCommands();
+        } catch (error) {
+          commandCatalog = null;
+          commandResultCount.textContent = '';
+          commandGrid.replaceChildren();
+          commandsEmpty.hidden = true;
+          commandLoadingErrorMessage.textContent = error.message || 'The command library could not be loaded. Please try again.';
+          commandLoadingError.hidden = false;
+        } finally {
+          retryCommandLoadButton.disabled = false;
+        }
+      }
+
+      async function loadCurrentUser() {
         let response;
         try {
-          response = await fetch(`${apiBase}${path}`, {
+          response = await fetch(`${apiBase}/api/auth/me`, {
             headers: { Authorization: `Bearer ${accessToken}` }
           });
         } catch {
-          throw new Error('Could not reach the JesusBot API. Check the API URL and server status.');
+          throw new Error('Could not reach the JesusBot API.');
         }
 
         let payload = {};
@@ -1801,130 +4105,101 @@
           throw new AuthenticationError('Your Discord sign-in expired. Please sign in again.');
         }
         if (!response.ok) {
-          throw new Error(payload.error || 'The dashboard request failed.');
+          throw new Error(payload.error || 'Could not verify your Discord sign-in.');
         }
         return payload;
       }
 
-      function handleRequestError(error) {
+      function handleSignInError(error) {
         if (error instanceof AuthenticationError) {
           try {
             window.sessionStorage.removeItem(tokenKey);
           } catch {}
-          showLogin(error.message);
+          showSignedOut('Sign-in expired · please sign in again', 'error');
           return;
         }
-        const message = error.message || 'The dashboard request failed.';
-        if (loginCard.hidden) {
-          showNotice(message, 'error');
-        } else {
-          loginDescription.textContent = message;
-        }
+        connectionStatus.title = error.message || 'Could not verify your Discord sign-in.';
+        showSignedOut('Connection issue · try signing in again', 'error');
       }
 
-      function renderRadioStatus(status, serverName) {
-        radioServerName.textContent = serverName;
-        radioState.dataset.active = String(Boolean(status.active));
-        radioState.textContent = status.active ? 'Live' : 'Not live';
-        radioParticipantCount.textContent = status.active
-          ? String(Math.max(0, Number(status.participantCount) || 0))
-          : '0';
-        radioTopic.textContent = status.active ? (status.topic || 'No topic provided') : 'No active session';
-        radioChannel.textContent = status.active ? (status.voiceChannelName || 'Voice channel') : '—';
-
-        if (status.active && status.startedAt) {
-          const startedAt = new Date(status.startedAt);
-          radioStarted.textContent = Number.isNaN(startedAt.getTime())
-            ? 'Recently'
-            : startedAt.toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' });
-        } else {
-          radioStarted.textContent = '—';
+      serverRefreshButton.addEventListener('click', loadGuilds);
+      serverPicker.addEventListener('change', handleServerChange);
+      controlCards.forEach(card => {
+        card.querySelector('.control-toggle').addEventListener('click', () => toggleServerFeature(card));
+        const channelPicker = card.querySelector('.channel-picker');
+        const channelSave = card.querySelector('.channel-save');
+        const formatPicker = card.querySelector('.format-picker');
+        const formatSave = card.querySelector('.format-save');
+        const scheduleTime = card.querySelector('.schedule-time');
+        const scheduleInterval = card.querySelector('.schedule-interval');
+        const scheduleSave = card.querySelector('.schedule-save');
+        channelPicker.addEventListener('change', () => {
+          const guild = getSelectedGuild();
+          const control = controlDefinitions[card.dataset.control];
+          const currentChannel = guild?.[control.settingsKey]?.[control.channelField] || '';
+          channelSave.disabled = !channelPicker.value || channelPicker.value === currentChannel;
+        });
+        channelSave.addEventListener('click', () => saveControlChannel(card));
+        if (formatPicker) {
+          formatPicker.addEventListener('change', () => {
+            const guild = getSelectedGuild();
+            const control = controlDefinitions[card.dataset.control];
+            const currentFormat = guild?.[control.settingsKey]?.[control.formatField] || control.defaultFormat;
+            formatSave.disabled = !formatPicker.value || formatPicker.value === currentFormat;
+          });
+          formatSave.addEventListener('click', () => saveControlFormat(card));
         }
+        if (scheduleInterval) {
+          const updateScheduleSaveState = () => {
+            const guild = getSelectedGuild();
+            const control = controlDefinitions[card.dataset.control];
+            const settings = guild?.[control.settingsKey] || {};
+            const selectedInterval = scheduleInterval.value ? Number(scheduleInterval.value) : null;
+            const currentInterval = control.timeField
+              ? (settings[control.intervalField] || null)
+              : (settings[control.intervalField] || control.defaultInterval);
+            const intervalChanged = selectedInterval !== currentInterval;
+            const timeChanged = control.timeField
+              ? scheduleTime.value !== (settings[control.timeField] || control.defaultTime)
+              : false;
+            scheduleSave.disabled = !intervalChanged && !timeChanged;
+          };
 
-        refreshNote.textContent = `Updated at ${new Date().toLocaleTimeString([], {
-          hour: 'numeric',
-          minute: '2-digit',
-          second: '2-digit'
-        })} · refreshes every 10 seconds.`;
-      }
-
-      async function loadRadioStatus() {
-        const guildId = serverSelect.value;
-        if (!guildId || !accessToken) return;
-
-        const version = ++requestVersion;
-        showNotice('Loading Radio status…');
-        try {
-          const status = await apiRequest(`/api/guilds/${encodeURIComponent(guildId)}/radio`);
-          if (version !== requestVersion || guildId !== serverSelect.value) return;
-          renderRadioStatus(status, serverSelect.selectedOptions[0]?.textContent || 'Selected server');
-          showNotice('');
-        } catch (error) {
-          if (version === requestVersion) handleRequestError(error);
-        }
-      }
-
-      async function loadDashboard() {
-        try {
-          const [user, guilds] = await Promise.all([
-            apiRequest('/api/auth/me'),
-            apiRequest('/api/guilds')
-          ]);
-          showAuthenticated();
-          loginDescription.textContent = `Signed in as ${user.global_name || user.username}.`;
-          serverSelect.replaceChildren();
-
-          if (!Array.isArray(guilds) || guilds.length === 0) {
-            const option = document.createElement('option');
-            option.value = '';
-            option.textContent = 'No eligible servers found';
-            serverSelect.append(option);
-            serverSelect.disabled = true;
-            document.getElementById('radio-status-card').hidden = true;
-            showNotice('No servers are available. You need administrator access, and JesusBot must be in the server.');
-            return;
+          scheduleInterval.addEventListener('change', () => {
+            if (scheduleTime) scheduleTime.disabled = Boolean(scheduleInterval.value);
+            updateScheduleSaveState();
+          });
+          if (scheduleTime) {
+            scheduleTime.addEventListener('input', updateScheduleSaveState);
           }
-
-          serverSelect.disabled = false;
-          guilds.sort((a, b) => a.name.localeCompare(b.name));
-          for (const guild of guilds) {
-            const option = document.createElement('option');
-            option.value = guild.id;
-            option.textContent = guild.name;
-            serverSelect.append(option);
-          }
-
-          document.getElementById('radio-status-card').hidden = false;
-          await loadRadioStatus();
-          if (refreshTimer) clearInterval(refreshTimer);
-          refreshTimer = setInterval(loadRadioStatus, 10_000);
-        } catch (error) {
-          handleRequestError(error);
+          scheduleSave.addEventListener('click', () => saveControlSchedule(card));
         }
-      }
+      });
+      commandSearch.addEventListener('input', renderCommands);
+      retryCommandLoadButton.addEventListener('click', loadCommandCatalog);
 
       logoutButton.addEventListener('click', () => {
         try {
           window.sessionStorage.removeItem(tokenKey);
         } catch {}
-        showLogin('You have signed out of the JesusBot dashboard.');
+        showSignedOut();
       });
-
-      serverSelect.addEventListener('change', loadRadioStatus);
 
       try {
         accessToken = window.sessionStorage.getItem(tokenKey);
       } catch {
-        showLogin('This browser could not access session storage. Enable it and sign in again.');
+        showSignedOut('Browser storage unavailable', 'error');
       }
 
       if (window.JESUSBOT_TOKEN_CAPTURE_FAILED) {
-        showLogin('This browser could not store your Discord sign-in. Enable session storage and try again.');
+        showSignedOut('Browser storage unavailable', 'error');
       } else if (accessToken) {
-        connectionStatus.textContent = 'Connecting to Discord…';
-        loadDashboard();
+        setConnectionStatus('Connecting to Discord…', 'connecting');
+        loadCurrentUser()
+          .then(showSignedIn)
+          .catch(handleSignInError);
       } else {
-        showLogin();
+        showSignedOut();
       }
     })();
   </script>

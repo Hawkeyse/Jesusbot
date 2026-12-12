@@ -1089,9 +1089,9 @@ app.put('/api/guilds/:guildId/settings', async (req, res) => {
   }
 });
 
-// Update auto settings (prayer, verse/"quote", reflection) — field names and
-// cron derivation here must match commands/autoprayer.js, autoverse.js, and
-// autoreflection.js exactly, since utils/scheduler.js re-scans this same
+// Update auto settings (prayer, verse/"quote", Daily Light, reflection) —
+// field names and cron derivation here must match the related commands exactly,
+// since utils/scheduler.js re-scans this same
 // AutoSettings collection every 5 minutes to run the actual scheduled posts.
 app.put('/api/guilds/:guildId/auto-settings', async (req, res) => {
   const accessToken = getBearerToken(req);
@@ -1104,6 +1104,7 @@ app.put('/api/guilds/:guildId/auto-settings', async (req, res) => {
     const {
       prayerEnabled, prayerChannelId, prayerTime, prayerIntervalHours,
       quoteEnabled, quoteChannelId, quoteIntervalHours, quoteTranslation, quoteFormat, quotePingType, quotePingRoleId,
+      dailyLightEnabled, dailyLightChannelId, dailyLightIntervalHours, dailyLightFormat, dailyLightColor, dailyLightPingType, dailyLightPingRoleId,
       reflectionEnabled, reflectionChannelId, reflectionTime, reflectionIntervalHours, reflectionPingType, reflectionPingRoleId
     } = req.body;
 
@@ -1114,13 +1115,20 @@ app.put('/api/guilds/:guildId/auto-settings', async (req, res) => {
       return res.status(403).json({ error: 'Not authorized' });
     }
 
-    // Auto-prayer, auto-verse and auto-reflection are free on every plan, so
-    // there's no gate here — same as the slash commands.
+    if (quoteFormat === 'canvas' && !hasPremiumAccess(await getPlan(guildId))) {
+      return res.status(403).json({
+        error: 'Verse card images require a Support or Support Plus plan.'
+      });
+    }
+
+    // Core scheduled features are free on every plan. The verse-card format
+    // is gated above, matching the slash command behavior.
     const before = await AutoSettings.findOne({ guildId });
 
     const update = pickDefined({
       prayerEnabled, prayerChannelId, prayerTime, prayerIntervalHours,
       quoteEnabled, quoteChannelId, quoteIntervalHours, quoteTranslation, quoteFormat, quotePingType, quotePingRoleId,
+      dailyLightEnabled, dailyLightChannelId, dailyLightIntervalHours, dailyLightFormat, dailyLightColor, dailyLightPingType, dailyLightPingRoleId,
       reflectionEnabled, reflectionChannelId, reflectionTime, reflectionIntervalHours, reflectionPingType, reflectionPingRoleId
     });
     if (update.prayerIntervalHours) update.prayerCron = `0 */${update.prayerIntervalHours} * * *`;
@@ -1128,6 +1136,11 @@ app.put('/api/guilds/:guildId/auto-settings', async (req, res) => {
     if (update.reflectionIntervalHours) update.reflectionCron = `0 */${update.reflectionIntervalHours} * * *`;
     else if (update.reflectionTime) update.reflectionCron = timeToCron(update.reflectionTime);
     if (update.quoteIntervalHours) update.quoteCron = `0 */${update.quoteIntervalHours} * * *`;
+    if (update.dailyLightIntervalHours) {
+      update.dailyLightCron = update.dailyLightIntervalHours >= 24
+        ? '0 8 * * *'
+        : `0 */${update.dailyLightIntervalHours} * * *`;
+    }
 
     const autoSettings = await AutoSettings.findOneAndUpdate(
       { guildId },
@@ -1181,6 +1194,21 @@ app.put('/api/guilds/:guildId/auto-settings', async (req, res) => {
               { name: 'Status', value: autoSettings.reflectionEnabled ? '🟢 Enabled' : '🔴 Disabled', inline: true },
               { name: 'Channel', value: autoSettings.reflectionChannelId ? `<#${autoSettings.reflectionChannelId}>` : 'Not set', inline: true },
               { name: autoSettings.reflectionIntervalHours ? 'Interval' : 'Time (UTC)', value: autoSettings.reflectionIntervalHours ? `Every ${autoSettings.reflectionIntervalHours}h` : (autoSettings.reflectionTime || '08:00'), inline: true }
+            ]
+          }]
+        });
+      }
+    }
+    if (dailyLightEnabled !== undefined || dailyLightChannelId !== undefined || dailyLightIntervalHours !== undefined) {
+      if (changed(['dailyLightEnabled', 'dailyLightChannelId', 'dailyLightIntervalHours', 'dailyLightFormat', 'dailyLightColor', 'dailyLightPingType', 'dailyLightPingRoleId'])) {
+        sendDiscordMessage(autoSettings.dailyLightChannelId, {
+          embeds: [{
+            color: autoSettings.dailyLightEnabled ? 0xF1C40F : 0xFEE75C,
+            description: '📊 **Daily Light settings have been updated from the JesusBot Dashboard.**',
+            fields: [
+              { name: 'Status', value: autoSettings.dailyLightEnabled ? '🟢 Enabled' : '🔴 Disabled', inline: true },
+              { name: 'Channel', value: autoSettings.dailyLightChannelId ? `<#${autoSettings.dailyLightChannelId}>` : 'Not set', inline: true },
+              { name: 'Interval', value: `Every ${autoSettings.dailyLightIntervalHours || 24}h`, inline: true }
             ]
           }]
         });

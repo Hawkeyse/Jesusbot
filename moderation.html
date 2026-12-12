@@ -4,7 +4,8 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#f7f5ef">
-  <meta name="jesusbot-api-url" content="http://localhost:3001">
+  <meta name="jesusbot-api-url" content="https://api.getjesusbot.xyz">
+  <script src="assets/js/apiBase.js"></script>
   <title>JesusBot | Moderation</title>
   <style>
     :root {
@@ -132,7 +133,7 @@
   </main>
   <script>
     (() => {
-      const apiBase = document.querySelector('meta[name="jesusbot-api-url"]').content.replace(/\/+$/, '');
+      const apiBase = window.JESUSBOT_API_URL;
       const tokenKey = 'jesusbot-dashboard-token';
       const serverSelect = document.getElementById('server-select');
       const roleSelect = document.getElementById('verified-role');

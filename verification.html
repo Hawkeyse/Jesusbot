@@ -4,7 +4,8 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#f7f5ef">
-  <meta name="jesusbot-api-url" content="http://localhost:3001">
+  <meta name="jesusbot-api-url" content="https://api.getjesusbot.xyz">
+  <script src="assets/js/apiBase.js"></script>
   <title>JesusBot | Member verification</title>
   <style>
     :root { font-family: "Segoe UI", system-ui, sans-serif; color: #19332f; background: #f7f5ef; }
@@ -41,7 +42,7 @@
   </main>
   <script>
     (() => {
-      const apiBase = document.querySelector('meta[name="jesusbot-api-url"]').content.replace(/\/+$/, '');
+      const apiBase = window.JESUSBOT_API_URL;
       const params = new URLSearchParams(window.location.search);
       const guildId = params.get('guildId') || '';
       const status = document.getElementById('status');

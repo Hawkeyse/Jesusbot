@@ -2,7 +2,7 @@
   const prayer = window.SalvationPrayer;
   if (!prayer) throw new Error('The salvation prayer content did not load.');
 
-  const apiBase = document.querySelector('meta[name="jesusbot-api-url"]')?.content.trim().replace(/\/+$/, '');
+  const apiBase = window.JESUSBOT_API_URL;
   const modeChoices = document.getElementById('prayer-modes');
   const previewList = document.getElementById('prayer-preview-list');
   const previewContainer = document.querySelector('.prayer-preview');
@@ -172,7 +172,7 @@
         silenceTimer = null;
       }
       fallbackButton.hidden = false;
-      setStatus('Voice recognition is unavailable here. You can read the complete prayer without a microphone.');
+      setStatus('Voice recognition is unavailable. Choose Read without microphone to move through the prayer one line at a time.');
       return;
     }
 
@@ -225,7 +225,7 @@
             silenceTimer = null;
           }
           fallbackButton.hidden = false;
-          setStatus('Microphone access is unavailable. You can read the complete prayer without a microphone.');
+          setStatus('Microphone access is unavailable. Choose Read without microphone to continue one line at a time.');
         } else if (event.error !== 'no-speech') {
           setStatus('I am reconnecting to your microphone. Please keep speaking when you are ready.');
         }
@@ -249,7 +249,7 @@
         silenceTimer = null;
       }
       fallbackButton.hidden = false;
-      setStatus('Voice recognition could not start. You can read the complete prayer without a microphone.');
+      setStatus('Voice recognition could not start. Choose Read without microphone to continue one line at a time.');
     }
   }
 
@@ -314,11 +314,21 @@
     sectionTitleElement.textContent = section.title;
     animateSentence(section.sentence);
     renderProgress();
-    pauseButton.hidden = false;
-    replayButton.hidden = false;
-    finishReadingButton.hidden = true;
-    fallbackButton.hidden = !recognitionConstructor;
-    if (mode === 'voice' && !textFallback && !isPaused) {
+    pauseButton.hidden = textFallback;
+    replayButton.hidden = textFallback;
+    finishReadingButton.hidden = !textFallback;
+    fallbackButton.hidden = textFallback || !recognitionConstructor;
+    if (textFallback) {
+      const isLastLine = sentenceIndex === prayerSections.length - 1;
+      const finishIcon = finishReadingButton.querySelector('svg');
+      finishReadingButton.replaceChildren(
+        finishIcon,
+        document.createTextNode(isLastLine ? 'Finish prayer' : 'Next line')
+      );
+      setStatus(isLastLine
+        ? 'Read this final line at your own pace. Finish when you are ready.'
+        : 'Read this line at your own pace. Continue when you are ready.');
+    } else if (mode === 'voice' && !isPaused) {
       setStatus('Listen to the prayer, then repeat the line aloud.');
       void playGeneratedSpeech(section.sentence, startListening);
     } else if (!isPaused && mode) {
@@ -392,23 +402,21 @@
     stopVoice();
     textFallback = true;
     isPaused = false;
-    previewContainer.hidden = false;
-    sentenceElement.hidden = true;
-    sectionTitleElement.hidden = true;
-    progressElement.hidden = true;
-    document.querySelector('.progress-row').hidden = true;
-    pauseButton.hidden = true;
-    replayButton.hidden = true;
-    fallbackButton.hidden = true;
-    finishReadingButton.hidden = false;
-    setStatus('Take your time with the complete prayer above. When you have finished, continue whenever you are ready.');
+    modeLabel.textContent = 'Read at your own pace';
+    previewContainer.hidden = true;
+    sentenceElement.hidden = false;
+    sectionTitleElement.hidden = false;
+    progressElement.hidden = false;
+    document.querySelector('.progress-row').hidden = false;
+    renderSentence();
   }
 
-  async function loadPrayer() {
+  async function loadPrayer({ restoreFocus = false } = {}) {
     prayerLoading.hidden = false;
     prayerLoadError.hidden = true;
     modeChoices.hidden = true;
     previewContainer.setAttribute('aria-busy', 'true');
+    if (restoreFocus) prayerLoading.focus();
     try {
       const response = await fetch(`${apiBase}/api/salvation/prayer`, { method: 'POST' });
       const payload = await response.json();
@@ -444,12 +452,22 @@
       previewList.hidden = false;
       modeChoices.hidden = false;
       previewContainer.setAttribute('aria-busy', 'false');
+      if (restoreFocus) document.getElementById('prayer-mode-title').focus();
     } catch (error) {
       console.error('[salvation] Could not load an original prayer:', error);
       prayerLoading.hidden = true;
       prayerLoadError.hidden = false;
-      prayerLoadErrorMessage.textContent = error.message || 'Could not prepare your prayer right now.';
+      const isFilePage = window.location.protocol === 'file:';
+      const isLocalPage = ['localhost', '127.0.0.1', '[::1]'].includes(window.location.hostname);
+      prayerLoadErrorMessage.textContent = error instanceof TypeError
+        ? isFilePage
+          ? 'Open this page at http://localhost:3000/salvation.html and run npm run dev to connect to the prayer service.'
+          : isLocalPage
+            ? 'The local prayer service is unavailable. Start it with npm run dev, then try again.'
+            : 'We could not reach the prayer service. Check your connection and try again.'
+        : error.message || 'Could not prepare your prayer right now.';
       previewContainer.setAttribute('aria-busy', 'false');
+      if (restoreFocus) prayerLoadError.focus();
     }
   }
 
@@ -515,113 +533,271 @@
     return lines.length;
   }
 
+  function drawRoundedRect(ctx, x, y, rectWidth, rectHeight, radius) {
+    const r = Math.min(radius, rectWidth / 2, rectHeight / 2);
+    ctx.beginPath();
+    ctx.moveTo(x + r, y);
+    ctx.lineTo(x + rectWidth - r, y);
+    ctx.quadraticCurveTo(x + rectWidth, y, x + rectWidth, y + r);
+    ctx.lineTo(x + rectWidth, y + rectHeight - r);
+    ctx.quadraticCurveTo(x + rectWidth, y + rectHeight, x + rectWidth - r, y + rectHeight);
+    ctx.lineTo(x + r, y + rectHeight);
+    ctx.quadraticCurveTo(x, y + rectHeight, x, y + rectHeight - r);
+    ctx.lineTo(x, y + r);
+    ctx.quadraticCurveTo(x, y, x + r, y);
+    ctx.closePath();
+  }
+
+  function drawImageCover(ctx, image, x, y, drawWidth, drawHeight, focalY = .5) {
+    const scale = Math.max(drawWidth / image.width, drawHeight / image.height);
+    const sourceWidth = drawWidth / scale;
+    const sourceHeight = drawHeight / scale;
+    const sourceX = (image.width - sourceWidth) / 2;
+    const sourceY = Math.max(0, Math.min(
+      image.height - sourceHeight,
+      image.height * focalY - sourceHeight / 2
+    ));
+    ctx.drawImage(image, sourceX, sourceY, sourceWidth, sourceHeight, x, y, drawWidth, drawHeight);
+  }
+
   async function generateCard() {
     const width = canvas.width;
     const height = canvas.height;
     context.clearRect(0, 0, width, height);
-    context.fillStyle = '#f7f5ef';
+    context.save();
+    drawRoundedRect(context, 0, 0, width, height, 42);
+    context.clip();
+
+    const paper = context.createLinearGradient(0, 0, width, height);
+    paper.addColorStop(0, '#fbf9f2');
+    paper.addColorStop(1, '#edf3ed');
+    context.fillStyle = paper;
     context.fillRect(0, 0, width, height);
 
-    context.fillStyle = '#153a35';
-    context.fillRect(0, 0, width, 330);
-    context.fillStyle = 'rgba(215,166,78,.17)';
+    let landscape;
+    try {
+      landscape = await loadImage('assets/images/salvation-journey.jpg');
+    } catch (error) {
+      console.warn('[salvation] Card landscape could not be loaded:', error);
+    }
+
+    const headerHeight = 470;
+    const header = context.createLinearGradient(0, 0, width, headerHeight);
+    header.addColorStop(0, '#12362f');
+    header.addColorStop(1, '#24564b');
+    context.fillStyle = header;
+    context.fillRect(0, 0, width, headerHeight);
+    if (landscape) drawImageCover(context, landscape, 0, 0, width, headerHeight, .48);
+
+    const shade = context.createLinearGradient(0, 0, 0, headerHeight);
+    shade.addColorStop(0, 'rgba(9,28,25,.54)');
+    shade.addColorStop(.58, 'rgba(9,28,25,.31)');
+    shade.addColorStop(1, 'rgba(9,28,25,.66)');
+    context.fillStyle = shade;
+    context.fillRect(0, 0, width, headerHeight);
+
+    context.strokeStyle = 'rgba(240,211,145,.55)';
+    context.lineWidth = 2;
     context.beginPath();
-    context.arc(width - 30, 45, 205, 0, Math.PI * 2);
+    context.arc(width - 42, 34, 214, .25, 1.8);
+    context.stroke();
+
+    context.fillStyle = paper;
+    context.beginPath();
+    context.moveTo(0, 395);
+    context.bezierCurveTo(width * .18, 430, width * .34, 451, width * .51, 429);
+    context.bezierCurveTo(width * .72, 400, width * .85, 390, width, 425);
+    context.lineTo(width, height);
+    context.lineTo(0, height);
+    context.closePath();
     context.fill();
+
+    context.fillStyle = 'rgba(40,124,115,.045)';
+    context.beginPath();
+    context.arc(-50, 900, 245, 0, Math.PI * 2);
+    context.fill();
+    context.beginPath();
+    context.arc(width + 46, 930, 210, 0, Math.PI * 2);
+    context.fill();
+
+    const badgeWidth = 390;
+    drawRoundedRect(context, (width - badgeWidth) / 2, 45, badgeWidth, 42, 21);
+    context.fillStyle = 'rgba(255,255,255,.09)';
+    context.fill();
+    context.strokeStyle = 'rgba(255,255,255,.19)';
+    context.lineWidth = 1;
+    context.stroke();
     context.fillStyle = '#e5c777';
-    context.font = '700 24px "Segoe UI", sans-serif';
+    context.font = '700 18px "Inter", sans-serif';
     context.textAlign = 'center';
     context.fillText('A PERSONAL MOMENT OF FAITH', width / 2, 72);
-    context.fillStyle = '#fffdf6';
-    context.font = '700 54px "Playfair Display", Georgia, serif';
-    const titleLines = drawWrappedText(context, 'I HAVE GIVEN MY LIFE TO CHRIST', width / 2, 154, width - 150, 68);
-    const photoTop = titleLines > 1 ? 390 : 340;
-    const photoSize = 380;
-    const photoX = (width - photoSize) / 2;
-    const photoY = photoTop;
 
+    context.fillStyle = '#fffdf6';
+    context.font = '700 48px "Playfair Display", Georgia, serif';
+    context.fillText('I HAVE GIVEN MY LIFE', width / 2, 164);
+    context.fillText('TO CHRIST', width / 2, 222);
+    context.fillStyle = '#e5c777';
+    context.fillRect(width / 2 - 38, 253, 76, 2);
+
+    const photoSize = 270;
+    const photoY = 335;
+    const photoCenterY = photoY + photoSize / 2;
+
+    context.save();
+    context.shadowColor = 'rgba(18,54,47,.22)';
+    context.shadowBlur = 24;
+    context.shadowOffsetY = 9;
+    context.fillStyle = '#fffdf8';
+    context.beginPath();
+    context.arc(width / 2, photoCenterY, photoSize / 2 + 13, 0, Math.PI * 2);
+    context.fill();
+    context.restore();
+
+    let selectedPhoto = null;
     if (selectedPhotoUrl) {
       try {
-        const image = await loadImage(
+        selectedPhoto = await loadImage(
           selectedPhotoUrl,
           selectedPhotoUrl.startsWith('https://cdn.discordapp.com/')
         );
-        context.save();
-        context.beginPath();
-        context.arc(width / 2, photoY + photoSize / 2, photoSize / 2, 0, Math.PI * 2);
-        context.clip();
-        const scale = Math.max(photoSize / image.width, photoSize / image.height);
-        const imageWidth = image.width * scale;
-        const imageHeight = image.height * scale;
-        context.drawImage(image, (width - imageWidth) / 2, photoY + (photoSize - imageHeight) / 2, imageWidth, imageHeight);
-        context.restore();
-        context.strokeStyle = '#d7a64e';
-        context.lineWidth = 9;
-        context.beginPath();
-        context.arc(width / 2, photoY + photoSize / 2, photoSize / 2 + 5, 0, Math.PI * 2);
-        context.stroke();
       } catch (error) {
         console.warn('[salvation] Could not use the selected card photo:', error);
         selectedPhotoUrl = null;
         photoStatus.textContent = 'That photo could not be loaded for the card. Choose a different picture or continue without one.';
-        return generateCard();
       }
-    } else {
-      context.fillStyle = '#e6eee8';
-      context.beginPath();
-      context.arc(width / 2, photoY + photoSize / 2, photoSize / 2, 0, Math.PI * 2);
-      context.fill();
-      context.fillStyle = '#287c73';
-      context.font = '700 150px "Playfair Display", Georgia, serif';
-      context.textAlign = 'center';
-      context.fillText('✝', width / 2, photoY + photoSize / 2 + 52);
     }
+
+    if (selectedPhoto) {
+      context.save();
+      context.beginPath();
+      context.arc(width / 2, photoCenterY, photoSize / 2, 0, Math.PI * 2);
+      context.clip();
+      const scale = Math.max(photoSize / selectedPhoto.width, photoSize / selectedPhoto.height);
+      const imageWidth = selectedPhoto.width * scale;
+      const imageHeight = selectedPhoto.height * scale;
+      context.drawImage(selectedPhoto, (width - imageWidth) / 2, photoY + (photoSize - imageHeight) / 2, imageWidth, imageHeight);
+      context.restore();
+    } else {
+      const halo = context.createRadialGradient(width / 2 - 30, photoY + 72, 12, width / 2, photoCenterY, photoSize / 2);
+      halo.addColorStop(0, '#f9fbf5');
+      halo.addColorStop(1, '#dceae0');
+      context.fillStyle = halo;
+      context.beginPath();
+      context.arc(width / 2, photoCenterY, photoSize / 2, 0, Math.PI * 2);
+      context.fill();
+      context.strokeStyle = 'rgba(40,124,115,.13)';
+      context.lineWidth = 2;
+      context.beginPath();
+      context.arc(width / 2, photoCenterY, photoSize / 2 - 18, 0, Math.PI * 2);
+      context.stroke();
+      context.strokeStyle = '#287c73';
+      context.lineWidth = 12;
+      context.lineCap = 'round';
+      context.beginPath();
+      context.moveTo(width / 2, photoY + 82);
+      context.lineTo(width / 2, photoY + 188);
+      context.moveTo(width / 2 - 34, photoY + 117);
+      context.lineTo(width / 2 + 34, photoY + 117);
+      context.stroke();
+    }
+
+    context.strokeStyle = '#d7a64e';
+    context.lineWidth = 6;
+    context.beginPath();
+    context.arc(width / 2, photoCenterY, photoSize / 2 + 8, 0, Math.PI * 2);
+    context.stroke();
+    context.strokeStyle = 'rgba(255,255,255,.9)';
+    context.lineWidth = 2;
+    context.beginPath();
+    context.arc(width / 2, photoCenterY, photoSize / 2 + 15, 0, Math.PI * 2);
+    context.stroke();
 
     const displayName = signedInUser?.global_name || signedInUser?.username || 'A beloved child of God';
     context.fillStyle = '#19332f';
-    context.font = '700 48px "Playfair Display", Georgia, serif';
+    context.font = '400 47px "Playfair Display", Georgia, serif';
     context.textAlign = 'center';
-    drawWrappedText(context, displayName, width / 2, photoY + photoSize + 80, width - 140, 58);
+    const nameY = photoY + photoSize + 74;
+    const nameLines = drawWrappedText(context, displayName, width / 2, nameY, width - 150, 54);
+    const dateY = nameY + nameLines * 54 + 10;
     context.fillStyle = '#63756a';
-    context.font = '24px "Segoe UI", sans-serif';
+    context.font = '400 20px "Inter", sans-serif';
     context.fillText(new Date().toLocaleDateString(undefined, {
       year: 'numeric',
       month: 'long',
       day: 'numeric'
-    }), width / 2, photoY + photoSize + 153);
+    }), width / 2, dateY);
 
+    const affirmationY = dateY + 34;
+    const affirmationWidth = 370;
+    drawRoundedRect(context, (width - affirmationWidth) / 2, affirmationY - 25, affirmationWidth, 38, 19);
+    context.fillStyle = 'rgba(40,124,115,.08)';
+    context.fill();
+    context.fillStyle = '#3b7564';
+    context.font = '700 16px "Inter", sans-serif';
+    context.fillText('LOVED  ·  FORGIVEN  ·  MADE NEW', width / 2, affirmationY);
+
+    const quoteX = 88;
+    const quoteY = affirmationY + 43;
+    const quoteWidth = width - quoteX * 2;
+    const quoteHeight = 198;
+    drawRoundedRect(context, quoteX, quoteY, quoteWidth, quoteHeight, 24);
+    const quotePanel = context.createLinearGradient(quoteX, quoteY, quoteX + quoteWidth, quoteY + quoteHeight);
+    quotePanel.addColorStop(0, '#fffdf8');
+    quotePanel.addColorStop(1, '#f4f7f0');
+    context.fillStyle = quotePanel;
+    context.fill();
+    context.strokeStyle = 'rgba(183,153,95,.32)';
+    context.lineWidth = 1.5;
+    context.stroke();
+    drawRoundedRect(context, quoteX + 1, quoteY + 20, 5, quoteHeight - 40, 2);
     context.fillStyle = '#d7a64e';
-    context.fillRect(120, photoY + photoSize + 190, width - 240, 2);
+    context.fill();
+    context.textAlign = 'center';
+    context.fillStyle = '#8a672d';
+    context.font = '700 15px "Inter", sans-serif';
+    context.fillText('SCRIPTURE FOR THE JOURNEY', width / 2, quoteY + 44);
     context.fillStyle = '#355449';
-    context.font = 'italic 31px "Playfair Display", Georgia, serif';
-    context.fillText('“We love him, because he first loved us.”', width / 2, photoY + photoSize + 245);
-    context.fillStyle = '#78857c';
-    context.font = '700 20px "Segoe UI", sans-serif';
-    context.fillText('1 JOHN 4:19', width / 2, photoY + photoSize + 285);
+    context.font = 'italic 34px "EB Garamond", Georgia, serif';
+    context.fillText('“We love him, because he first loved us.”', width / 2, quoteY + 105);
+    context.fillStyle = '#8a672d';
+    context.font = '700 16px "Inter", sans-serif';
+    context.fillText('1 JOHN 4:19', width / 2, quoteY + 151);
+
+    const footerRuleY = height - 157;
+    context.fillStyle = 'rgba(155,132,88,.28)';
+    context.fillRect(170, footerRuleY, width - 340, 1.5);
 
     try {
       const logo = await loadImage('assets/images/Jesusbot.jpg');
-      const logoSize = 64;
+      const logoSize = 54;
+      const footerY = height - 83;
+      const footerStart = width / 2 - 116;
       context.save();
       context.beginPath();
-      context.arc(width / 2, height - 79, logoSize / 2, 0, Math.PI * 2);
+      context.arc(footerStart + logoSize / 2, footerY, logoSize / 2, 0, Math.PI * 2);
       context.clip();
-      context.drawImage(logo, width / 2 - logoSize / 2, height - 79 - logoSize / 2, logoSize, logoSize);
+      context.drawImage(logo, footerStart, footerY - logoSize / 2, logoSize, logoSize);
       context.restore();
       context.fillStyle = '#153a35';
-      context.font = '700 23px "Segoe UI", sans-serif';
+      context.font = '700 21px "Inter", sans-serif';
       context.textAlign = 'left';
-      context.fillText('JesusBot', width / 2 + 48, height - 72);
+      context.fillText('JesusBot', footerStart + 68, footerY - 2);
       context.fillStyle = '#7b877e';
-      context.font = '18px "Segoe UI", sans-serif';
-      context.fillText('Faith & community', width / 2 + 48, height - 45);
+      context.font = '400 15px "Inter", sans-serif';
+      context.fillText('Faith & community', footerStart + 68, footerY + 21);
     } catch (error) {
       console.warn('[salvation] JesusBot card logo could not be loaded:', error);
       context.fillStyle = '#153a35';
-      context.font = '700 24px "Segoe UI", sans-serif';
+      context.font = '700 21px "Inter", sans-serif';
       context.textAlign = 'center';
-      context.fillText('JesusBot · Faith & community', width / 2, height - 55);
+      context.fillText('JesusBot · Faith & community', width / 2, height - 75);
     }
+
+    context.restore();
+    drawRoundedRect(context, 13, 13, width - 26, height - 26, 32);
+    context.strokeStyle = 'rgba(157,122,57,.48)';
+    context.lineWidth = 2;
+    context.stroke();
 
     cardBlob = await new Promise(resolve => canvas.toBlob(resolve, 'image/png'));
     if (!cardBlob) {
@@ -656,10 +832,13 @@
     renderProgress();
   });
   fallbackButton.addEventListener('click', useTextFallback);
-  finishReadingButton.addEventListener('click', showCompletion);
+  finishReadingButton.addEventListener('click', () => {
+    if (textFallback) advance();
+    else showCompletion();
+  });
   document.getElementById('retry-prayer').addEventListener('click', () => {
     previewList.hidden = true;
-    void loadPrayer();
+    void loadPrayer({ restoreFocus: true });
   });
   hearPrayerForYouButton.addEventListener('click', () => {
     hearPrayerForYouButton.disabled = true;

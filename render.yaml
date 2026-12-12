@@ -1,0 +1,60 @@
+envVarGroups:
+  - name: jesusbot-runtime-secrets
+    envVars:
+      - key: MONGODB_URI
+        sync: false
+      - key: DISCORD_TOKEN
+        sync: false
+      - key: OPENAI_API_KEY
+        sync: false
+  - name: jesusbot-api-secrets
+    envVars:
+      - key: DISCORD_CLIENT_ID
+        sync: false
+      - key: DISCORD_CLIENT_SECRET
+        sync: false
+
+services:
+  - type: web
+    name: jesusbot-website
+    runtime: static
+    buildCommand: node scripts/build-static.js
+    staticPublishPath: public
+    domains:
+      - getjesusbot.xyz
+    routes:
+      - type: rewrite
+        source: /
+        destination: /dashboard.html
+
+  - type: web
+    name: jesusbot-api
+    runtime: node
+    buildCommand: npm ci
+    startCommand: npm run api
+    healthCheckPath: /api/health
+    domains:
+      - api.getjesusbot.xyz
+    envVars:
+      - fromGroup: jesusbot-runtime-secrets
+      - fromGroup: jesusbot-api-secrets
+      - key: NODE_ENV
+        value: production
+      - key: WEBSITE_URL
+        value: https://getjesusbot.xyz
+      - key: DISCORD_REDIRECT_URI
+        value: https://api.getjesusbot.xyz/api/auth/callback
+      - key: DISCORD_VERIFICATION_REDIRECT_URI
+        value: https://api.getjesusbot.xyz/api/verification/callback
+
+  - type: worker
+    name: jesusbot-bot
+    runtime: node
+    buildCommand: npm ci
+    startCommand: npm start
+    envVars:
+      - fromGroup: jesusbot-runtime-secrets
+      - key: NODE_ENV
+        value: production
+      - key: WEBSITE_URL
+        value: https://getjesusbot.xyz

@@ -1,0 +1,282 @@
+{
+  "categories": [
+    {
+      "id": "daily",
+      "label": "Daily faith",
+      "emoji": "🌅",
+      "description": "Build gentle rhythms of prayer, Scripture, and encouragement."
+    },
+    {
+      "id": "bible",
+      "label": "Bible & conversation",
+      "emoji": "📖",
+      "description": "Explore Scripture, ask faith questions, and share meaningful moments."
+    },
+    {
+      "id": "moderation",
+      "label": "Moderation & safety",
+      "emoji": "🛡️",
+      "description": "Keep your community welcoming with practical server tools."
+    },
+    {
+      "id": "voice",
+      "label": "Voice & sessions",
+      "emoji": "🎙️",
+      "description": "Talk together, capture voice sessions, and revisit the conversation."
+    },
+    {
+      "id": "server",
+      "label": "Server tools",
+      "emoji": "⚙️",
+      "description": "Check bot status, find help, and manage server announcements."
+    },
+    {
+      "id": "staff",
+      "label": "Staff & support",
+      "emoji": "🤝",
+      "description": "Support-server tools and developer-only commands."
+    }
+  ],
+  "commands": [
+    {
+      "name": "autoprayer",
+      "description": "Schedule prayers to post automatically",
+      "category": "daily",
+      "emoji": "🙏",
+      "subcommands": ["enable", "disable", "status"]
+    },
+    {
+      "name": "autoreflection",
+      "description": "Schedule faith questions to post automatically",
+      "category": "daily",
+      "emoji": "💭",
+      "subcommands": ["enable", "disable", "status"]
+    },
+    {
+      "name": "autoverse",
+      "description": "Post Bible verses automatically on a schedule",
+      "category": "daily",
+      "emoji": "📜",
+      "subcommands": ["enable", "disable", "status"]
+    },
+    {
+      "name": "dailylight",
+      "description": "Post a deep daily faith reflection automatically",
+      "category": "daily",
+      "emoji": "✨",
+      "subcommands": ["enable", "disable", "status"]
+    },
+    {
+      "name": "aichat",
+      "description": "Set up a channel for Bible and faith questions",
+      "category": "bible",
+      "emoji": "💬",
+      "subcommands": ["setup", "disable", "status"]
+    },
+    {
+      "name": "biblequiz",
+      "description": "Fun Bible quiz — read a verse, type what it means!",
+      "category": "bible",
+      "emoji": "🧠",
+      "parameters": ["questions"]
+    },
+    {
+      "name": "quote",
+      "description": "Create a shareable quote card",
+      "category": "bible",
+      "emoji": "🖼️",
+      "parameters": ["text", "color"]
+    },
+    {
+      "name": "aimod",
+      "description": "Check a message for spam, abuse, or other concerns",
+      "category": "moderation",
+      "emoji": "🔎",
+      "status": "coming-soon",
+      "parameters": ["text", "author"]
+    },
+    {
+      "name": "ban",
+      "description": "Ban a member from the server",
+      "category": "moderation",
+      "emoji": "🚫",
+      "parameters": ["user", "reason", "appeal", "days"]
+    },
+    {
+      "name": "case",
+      "description": "View a member's case history or look up a case by ID",
+      "category": "moderation",
+      "emoji": "🗂️",
+      "parameters": ["user", "caseid"]
+    },
+    {
+      "name": "clean",
+      "description": "Delete recent messages from this channel",
+      "category": "moderation",
+      "emoji": "🧹",
+      "parameters": ["amount", "user"]
+    },
+    {
+      "name": "donotpost",
+      "description": "Delete unauthorized posts and ban the sender in one channel",
+      "category": "moderation",
+      "emoji": "🔐",
+      "subcommands": ["enable", "disable", "status"]
+    },
+    {
+      "name": "lock",
+      "description": "Lock a channel (prevent @everyone from sending messages)",
+      "category": "moderation",
+      "emoji": "🔒",
+      "parameters": ["channel", "reason"]
+    },
+    {
+      "name": "mute",
+      "description": "Timeout (mute) a member",
+      "category": "moderation",
+      "emoji": "🔇",
+      "parameters": ["user", "duration", "reason"]
+    },
+    {
+      "name": "removewarn",
+      "description": "Remove one of a member's warnings",
+      "category": "moderation",
+      "emoji": "🧽",
+      "parameters": ["user", "warnid", "reason"]
+    },
+    {
+      "name": "setmodlog",
+      "description": "Choose where moderation action logs are posted",
+      "category": "moderation",
+      "emoji": "📋",
+      "subcommands": ["channel", "disable", "status"]
+    },
+    {
+      "name": "unban",
+      "description": "Unban a user from the server",
+      "category": "moderation",
+      "emoji": "✅",
+      "parameters": ["userid", "reason"]
+    },
+    {
+      "name": "unlock",
+      "description": "Unlock a channel",
+      "category": "moderation",
+      "emoji": "🔓",
+      "parameters": ["channel", "reason"]
+    },
+    {
+      "name": "unmute",
+      "description": "Remove timeout from a member",
+      "category": "moderation",
+      "emoji": "🔊",
+      "parameters": ["user", "reason"]
+    },
+    {
+      "name": "warn",
+      "description": "Warn a member",
+      "category": "moderation",
+      "emoji": "⚠️",
+      "parameters": ["user", "reason"]
+    },
+    {
+      "name": "aivoice",
+      "description": "Talk with the AI using voice chat",
+      "category": "voice",
+      "emoji": "🎧",
+      "subcommands": ["start", "setup", "stop", "status"]
+    },
+    {
+      "name": "transcribe",
+      "description": "Create a transcript and AI summary of a voice session",
+      "category": "voice",
+      "emoji": "📝",
+      "subcommands": ["setup", "start", "stop", "status", "announce"]
+    },
+    {
+      "name": "radio",
+      "description": "Radio is in beta testing and is not currently available",
+      "category": "voice",
+      "emoji": "📻",
+      "status": "coming-soon"
+    },
+    {
+      "name": "botinfo",
+      "description": "Learn what Jesus Bot is and everything it can do",
+      "category": "server",
+      "emoji": "ℹ️",
+      "scope": "Server only"
+    },
+    {
+      "name": "broadcast",
+      "description": "Configure server announcements or send an owner broadcast",
+      "category": "server",
+      "emoji": "📣",
+      "subcommands": ["set-channel", "clear-channel", "send"],
+      "scope": "Server setup · owner-only send"
+    },
+    {
+      "name": "help",
+      "description": "Browse commands by category and see what they do",
+      "category": "server",
+      "emoji": "🧭"
+    },
+    {
+      "name": "invite",
+      "description": "Get links to our support server and social account",
+      "category": "server",
+      "emoji": "🔗"
+    },
+    {
+      "name": "ping",
+      "description": "Check the bot response time and database connection",
+      "category": "server",
+      "emoji": "🏓"
+    },
+    {
+      "name": "subscribemenu",
+      "description": "See what is free now and get updates about future plans",
+      "category": "server",
+      "emoji": "💎"
+    },
+    {
+      "name": "changelog",
+      "description": "Developer only — post a changelog entry",
+      "category": "staff",
+      "emoji": "📰",
+      "scope": "Developer only"
+    },
+    {
+      "name": "postrules",
+      "description": "Developer only — post the server rules banner in a channel",
+      "category": "staff",
+      "emoji": "📜",
+      "parameters": ["channel"],
+      "scope": "Developer only"
+    },
+    {
+      "name": "setsub",
+      "description": "Developer only — set a server subscription plan",
+      "category": "staff",
+      "emoji": "🛠️",
+      "parameters": ["guild_id", "plan", "days", "notes"],
+      "scope": "Developer only"
+    },
+    {
+      "name": "ticket",
+      "description": "Ticket management — use inside a ticket channel",
+      "category": "staff",
+      "emoji": "🎫",
+      "subcommands": ["add", "remove"],
+      "scope": "Support server only"
+    },
+    {
+      "name": "ticketpanel",
+      "description": "Staff only — post the support ticket menu in a channel",
+      "category": "staff",
+      "emoji": "🧰",
+      "parameters": ["channel"],
+      "scope": "Support server only"
+    }
+  ]
+}
