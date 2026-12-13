@@ -12,6 +12,12 @@ const {
 const { generateVerseCard } = require('./verseCard');
 const { COLORS, generateDailyLightCard } = require('./dailyLightCard');
 const { getPlan, hasPremiumAccess } = require('./subscription');
+const {
+  chooseUnseen,
+  getRecent,
+  rememberRecent,
+  reserveAutoContent
+} = require('./autoContentHistory');
 
 // Active cron jobs: key = `${guildId}:${type}` -> task
 const jobs = new Map();
@@ -84,19 +90,6 @@ const REFLECTION_QUESTIONS = [
   '☀️ How do you start your day with God?'
 ];
 
-// Avoid repeating the same question twice in a row per guild
-const lastReflectionIndex = new Map();
-
-function randomReflection(guildId) {
-  if (REFLECTION_QUESTIONS.length === 1) return REFLECTION_QUESTIONS[0];
-  let index;
-  do {
-    index = Math.floor(Math.random() * REFLECTION_QUESTIONS.length);
-  } while (index === lastReflectionIndex.get(guildId));
-  lastReflectionIndex.set(guildId, index);
-  return REFLECTION_QUESTIONS[index];
-}
-
 // Fallback pool — only used if AI prayer generation (generateDailyPrayer) fails
 const PRAYERS = [
   'Heavenly Father, thank You for this new day. Guide our steps, protect our hearts, and fill us with Your peace. In Jesus\' name, Amen.',
@@ -108,8 +101,24 @@ const PRAYERS = [
   'God of all comfort, be near to those who are hurting. Remind us that Your grace is sufficient for every need. Amen.'
 ];
 
-function randomItem(arr) {
-  return arr[Math.floor(Math.random() * arr.length)];
+async function chooseAndRememberFallback(guildId, field, items, keyOf = value => value) {
+  const recent = await getRecent(AutoSettings, guildId, field);
+  const remaining = [...items];
+  while (remaining.length) {
+    const item = chooseUnseen(remaining, recent, Math.random, keyOf);
+    if (!item) break;
+
+    remaining.splice(remaining.indexOf(item), 1);
+    const key = keyOf(item);
+    if (await reserveAutoContent(AutoSettings, guildId, key)) {
+      await rememberRecent(AutoSettings, guildId, field, key);
+      return item;
+    }
+    recent.push(key);
+  }
+
+  console.warn(`Automatic content skipped for guild ${guildId}: no unused fallback remains`);
+  return null;
 }
 
 function stopJob(key) {
@@ -137,7 +146,9 @@ async function startPrayerJob(client, settings) {
       const channel = await client.channels.fetch(settings.prayerChannelId).catch(() => null);
       if (!channel) return;
 
-      const prayer = (await generateDailyPrayer(settings.guildId)) || randomItem(PRAYERS);
+      const prayer = (await generateDailyPrayer(settings.guildId))
+        || await chooseAndRememberFallback(settings.guildId, 'recentPrayerTexts', PRAYERS);
+      if (!prayer) return;
       const embed = new EmbedBuilder()
         .setColor(0x57F287)
         .setTitle('🙏 Daily Prayer')
@@ -170,7 +181,9 @@ async function startReflectionJob(client, settings) {
       const channel = await client.channels.fetch(settings.reflectionChannelId).catch(() => null);
       if (!channel) return;
 
-      const question = (await generateReflectionQuestion(settings.guildId)) || randomReflection(settings.guildId);
+      const question = (await generateReflectionQuestion(settings.guildId))
+        || await chooseAndRememberFallback(settings.guildId, 'recentReflections', REFLECTION_QUESTIONS);
+      if (!question) return;
       const embed = new EmbedBuilder()
         .setColor(0x57F287)
         .setTitle('💭 Daily Reflection')
@@ -225,7 +238,13 @@ async function startQuoteJob(client, settings) {
 
       // AI pick was invalid/unfetchable, or generation failed outright — fall back
       if (!verse) {
-        ref = randomItem(QUOTE_VERSES);
+        ref = await chooseAndRememberFallback(
+          settings.guildId,
+          'recentVerseRefs',
+          QUOTE_VERSES,
+          value => `${value.book} ${value.chapter}:${value.verse}`
+        );
+        if (!ref) return;
         verse = await fetchVerse({ ...ref, translation });
       }
       if (!verse) return;

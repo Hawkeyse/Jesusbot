@@ -1,26 +1,14 @@
 const OpenAI = require('openai');
 const { BOOK_ALIASES } = require('./bible');
 const AutoSettings = require('../models/AutoSettings');
+const {
+  generateFresh,
+  getRecent,
+  rememberRecent,
+  reserveAutoContent
+} = require('./autoContentHistory');
 
 const openai = new OpenAI({ apiKey: process.env.OPENAI_API_KEY });
-
-// Repeat-avoidance memory is persisted in AutoSettings (not just in-memory)
-// so a bot restart doesn't wipe it and start the cycle of duplicates over —
-// each capped to the most recent RECENT_LIMIT entries per guild.
-const RECENT_LIMIT = 10;
-
-async function getRecent(guildId, field) {
-  const doc = await AutoSettings.findOne({ guildId }, { [field]: 1 }).lean().catch(() => null);
-  return (doc && doc[field]) || [];
-}
-
-async function pushRecent(guildId, field, value) {
-  await AutoSettings.findOneAndUpdate(
-    { guildId },
-    { $push: { [field]: { $each: [value], $slice: -RECENT_LIMIT } } },
-    { upsert: true }
-  ).catch(err => console.error(`Failed to persist ${field} for ${guildId}:`, err.message));
-}
 
 /** Picks a random item from `pool`, steering away from whatever's in `recent` when possible. */
 function pickAvoiding(pool, recent, avoidLastN = 3) {
@@ -71,22 +59,29 @@ async function generateDailyPrayer(guildId) {
     : '';
 
   try {
-    const completion = await openai.chat.completions.create({
-      model: 'gpt-4o-mini',
-      messages: [
-        { role: 'system', content: PRAYER_SYSTEM },
-        { role: 'user', content: `Write today's prayer. ${focus.prompt}\n${avoidNote}` }
-      ],
-      temperature: 0.9,
-      max_tokens: 500
-    });
-
-    const prayer = completion.choices[0].message.content.trim();
-    if (!prayer) return null;
+    const prayer = await generateFresh(async attempt => {
+      const completion = await openai.chat.completions.create({
+        model: 'gpt-4o-mini',
+        messages: [
+          { role: 'system', content: PRAYER_SYSTEM },
+          {
+            role: 'user',
+            content: `Write today's prayer. ${focus.prompt}\n${avoidNote}${attempt ? '\nYour previous draft repeated a recent prayer. Write a clearly different prayer.' : ''}`
+          }
+        ],
+        temperature: 0.9,
+        max_tokens: 500
+      });
+      return completion.choices[0].message.content.trim();
+    }, recentTexts, value => value, value => reserveAutoContent(AutoSettings, guildId, value));
+    if (!prayer) {
+      console.warn(`Auto prayer skipped for guild ${guildId}: generated content repeated recently`);
+      return null;
+    }
 
     await Promise.all([
-      pushRecent(guildId, 'recentPrayerTexts', prayer.slice(0, 300)),
-      pushRecent(guildId, 'recentPrayerFocuses', focus.key)
+      rememberRecent(AutoSettings, guildId, 'recentPrayerTexts', prayer),
+      rememberRecent(AutoSettings, guildId, 'recentPrayerFocuses', focus.key)
     ]);
     return prayer;
   } catch (err) {
@@ -155,22 +150,29 @@ async function generateDailyLightMessage(guildId) {
     : '';
 
   try {
-    const completion = await openai.chat.completions.create({
-      model: 'gpt-4o-mini',
-      messages: [
-        { role: 'system', content: DAILY_LIGHT_SYSTEM },
-        { role: 'user', content: `Write today's Daily Light reflection. ${theme.prompt}\n${avoidNote}` }
-      ],
-      temperature: 0.95,
-      max_tokens: 120
-    });
-
-    const message = cleanDailyLightMessage(completion.choices[0].message.content.trim());
-    if (!message) return null;
+    const message = await generateFresh(async attempt => {
+      const completion = await openai.chat.completions.create({
+        model: 'gpt-4o-mini',
+        messages: [
+          { role: 'system', content: DAILY_LIGHT_SYSTEM },
+          {
+            role: 'user',
+            content: `Write today's Daily Light reflection. ${theme.prompt}\n${avoidNote}${attempt ? '\nYour previous reflection repeated recent content. Write a clearly different reflection.' : ''}`
+          }
+        ],
+        temperature: 0.95,
+        max_tokens: 120
+      });
+      return cleanDailyLightMessage(completion.choices[0].message.content.trim());
+    }, recentTexts, value => value, value => reserveAutoContent(AutoSettings, guildId, value));
+    if (!message) {
+      console.warn(`Daily Light skipped for guild ${guildId}: generated content repeated recently`);
+      return null;
+    }
 
     await Promise.all([
-      pushRecent(guildId, 'recentDailyLightTexts', message),
-      pushRecent(guildId, 'recentDailyLightThemes', theme.key)
+      rememberRecent(AutoSettings, guildId, 'recentDailyLightTexts', message),
+      rememberRecent(AutoSettings, guildId, 'recentDailyLightThemes', theme.key)
     ]);
     return message;
   } catch (err) {
@@ -219,28 +221,39 @@ async function generateVerseReference(guildId) {
   const avoidNote = recentRefs.length ? `Avoid repeating these recent references: ${recentRefs.join(', ')}.` : '';
 
   try {
-    const completion = await openai.chat.completions.create({
-      model: 'gpt-4o-mini',
-      messages: [
-        { role: 'system', content: VERSE_SYSTEM },
-        { role: 'user', content: `${theme.prompt} ${avoidNote}` }
-      ],
-      temperature: 1,
-      max_tokens: 100
-    });
+    const ref = await generateFresh(async attempt => {
+      const completion = await openai.chat.completions.create({
+        model: 'gpt-4o-mini',
+        messages: [
+          { role: 'system', content: VERSE_SYSTEM },
+          {
+            role: 'user',
+            content: `${theme.prompt} ${avoidNote}${attempt ? ' Choose a different reference from every reference listed above.' : ''}`
+          }
+        ],
+        temperature: 1,
+        max_tokens: 100
+      });
 
-    const raw = completion.choices[0].message.content.trim().replace(/```json|```/g, '').trim();
-    const parsed = JSON.parse(raw);
-
-    if (!CANONICAL_BOOKS.includes(parsed.book) || !Number.isInteger(parsed.chapter) || !Number.isInteger(parsed.verse)) {
+      const raw = completion.choices[0].message.content.trim().replace(/```json|```/g, '').trim();
+      const parsed = JSON.parse(raw);
+      if (!CANONICAL_BOOKS.includes(parsed.book) || !Number.isInteger(parsed.chapter) || !Number.isInteger(parsed.verse)) {
+        return null;
+      }
+      return { book: parsed.book, chapter: parsed.chapter, verse: parsed.verse };
+    }, recentRefs, value => `${value.book} ${value.chapter}:${value.verse}`, value => (
+      reserveAutoContent(AutoSettings, guildId, `${value.book} ${value.chapter}:${value.verse}`)
+    ));
+    if (!ref) {
+      console.warn(`Auto verse skipped for guild ${guildId}: generated reference repeated recently`);
       return null;
     }
 
     await Promise.all([
-      pushRecent(guildId, 'recentVerseRefs', `${parsed.book} ${parsed.chapter}:${parsed.verse}`),
-      pushRecent(guildId, 'recentVerseThemes', theme.key)
+      rememberRecent(AutoSettings, guildId, 'recentVerseRefs', `${ref.book} ${ref.chapter}:${ref.verse}`),
+      rememberRecent(AutoSettings, guildId, 'recentVerseThemes', theme.key)
     ]);
-    return { book: parsed.book, chapter: parsed.chapter, verse: parsed.verse };
+    return ref;
   } catch (err) {
     console.error('generateVerseReference failed:', err.message);
     return null;
@@ -291,22 +304,29 @@ async function generateReflectionQuestion(guildId) {
   const avoidNote = recentQuestions.length ? `Do not repeat these recent questions:\n${recentQuestions.join('\n')}` : '';
 
   try {
-    const completion = await openai.chat.completions.create({
-      model: 'gpt-4o-mini',
-      messages: [
-        { role: 'system', content: REFLECTION_SYSTEM },
-        { role: 'user', content: `Write today's question. ${topic.prompt}\n${avoidNote}` }
-      ],
-      temperature: 1,
-      max_tokens: 80
-    });
-
-    const question = completion.choices[0].message.content.trim().replace(/^["']|["']$/g, '');
-    if (!question) return null;
+    const question = await generateFresh(async attempt => {
+      const completion = await openai.chat.completions.create({
+        model: 'gpt-4o-mini',
+        messages: [
+          { role: 'system', content: REFLECTION_SYSTEM },
+          {
+            role: 'user',
+            content: `Write today's question. ${topic.prompt}\n${avoidNote}${attempt ? '\nYour previous question repeated a recent question. Write a clearly different question.' : ''}`
+          }
+        ],
+        temperature: 1,
+        max_tokens: 80
+      });
+      return completion.choices[0].message.content.trim().replace(/^["']|["']$/g, '');
+    }, recentQuestions, value => value, value => reserveAutoContent(AutoSettings, guildId, value));
+    if (!question) {
+      console.warn(`Auto reflection skipped for guild ${guildId}: generated content repeated recently`);
+      return null;
+    }
 
     await Promise.all([
-      pushRecent(guildId, 'recentReflections', question),
-      pushRecent(guildId, 'recentReflectionTopics', topic.key)
+      rememberRecent(AutoSettings, guildId, 'recentReflections', question),
+      rememberRecent(AutoSettings, guildId, 'recentReflectionTopics', topic.key)
     ]);
     return question;
   } catch (err) {

@@ -58,7 +58,8 @@ const autoSettingsSchema = new mongoose.Schema({
   recentVerseRefs: { type: [String], default: [] },
   recentVerseThemes: { type: [String], default: [] },
   recentReflections: { type: [String], default: [] },
-  recentReflectionTopics: { type: [String], default: [] }
+  recentReflectionTopics: { type: [String], default: [] },
+  recentAutoContentKeys: { type: [String], default: [] }
 });
 
 module.exports = mongoose.model('AutoSettings', autoSettingsSchema);
