@@ -3170,17 +3170,38 @@
         margin-bottom: 16px;
       }
 
-      .feature-marquee.is-running .feature-track {
-        animation-duration: 72s;
+      .feature-marquee.is-mobile {
+        overflow-x: auto;
+        overflow-y: hidden;
+        overscroll-behavior-x: contain;
+        scroll-snap-type: x mandatory;
+        scrollbar-width: none;
+        -webkit-overflow-scrolling: touch;
       }
 
-      .feature-marquee.is-running .feature-set {
+      .feature-marquee.is-mobile::-webkit-scrollbar {
+        display: none;
+      }
+
+      .feature-marquee.is-mobile .feature-track {
+        display: flex;
+        width: max-content;
+        animation: none;
+        transform: none;
+        will-change: auto;
+      }
+
+      .feature-marquee.is-mobile .feature-set {
+        display: flex;
+        flex: 0 0 auto;
         gap: 12px;
         padding-right: 12px;
       }
 
-      .feature-marquee.is-running .feature-card {
-        flex-basis: min(78vw, 292px);
+      .feature-marquee.is-mobile .feature-card {
+        flex: 0 0 auto;
+        min-height: 320px;
+        scroll-snap-align: center;
       }
     }
 
@@ -4078,6 +4099,66 @@
       duplicateSet.setAttribute('aria-hidden', 'true');
       track.append(duplicateSet);
       marquee.classList.add('is-running');
+
+      const mobileLayout = window.matchMedia('(max-width: 760px)');
+      if (mobileLayout.matches) {
+        marquee.classList.add('is-mobile');
+        let currentIndex = 0;
+        let loopResetTimer;
+        const slideCount = featureSet.querySelectorAll('.feature-card').length;
+        const slideGap = 12;
+
+        const getSlideStep = () => {
+          const firstCard = featureSet.querySelector('.feature-card');
+          return firstCard.getBoundingClientRect().width + slideGap;
+        };
+
+        const scheduleLoopReset = () => {
+          window.clearTimeout(loopResetTimer);
+          loopResetTimer = window.setTimeout(() => {
+            if (currentIndex < slideCount) return;
+            marquee.scrollLeft = 0;
+            currentIndex = 0;
+          }, 750);
+        };
+
+        const sizeMobileSlides = () => {
+          const slideWidth = Math.max(1, Math.min(marquee.clientWidth - 32, 360));
+          const sidePadding = Math.max(0, (marquee.clientWidth - slideWidth) / 2);
+          track.style.paddingLeft = `${sidePadding}px`;
+          track.style.paddingRight = `${sidePadding}px`;
+          track.querySelectorAll('.feature-card').forEach(card => {
+            card.style.flexBasis = `${slideWidth}px`;
+          });
+          marquee.scrollLeft = currentIndex * getSlideStep();
+        };
+
+        sizeMobileSlides();
+        window.addEventListener('resize', sizeMobileSlides);
+        marquee.addEventListener('scroll', () => {
+          currentIndex = Math.round(marquee.scrollLeft / getSlideStep());
+          if (currentIndex >= slideCount) scheduleLoopReset();
+          else window.clearTimeout(loopResetTimer);
+        }, { passive: true });
+
+        window.setInterval(() => {
+          if (marquee.classList.contains('is-paused')
+            || marquee.classList.contains('is-interacting')
+            || marquee.matches(':focus-within')
+            || marquee.matches(':hover')
+            || document.hidden) return;
+
+          if (currentIndex >= slideCount) {
+            scheduleLoopReset();
+            return;
+          }
+          currentIndex += 1;
+          marquee.scrollTo({
+            left: currentIndex * getSlideStep(),
+            behavior: 'smooth'
+          });
+        }, 4500);
+      }
 
       const updateMarqueeActivity = () => {
         marquee.classList.toggle('is-paused', document.hidden);

@@ -87,7 +87,10 @@ test('serves the website and assets without exposing project files', async t => 
   assert.match(dashboardHtml, /name="jesusbot-api-url" content="https:\/\/www\.getjesusbot\.xyz"/);
   assert.match(dashboardHtml, /id="invite-jesusbot-link" href="https:\/\/www\.getjesusbot\.xyz\/api\/bot\/invite"/);
   assert.match(dashboardHtml, /loading="eager" fetchpriority="high"/);
-  assert.match(dashboardHtml, /feature-marquee\.is-running \.feature-track \{\s*animation-duration: 72s;/);
+  assert.match(dashboardHtml, /feature-marquee\.is-mobile \.feature-card \{\s*flex: 0 0 auto;\s*min-height: 320px;\s*scroll-snap-align: center;/);
+  assert.match(dashboardHtml, /const duplicateSet = featureSet\.cloneNode\(true\);/);
+  assert.match(dashboardHtml, /if \(currentIndex >= slideCount\) scheduleLoopReset\(\);/);
+  assert.match(dashboardHtml, /marquee\.scrollLeft = 0;/);
   assert.match(dashboardHtml, /alt="Sunlight filtering through green forest trees" loading="eager"/);
   assert.match(dashboardHtml, /href="terms\.html">Terms of Service/);
   assert.match(dashboardHtml, /class="site-navigation-link salvation-nav-link" href="salvation\.html">Give your life to Christ<\/a>/);
