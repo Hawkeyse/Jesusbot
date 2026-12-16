@@ -19,6 +19,11 @@ const ANNOUNCEMENT_TYPES = {
   announcement: { title: '📣 Announcement', color: 0xF1C40F }
 };
 
+function isBroadcastTextChannel(candidate) {
+  return candidate != null &&
+    [ChannelType.GuildText, ChannelType.GuildAnnouncement].includes(candidate.type);
+}
+
 module.exports = {
   data: new SlashCommandBuilder()
     .setName('broadcast')
@@ -89,6 +94,8 @@ module.exports = {
         )
     ),
 
+  isBroadcastTextChannel,
+
   async execute(interaction) {
     const subcommand = interaction.options.getSubcommand();
 
@@ -107,7 +114,7 @@ module.exports = {
         if (!channel) {
           const channels = await interaction.guild.channels.fetch();
           const eligibleChannels = channels.filter(candidate =>
-            [ChannelType.GuildText, ChannelType.GuildAnnouncement].includes(candidate.type) &&
+            isBroadcastTextChannel(candidate) &&
             !candidate.nsfw &&
             candidate.permissionsFor(botMember)?.has(PermissionFlagsBits.SendMessages)
           );
@@ -294,7 +301,7 @@ module.exports = {
       }
 
       const eligibleChannels = [...channels.values()].filter(candidate =>
-        [ChannelType.GuildText, ChannelType.GuildAnnouncement].includes(candidate.type) &&
+        isBroadcastTextChannel(candidate) &&
         !candidate.nsfw &&
         canSend(candidate)
       );
