@@ -1,0 +1,270 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#183c32">
+  <meta name="description" content="Terms for using the JesusBot website and Discord bot.">
+  <title>Terms of Service | JesusBot</title>
+  <link rel="icon" type="image/jpeg" href="assets/images/Jesusbot.jpg">
+  <style>
+    @font-face {
+      font-family: Inter;
+      src: url("assets/fonts/Inter-Regular.ttf") format("truetype");
+      font-style: normal;
+      font-weight: 400;
+      font-display: swap;
+    }
+
+    @font-face {
+      font-family: Montserrat;
+      src: url("assets/fonts/Montserrat-ExtraBold.ttf") format("truetype");
+      font-style: normal;
+      font-weight: 800;
+      font-display: swap;
+    }
+
+    :root {
+      color-scheme: light;
+      font-family: Inter, "Segoe UI", sans-serif;
+      color: #233d34;
+      background: #f5f6f1;
+      font-synthesis: none;
+      text-rendering: optimizeLegibility;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      min-width: 320px;
+      margin: 0;
+      background:
+        radial-gradient(circle at 85% 0, rgba(215,166,78,.13), transparent 25rem),
+        #f5f6f1;
+    }
+
+    a { color: #287c73; }
+
+    .site-header {
+      display: flex;
+      min-height: 76px;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      padding: 14px max(20px, calc((100% - 1040px) / 2));
+      border-bottom: 1px solid #e4e9df;
+      background: rgba(255,255,255,.82);
+    }
+
+    .brand {
+      display: inline-flex;
+      align-items: center;
+      gap: 11px;
+      color: #1d4035;
+      font-weight: 800;
+      text-decoration: none;
+    }
+
+    .brand img {
+      width: 40px;
+      height: 40px;
+      border-radius: 12px;
+      object-fit: cover;
+    }
+
+    .back-link {
+      font-size: 13px;
+      font-weight: 700;
+      text-decoration: none;
+    }
+
+    main {
+      width: min(100% - 32px, 900px);
+      margin: clamp(32px, 7vw, 72px) auto 60px;
+      padding: clamp(24px, 5vw, 54px);
+      border: 1px solid #e4e8df;
+      border-radius: 26px;
+      background: rgba(255,255,255,.94);
+      box-shadow: 0 22px 60px rgba(34,62,50,.08);
+      animation: arrive .55s cubic-bezier(.2,.75,.25,1) both;
+    }
+
+    .eyebrow {
+      margin: 0 0 9px;
+      color: #88703d;
+      font-size: 11px;
+      font-weight: 800;
+      letter-spacing: .12em;
+      text-transform: uppercase;
+    }
+
+    h1, h2 { color: #1b3d33; }
+
+    h1 {
+      margin: 0;
+      font-family: Montserrat, "Segoe UI", sans-serif;
+      font-size: clamp(34px, 6vw, 54px);
+      font-weight: 800;
+      letter-spacing: -.05em;
+      line-height: 1.08;
+    }
+
+    .updated {
+      margin: 13px 0 25px;
+      color: #758178;
+      font-size: 12px;
+    }
+
+    .intro {
+      margin: 0 0 32px;
+      color: #596b60;
+      font-size: 15px;
+      line-height: 1.8;
+    }
+
+    .terms-section {
+      padding: 22px 0;
+      border-top: 1px solid #e8ece5;
+    }
+
+    .terms-section h2 {
+      margin: 0 0 9px;
+      font-family: Montserrat, "Segoe UI", sans-serif;
+      font-size: 17px;
+      font-weight: 800;
+      letter-spacing: -.02em;
+    }
+
+    .terms-section p,
+    .terms-section li {
+      color: #5d6e63;
+      font-size: 14px;
+      line-height: 1.75;
+    }
+
+    .terms-section p { margin: 0 0 12px; }
+    .terms-section p:last-child { margin-bottom: 0; }
+    .terms-section p strong { color: #31574c; }
+
+    .site-footer {
+      padding: 0 16px 28px;
+      color: #829087;
+      font-size: 11px;
+      text-align: center;
+    }
+
+    @keyframes arrive {
+      from { opacity: 0; transform: translateY(12px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: .01ms !important;
+        animation-iteration-count: 1 !important;
+        scroll-behavior: auto !important;
+        transition-duration: .01ms !important;
+      }
+    }
+
+    @media (max-width: 520px) {
+      .site-header { min-height: 68px; padding: 12px 16px; }
+      .brand img { width: 36px; height: 36px; }
+      .back-link { font-size: 12px; }
+      main { width: min(100% - 22px, 900px); margin: 20px auto 38px; border-radius: 19px; }
+    }
+  </style>
+</head>
+<body>
+  <header class="site-header">
+    <a class="brand" href="dashboard.html" aria-label="JesusBot home">
+      <img src="assets/images/Jesusbot.jpg" alt="">
+      <span>JesusBot</span>
+    </a>
+    <a class="back-link" href="dashboard.html">Back to home</a>
+  </header>
+
+  <main>
+    <p class="eyebrow">JesusBot · Website and Discord bot</p>
+    <h1>Terms of Service</h1>
+    <p class="updated">Effective December 16, 2026</p>
+    <p class="intro">These terms explain the basic rules for using the JesusBot website and Discord bot. By accessing or using either service, you agree to these terms. If you do not agree, please stop using the service.</p>
+
+    <section class="terms-section">
+      <h2>1. Using JesusBot</h2>
+      <p><strong>1.1 Agreement.</strong> By visiting the website, adding JesusBot to a Discord server, or using one of its features, you agree to these Terms. If you do not agree, please stop using the service.</p>
+      <p><strong>1.2 Age and applicable rules.</strong> You must meet Discord's minimum age requirements and follow the laws that apply where you live.</p>
+      <p><strong>1.3 Your Discord account.</strong> You are responsible for activity under your account and for keeping your password and sign-in codes private. Never share Discord access tokens with anyone, including people claiming to be JesusBot support.</p>
+    </section>
+
+    <section class="terms-section">
+      <h2>2. Respectful and lawful use</h2>
+      <p><strong>2.1 Follow the rules.</strong> Use JesusBot in a way that respects other people, Discord's Terms of Service and Community Guidelines, and the rules of the server you are in.</p>
+      <p><strong>2.2 Do not abuse the service.</strong> Do not use JesusBot to spam, harass, threaten, disrupt, or target people; try to gain access you were not given; evade limits; or interfere with the bot, website, or other users.</p>
+      <p><strong>2.3 Keep the community welcoming.</strong> Different people may have different experiences and beliefs. Do not use faith, Scripture, or a disagreement as an excuse to bully or attack someone.</p>
+    </section>
+
+    <section class="terms-section">
+      <h2>3. Server owners and administrators</h2>
+      <p><strong>3.1 Your server, your settings.</strong> Server owners and administrators decide which features to enable, what permissions to grant, and how JesusBot is used in their community.</p>
+      <p><strong>3.2 Check permissions first.</strong> Before inviting JesusBot or turning on a feature, review the permissions Discord asks you to grant. Give the bot only the access your server needs.</p>
+      <p><strong>3.3 You remain responsible for moderation.</strong> JesusBot can help with community tools, but it does not replace your moderators. Please make sure people in your server know and follow your local rules.</p>
+    </section>
+
+    <section class="terms-section">
+      <h2>4. Community, Radio, and voice safety</h2>
+      <p><strong>4.1 What may be reviewed.</strong> To keep JesusBot safe and in line with its purpose, we may assess activity and content made available through its features. This can include content handled by moderation tools, Radio sessions, voice features, and user reports. We may use automated checks to help identify trolling, harassment, explicit material, spam, or other activity that conflicts with these Terms and the service's faith-friendly purpose. This does not mean every message or conversation is continuously monitored, and automated checks can miss context.</p>
+      <p><strong>4.2 Radio recordings and consent.</strong> Radio recordings stay private unless someone requests publication and every recorded speaker approves. If you take part in a recording, do not assume it will become public; it is only published after that approval step.</p>
+      <p><strong>4.3 Trolling and disruption.</strong> Trolling, harassment, explicit content, spam, or deliberate disruption during a JesusBot Radio or voice session is not allowed. Please let people listen, speak, and take part without being targeted or interrupted on purpose.</p>
+      <p><strong>4.4 What we may do.</strong> Depending on how serious or repeated the behaviour is, we may stop a session, withhold or remove a recording from the public Radio page, disable Radio or voice features for that server, or remove JesusBot from the server. In serious or repeated cases, the server may be blocked from using or inviting JesusBot again. We may act without prior notice when needed to protect people or the service, and we make these decisions at our discretion.</p>
+    </section>
+
+    <section class="terms-section">
+      <h2>5. Prayers, Scripture, and other content</h2>
+      <p><strong>5.1 Content can be imperfect.</strong> JesusBot may share prayers, Bible references, summaries, and other informational or encouraging content. It can sometimes be incomplete or mistaken.</p>
+      <p><strong>5.2 Check Scripture references.</strong> If a passage or reference matters to you, please check it in a Bible translation you trust. JesusBot is not a church, pastor, or religious authority.</p>
+      <p><strong>5.3 Not emergency or professional help.</strong> JesusBot is not a substitute for pastoral care, medical or mental-health support, legal advice, or emergency services. If someone may be in immediate danger, contact local emergency services or a trusted person who can help.</p>
+    </section>
+
+    <section class="terms-section">
+      <h2>6. Third-party services</h2>
+      <p><strong>6.1 Separate services have separate rules.</strong> JesusBot works with third-party services, including Discord. Their availability, features, and policies are controlled by those providers, not by JesusBot.</p>
+      <p><strong>6.2 Independent project.</strong> JesusBot is not affiliated with or endorsed by Discord. Your use of Discord remains subject to Discord's own terms and policies.</p>
+    </section>
+
+    <section class="terms-section">
+      <h2>7. Supporting the project and refunds</h2>
+      <p><strong>7.1 Optional support.</strong> Financial support is welcome and helps with hosting, maintenance, and improvements. It is optional and does not buy influence over moderation decisions or guarantee that a particular feature will be built or remain available.</p>
+      <p><strong>7.2 Use official payment links only.</strong> If you choose to contribute or purchase an offered plan, use a payment link shared through an official JesusBot website or community channel. The amount and any recurring billing terms should be shown before you confirm. Do not send money to an individual account or an unofficial link claiming to represent JesusBot.</p>
+      <p><strong>7.3 Requesting a refund.</strong> Contact the team through the official support community within 30 days of the charge and include enough information to identify the transaction. We review requests individually; approval can depend on the payment provider, whether a paid benefit has already been used, and the law that applies. If approved, a refund will be sent through the original payment method where possible.</p>
+      <p><strong>7.4 Your legal rights still apply.</strong> Nothing in this section takes away a refund or consumer right that cannot legally be limited.</p>
+    </section>
+
+    <section class="terms-section">
+      <h2>8. Availability and changes</h2>
+      <p><strong>8.1 Availability.</strong> We work to keep JesusBot useful and available, but cannot promise that the website or every feature will work without interruption.</p>
+      <p><strong>8.2 Changes to features.</strong> We may update, pause, or remove a feature to maintain the service, respond to a safety issue, or make improvements.</p>
+    </section>
+
+    <section class="terms-section">
+      <h2>9. Suspension or ending access</h2>
+      <p><strong>9.1 When we may step in.</strong> We may limit or suspend access if these Terms are broken, the service is abused, or action is needed to protect people, servers, or JesusBot.</p>
+      <p><strong>9.2 You can leave at any time.</strong> You can stop using the website whenever you like and remove JesusBot from your server through Discord.</p>
+    </section>
+
+    <section class="terms-section">
+      <h2>10. Disclaimers and liability</h2>
+      <p><strong>10.1 Service as available.</strong> To the extent the law allows, JesusBot is provided “as is” and “as available.” We do not make promises or warranties that the law does not allow us to exclude.</p>
+      <p><strong>10.2 Limits required by law.</strong> To the extent permitted by law, JesusBot is not responsible for indirect or consequential loss arising from use of the service. Nothing in these Terms excludes rights or limits responsibility where the law says it cannot.</p>
+    </section>
+
+    <section class="terms-section">
+      <h2>11. Updates and contact</h2>
+      <p><strong>11.1 Updates.</strong> We may update these Terms as JesusBot changes. The effective date at the top shows which version is current. If a change is important, we will make a reasonable effort to highlight it through an official JesusBot channel.</p>
+      <p><strong>11.2 Questions.</strong> If anything here is unclear, reach out through the <a href="https://discord.gg/s6gtgQVXTC" target="_blank" rel="noopener noreferrer">official JesusBot support community</a>. Please do not post passwords, access tokens, or full payment details in a public channel.</p>
+    </section>
+  </main>
+
+  <footer class="site-footer">JesusBot · Faith is a personal journey.</footer>
+</body>
+</html>

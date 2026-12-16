@@ -11,6 +11,7 @@ const axios = require('axios');
 const mongoose = require('mongoose');
 const cors = require('cors');
 const crypto = require('node:crypto');
+const { PermissionFlagsBits, PermissionsBitField } = require('discord.js');
 require('dotenv').config();
 const apiEnvValues = require('dotenv').config({
   path: require('node:path').join(__dirname, '.env')
@@ -34,8 +35,38 @@ const salvationSpeechCache = new Map();
 const verificationOAuthStates = new Map();
 const verificationSessions = new Map();
 const VERIFICATION_SESSION_TTL_MS = 10 * 60 * 1000;
-const VERIFICATION_REDIRECT_URI = process.env.DISCORD_VERIFICATION_REDIRECT_URI
-  || `http://localhost:${process.env.API_PORT || 3001}/api/verification/callback`;
+const PRODUCTION_WEBSITE_URL = 'https://www.getjesusbot.xyz';
+const PRODUCTION_API_URL = 'https://api.getjesusbot.xyz';
+
+function isLocalUrl(value) {
+  try {
+    return ['localhost', '127.0.0.1', '[::1]'].includes(new URL(value).hostname);
+  } catch {
+    return false;
+  }
+}
+
+function getWebsiteBaseUrl() {
+  const configuredUrl = process.env.WEBSITE_URL?.trim();
+  if (configuredUrl && !isLocalUrl(configuredUrl)) {
+    return configuredUrl.replace(/\/+$/, '');
+  }
+  if (process.env.VERCEL) return PRODUCTION_WEBSITE_URL;
+  return (configuredUrl || 'http://localhost:3199').replace(/\/+$/, '');
+}
+
+function getOAuthRedirectUri(configuredUri, callbackPath, localFallback) {
+  const configuredUrl = configuredUri?.trim();
+  if (configuredUrl && !isLocalUrl(configuredUrl)) return configuredUrl;
+  if (process.env.VERCEL) return `${PRODUCTION_API_URL}${callbackPath}`;
+  return configuredUrl || localFallback;
+}
+
+const VERIFICATION_REDIRECT_URI = getOAuthRedirectUri(
+  process.env.DISCORD_VERIFICATION_REDIRECT_URI,
+  '/api/verification/callback',
+  `http://localhost:${process.env.API_PORT || 3002}/api/verification/callback`
+);
 
 // ===== MIDDLEWARE =====
 app.use(express.json({
@@ -43,9 +74,15 @@ app.use(express.json({
     req.rawBody = Buffer.from(buffer);
   }
 }));
-app.use(cors({
-  origin: process.env.WEBSITE_URL || 'http://localhost:3000'
-}));
+const websiteOrigins = new Set([getWebsiteBaseUrl()]);
+if (!process.env.VERCEL) {
+  for (const port of [3000, 3199]) {
+    websiteOrigins.add(`http://localhost:${port}`);
+    websiteOrigins.add(`http://127.0.0.1:${port}`);
+    websiteOrigins.add(`http://[::1]:${port}`);
+  }
+}
+app.use(cors({ origin: [...websiteOrigins] }));
 
 // ===== CONNECT MONGODB =====
 // bufferTimeoutMS must be >= serverSelectionTimeoutMS, otherwise queries issued
@@ -80,7 +117,27 @@ app.use(createRadioStreamRouter({ RadioSession, RadioArchive }));
 // ===== DISCORD OAUTH CONSTANTS =====
 const CLIENT_ID = process.env.DISCORD_CLIENT_ID;
 const CLIENT_SECRET = process.env.DISCORD_CLIENT_SECRET;
-const REDIRECT_URI = process.env.DISCORD_REDIRECT_URI || 'http://localhost:3001/api/auth/callback';
+const BOT_INVITE_PERMISSIONS = new PermissionsBitField([
+  PermissionFlagsBits.ViewChannel,
+  PermissionFlagsBits.SendMessages,
+  PermissionFlagsBits.EmbedLinks,
+  PermissionFlagsBits.AttachFiles,
+  PermissionFlagsBits.ReadMessageHistory,
+  PermissionFlagsBits.AddReactions,
+  PermissionFlagsBits.ManageMessages,
+  PermissionFlagsBits.KickMembers,
+  PermissionFlagsBits.BanMembers,
+  PermissionFlagsBits.ManageRoles,
+  PermissionFlagsBits.ModerateMembers,
+  PermissionFlagsBits.Connect,
+  PermissionFlagsBits.Speak,
+  PermissionFlagsBits.UseVAD
+]).bitfield.toString();
+const REDIRECT_URI = getOAuthRedirectUri(
+  process.env.DISCORD_REDIRECT_URI,
+  '/api/auth/callback',
+  `http://localhost:${process.env.API_PORT || 3002}/api/auth/callback`
+);
 
 // Validate OAuth config
 if (!CLIENT_ID || !CLIENT_SECRET) {
@@ -122,9 +179,8 @@ async function getDiscordUser(accessToken) {
 }
 
 function verificationWebsiteUrl(path) {
-      const baseUrl = process.env.WEBSITE_URL || 'http://localhost:3000';
-      return `${baseUrl.replace(/\/+$/, '')}/${path}`;
-    }
+  return `${getWebsiteBaseUrl()}/${path}`;
+}
 
     function getAccountCreatedAt(userId) {
       const snowflake = BigInt(userId);
@@ -316,7 +372,7 @@ function verificationWebsiteUrl(path) {
           }),
           { headers: { 'Content-Type': 'application/x-www-form-urlencoded' } }
         );
-        const configuredHost = new URL(process.env.WEBSITE_URL || 'http://localhost:3000').hostname;
+        const configuredHost = new URL(getWebsiteBaseUrl()).hostname;
         if (!captchaResponse.data.success || captchaResponse.data.hostname !== configuredHost) {
           return res.status(400).json({ error: 'The CAPTCHA could not be verified. Please try again.' });
         }
@@ -503,6 +559,19 @@ app.get('/api/auth/login', (req, res) => {
   }
 });
 
+app.get('/api/bot/invite', (req, res) => {
+  if (!CLIENT_ID) {
+    return res.status(503).json({ error: 'The JesusBot invite link is not configured.' });
+  }
+
+  const params = new URLSearchParams({
+    client_id: CLIENT_ID,
+    permissions: BOT_INVITE_PERMISSIONS,
+    scope: 'bot applications.commands'
+  });
+  return res.redirect(`https://discord.com/oauth2/authorize?${params}`);
+});
+
 // OAuth callback
 app.get('/api/auth/callback', async (req, res) => {
   const { code, error, error_description } = req.query;
@@ -523,7 +592,7 @@ app.get('/api/auth/callback', async (req, res) => {
           <h1>❌ Login Failed</h1>
           <p><strong>${error}</strong></p>
           <p>${errorMsg}</p>
-          <p><a href="http://localhost:3000">Go back to website</a></p>
+          <p><a href="${getWebsiteBaseUrl()}">Go back to website</a></p>
         </body>
       </html>
     `);
@@ -568,7 +637,7 @@ app.get('/api/auth/callback', async (req, res) => {
     // Keep the access token in the URL fragment so it is not sent to the
     // static-site host's request logs or included in referrer headers.
     // The frontend stores it for the tab and immediately removes the fragment.
-    res.redirect(`${process.env.WEBSITE_URL || 'http://localhost:3000'}/dashboard.html#token=${encodeURIComponent(access_token)}`);
+    res.redirect(`${getWebsiteBaseUrl()}/dashboard.html#token=${encodeURIComponent(access_token)}`);
   } catch (err) {
     console.error('[API] OAuth token exchange failed:', err.response?.data || err.message);
     
@@ -581,7 +650,7 @@ app.get('/api/auth/callback', async (req, res) => {
           <h1>❌ OAuth Error</h1>
           <p><strong>${errorDetail}</strong></p>
           <p>Check the server console for more details.</p>
-          <p><a href="http://localhost:3000">Go back to website</a></p>
+          <p><a href="${getWebsiteBaseUrl()}">Go back to website</a></p>
         </body>
       </html>
     `);
@@ -1269,8 +1338,12 @@ app.get('/api/health', (req, res) => {
 });
 
 // ===== START SERVER =====
-const PORT = process.env.PORT || process.env.API_PORT || 3001;
-app.listen(PORT, () => {
-  console.log(`[API] Server running on port ${PORT}`);
-  console.log(`[API] OAuth redirect: ${REDIRECT_URI}`);
-});
+const PORT = process.env.PORT || process.env.API_PORT || 3002;
+if (require.main === module) {
+  app.listen(PORT, () => {
+    console.log(`[API] Server running on port ${PORT}`);
+    console.log(`[API] OAuth redirect: ${REDIRECT_URI}`);
+  });
+}
+
+module.exports = app;

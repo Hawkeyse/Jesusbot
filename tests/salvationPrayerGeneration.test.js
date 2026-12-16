@@ -12,19 +12,21 @@ function createPrayer(suffix = '') {
     steps: SECTION_TITLES.map((title, index) => ({
       title,
       sentence: [
-        `Father, thank You for giving me hope${suffix}.`,
-        `Please forgive me and renew my heart${suffix}.`,
-        `I trust Jesus and receive Him as my Savior${suffix}.`,
-        `Please keep my name in Your Book of Life${suffix}.`,
-        `Give me strength to begin a new life${suffix}.`,
-        `Guide me to follow Jesus faithfully each day${suffix}.`
+        `Heavenly Father, I come to You with hope${suffix}.`,
+        `I trust Jesus and receive His love${suffix}.`,
+        `Please forgive me and guide me toward what is good${suffix}.`,
+        `I surrender my life and choices to You${suffix}.`,
+        `Give me strength and wisdom for each day${suffix}.`,
+        `Teach me to follow Jesus faithfully${suffix}.`,
+        `Help me grow in faith and compassion${suffix}.`,
+        `Thank You for Your mercy and love${suffix}.`
       ][index]
     })),
     prayerForYou: `Father, give this person peace and help them grow in faith${suffix}. May they feel Your love as they take each next step.`
   };
 }
 
-test('salvation prayer has six ordered, concise sections and a separate prayer for the visitor', () => {
+test('salvation prayer has eight ordered, concise sections and a separate prayer for the visitor', () => {
   const prayer = validatePrayer(createPrayer());
   assert.deepEqual(prayer.steps.map(step => step.title), SECTION_TITLES);
   assert.ok(prayer.steps.every(step => step.sentence.length <= 300));
@@ -74,6 +76,6 @@ test('salvation speech uses a clear, measured voice and returns playable audio b
   const audio = await synthesizeSalvationSpeech(openai, 'A short prayer.');
   assert.deepEqual([...audio], [1, 2, 3]);
   assert.equal(speechOptions.voice, 'onyx');
-  assert.equal(speechOptions.speed, 0.9);
+  assert.equal(speechOptions.speed, 0.88);
   assert.match(speechOptions.instructions, /Articulate every word/);
 });

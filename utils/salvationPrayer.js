@@ -1,12 +1,14 @@
 const crypto = require('node:crypto');
 
 const SECTION_TITLES = Object.freeze([
-  'Thanksgiving',
-  'Forgiveness',
-  'Receiving Jesus',
-  'The Book of Life',
-  'A New Beginning',
-  'Following Jesus'
+  'Coming to God',
+  'Trusting Jesus',
+  'Turning to God',
+  'Surrendering My Life',
+  'Asking for Strength',
+  'Following Jesus',
+  'Living a New Life',
+  'Giving Thanks'
 ]);
 
 const previousPrayers = new Set();
@@ -17,7 +19,7 @@ function normalizeText(text) {
 
 function validatePrayer(candidate) {
   if (!candidate || !Array.isArray(candidate.steps) || candidate.steps.length !== SECTION_TITLES.length) {
-    throw new Error('Generated salvation prayer must have six sections.');
+    throw new Error(`Generated salvation prayer must have ${SECTION_TITLES.length} sections.`);
   }
 
   const steps = candidate.steps.map((step, index) => {
@@ -56,14 +58,16 @@ async function generateSalvationPrayer(openai) {
         {
           role: 'system',
           content: [
-            'Write an original, concise Christian prayer for someone choosing to follow Jesus.',
+            'Write an original Christian prayer for someone choosing to follow Jesus, inspired by themes of grace, forgiveness, trust, surrender, strength, guidance, and gratitude.',
             'Return only a JSON object with exactly these keys: steps and prayerForYou.',
-            'steps must contain exactly six objects, each with title and sentence.',
+            'steps must contain exactly eight objects, each with title and sentence.',
             `Use these exact section titles in this order: ${SECTION_TITLES.join(', ')}.`,
-            'Each section sentence should be first-person, warm, clear, and one short sentence of no more than 24 words.',
-            'Write prayerForYou as exactly two gentle sentences praying for the visitor, without assuming their circumstances or making guarantees.',
-            'Use fresh wording; do not copy Bible text, repeat phrases, or duplicate any sentence.',
-            'Keep the language suitable for people new to Christianity. Do not pressure or shame the reader.'
+            'Each section sentence should be first-person, heartfelt, specific, warm, clear, and easy to speak aloud in one breath, with no more than 24 words.',
+            'Naturally include one or two relevant references from this verified list across the prayer: Hebrews 4:16, Romans 10:9, Ephesians 2:8-9, Psalm 34:18, James 1:5, John 13:34-35, 2 Corinthians 5:17, Romans 8:38-39, Romans 15:13.',
+            'Paraphrase the listed passages accurately, never present a paraphrase as an exact Bible quote, and do not invent or add references.',
+            'Write prayerForYou as exactly two gentle sentences praying for the visitor, without assuming their circumstances or making guarantees; it may include one fitting reference from the list.',
+            'Use fresh wording on every visit; do not copy the example prayer, quote Bible text, repeat phrases, or duplicate any sentence.',
+            'Keep the language suitable for people new to Christianity. Do not pressure, shame, or promise specific outcomes.'
           ].join(' ')
         },
         {
@@ -103,9 +107,9 @@ async function synthesizeSalvationSpeech(openai, text) {
     model: 'gpt-4o-mini-tts',
     voice: 'onyx',
     input: text,
-    instructions: 'Speak in clear, warm, unhurried English with natural phrasing and gentle emphasis. Articulate every word so a new English listener can understand easily. Avoid theatrical delivery.',
+    instructions: 'Speak each sentence clearly in a warm, calm English voice at a measured pace. Articulate every word and pause naturally at punctuation. Avoid dramatic or exaggerated delivery.',
     response_format: 'mp3',
-    speed: 0.9
+    speed: 0.88
   });
   return Buffer.from(await response.arrayBuffer());
 }

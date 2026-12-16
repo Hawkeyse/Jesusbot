@@ -3,12 +3,19 @@
   if (!prayer) throw new Error('The salvation prayer content did not load.');
 
   const apiBase = window.JESUSBOT_API_URL;
+  const authLoading = document.getElementById('salvation-auth-loading');
+  const signInGate = document.getElementById('salvation-sign-in-gate');
+  const signInMessage = document.getElementById('salvation-sign-in-message');
+  const signInButton = document.getElementById('salvation-sign-in-button');
+  const salvationExperience = document.getElementById('salvation-experience');
+  const reflectionStage = document.getElementById('salvation-reflection-stage');
+  const prayerChoiceStage = document.getElementById('prayer-choice-stage');
   const modeChoices = document.getElementById('prayer-modes');
-  const previewList = document.getElementById('prayer-preview-list');
-  const previewContainer = document.querySelector('.prayer-preview');
+  const prayerPreparation = document.getElementById('prayer-preparation');
   const prayerLoading = document.getElementById('prayer-loading');
   const prayerLoadError = document.getElementById('prayer-load-error');
   const prayerLoadErrorMessage = document.getElementById('prayer-load-error-message');
+  const prayerFallbackNotice = document.getElementById('prayer-fallback-notice');
   const flow = document.getElementById('prayer-flow');
   const completion = document.getElementById('prayer-completion');
   const sentenceElement = document.getElementById('prayer-sentence');
@@ -22,6 +29,8 @@
   const replayButton = document.getElementById('prayer-replay');
   const fallbackButton = document.getElementById('prayer-text-fallback');
   const finishReadingButton = document.getElementById('prayer-finish-reading');
+  const beginPrayerButton = document.getElementById('begin-prayer');
+  const prayerPrivacyNote = document.getElementById('prayer-privacy-note');
   const prayerForYouElement = document.getElementById('prayer-for-you');
   const hearPrayerForYouButton = document.getElementById('hear-prayer-for-you');
   const canvas = document.getElementById('salvation-card');
@@ -35,17 +44,10 @@
   if (!context) throw new Error('Your browser does not support completion card previews.');
 
   const recognitionConstructor = window.SpeechRecognition || window.webkitSpeechRecognition;
-  const previewIcons = {
-    'Thanksgiving': '<svg viewBox="0 0 24 24"><path d="M12 3v18M7.5 8h9"></path><path d="M5 19h14"></path></svg>',
-    'Forgiveness': '<svg viewBox="0 0 24 24"><path d="M20.8 8.6c0 5.1-8.8 11.4-8.8 11.4S3.2 13.7 3.2 8.6A4.6 4.6 0 0 1 12 6.4a4.6 4.6 0 0 1 8.8 2.2Z"></path></svg>',
-    'Receiving Jesus': '<svg viewBox="0 0 24 24"><path d="M12 3v18M7.5 8h9"></path><circle cx="12" cy="12" r="10"></circle></svg>',
-    'The Book of Life': '<svg viewBox="0 0 24 24"><path d="M5 4.5A2.5 2.5 0 0 1 7.5 2H20v18H7.5A2.5 2.5 0 0 1 5 17.5v-13Z"></path><path d="M5 17a2 2 0 0 1 2-2h13M9 7h7m-7 4h7"></path></svg>',
-    'A New Beginning': '<svg viewBox="0 0 24 24"><path d="M12 3v3m0 12v3M3 12h3m12 0h3"></path><path d="m5.6 5.6 2.1 2.1m8.6 8.6 2.1 2.1m0-12.8-2.1 2.1m-8.6 8.6-2.1 2.1"></path><circle cx="12" cy="12" r="4"></circle></svg>',
-    'Following Jesus': '<svg viewBox="0 0 24 24"><path d="M5 12h14m-6-6 6 6-6 6"></path><path d="M4 5v14"></path></svg>'
-  };
   let prayerSections = [];
   let prayerForYou = '';
   let prayerSessionId = '';
+  let prayerModesUnlocked = false;
   let mode = null;
   let sentenceIndex = 0;
   let isPaused = false;
@@ -141,10 +143,10 @@
 
   function showListeningStatus() {
     setStatus(silenceReminderShown
-      ? 'I have not heard your voice for five minutes. When you are ready, please say this line aloud. I will keep listening.'
+      ? 'I have not heard your voice for five minutes. When you are ready, say this line clearly at your own pace. I will keep listening.'
       : mode === 'voice'
-        ? 'Listening now. Repeat the spoken line when you are ready.'
-        : 'Listening now. Read this line aloud when you are ready.');
+        ? 'Listening now. Repeat the spoken line clearly when you are ready.'
+        : 'Listening now. Read this line aloud clearly, at your own pace.');
   }
 
   function renderProgress() {
@@ -213,7 +215,7 @@
             advance();
           }, 650);
         } else {
-          setStatus('I did not quite catch that line. Please say it again when you are ready; I am listening.');
+          setStatus('I did not quite catch that line. Please say it clearly again when you are ready; I am listening.');
         }
       };
       recognition.onerror = event => {
@@ -267,7 +269,7 @@
       || englishVoices[0];
     if (preferredVoice) utterance.voice = preferredVoice;
     utterance.lang = preferredVoice?.lang || 'en-US';
-    utterance.rate = 0.88;
+    utterance.rate = 0.85;
     utterance.pitch = 1;
     utterance.onend = onEnd;
     utterance.onerror = () => {
@@ -339,7 +341,6 @@
   function showCompletion() {
     stopVoice();
     flow.hidden = true;
-    previewContainer.hidden = true;
     completion.hidden = false;
     prayerForYouElement.textContent = prayerForYou;
     void generateCard();
@@ -364,8 +365,9 @@
     textFallback = false;
     silenceReminderShown = false;
     microphoneUnavailable = false;
+    reflectionStage.hidden = true;
+    prayerChoiceStage.hidden = true;
     modeChoices.hidden = true;
-    previewContainer.hidden = true;
     completion.hidden = true;
     flow.hidden = false;
     sentenceElement.hidden = false;
@@ -388,8 +390,8 @@
     microphoneUnavailable = false;
     flow.hidden = true;
     completion.hidden = true;
-    modeChoices.hidden = false;
-    previewContainer.hidden = false;
+    prayerChoiceStage.hidden = false;
+    modeChoices.hidden = !prayerModesUnlocked;
     sentenceElement.hidden = false;
     sectionTitleElement.hidden = false;
     progressElement.hidden = false;
@@ -403,7 +405,6 @@
     textFallback = true;
     isPaused = false;
     modeLabel.textContent = 'Read at your own pace';
-    previewContainer.hidden = true;
     sentenceElement.hidden = false;
     sectionTitleElement.hidden = false;
     progressElement.hidden = false;
@@ -411,98 +412,164 @@
     renderSentence();
   }
 
+  function showPrayerOptions(payload, { isFallback = false, restoreFocus = false } = {}) {
+    prayerSections = payload.steps;
+    prayerForYou = payload.prayerForYou;
+    prayerSessionId = payload.sessionId || '';
+    prayerLoading.hidden = true;
+    prayerLoadError.hidden = true;
+    prayerFallbackNotice.hidden = !isFallback;
+    prayerPreparation.hidden = !prayerModesUnlocked || !isFallback;
+    prayerPrivacyNote.hidden = !prayerModesUnlocked;
+    modeChoices.hidden = !prayerModesUnlocked;
+    prayerPreparation.setAttribute('aria-busy', 'false');
+    if (prayerModesUnlocked) {
+      document.getElementById('prayer-mode-title').focus();
+      prayerChoiceStage.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    } else if (restoreFocus) {
+      document.getElementById('prayer-loading').focus();
+    }
+  }
+
+  function openPrayerModes() {
+    prayerModesUnlocked = true;
+    reflectionStage.hidden = true;
+    prayerChoiceStage.hidden = false;
+    beginPrayerButton.hidden = true;
+    prayerPreparation.hidden = false;
+    prayerPrivacyNote.hidden = false;
+    if (!prayerLoading.hidden) {
+      prayerLoading.focus();
+      return;
+    }
+    if (!prayerLoadError.hidden) {
+      prayerLoadError.focus();
+      return;
+    }
+    if (prayerSections.length) {
+      prayerPreparation.hidden = prayerFallbackNotice.hidden;
+      modeChoices.hidden = false;
+      document.getElementById('prayer-mode-title').focus();
+      prayerChoiceStage.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      return;
+    }
+    void loadPrayer({ restoreFocus: true });
+  }
+
   async function loadPrayer({ restoreFocus = false } = {}) {
     prayerLoading.hidden = false;
     prayerLoadError.hidden = true;
+    prayerFallbackNotice.hidden = true;
     modeChoices.hidden = true;
-    previewContainer.setAttribute('aria-busy', 'true');
-    if (restoreFocus) prayerLoading.focus();
+    prayerPreparation.hidden = !prayerModesUnlocked;
+    prayerPrivacyNote.hidden = !prayerModesUnlocked;
+    prayerPreparation.setAttribute('aria-busy', 'true');
+    if (restoreFocus && prayerModesUnlocked) prayerLoading.focus();
+    let responseReceived = false;
     try {
       const response = await fetch(`${apiBase}/api/salvation/prayer`, { method: 'POST' });
+      responseReceived = true;
+      if ([502, 503].includes(response.status)) {
+        console.warn(`[salvation] Prayer service returned ${response.status}; using the built-in prayer.`);
+        showPrayerOptions(prayer.getFallbackPrayer(), { isFallback: true, restoreFocus });
+        return;
+      }
+
       const payload = await response.json();
       if (!response.ok) throw new Error(payload.error || 'Could not prepare your prayer.');
-      if (!Array.isArray(payload.steps) || payload.steps.length !== 6
+      if (!Array.isArray(payload.steps) || payload.steps.length !== 8
         || payload.steps.some(step => typeof step.title !== 'string' || typeof step.sentence !== 'string')
         || typeof payload.prayerForYou !== 'string'
         || typeof payload.sessionId !== 'string') {
         throw new Error('The prayer service returned an unexpected response.');
       }
 
-      prayerSections = payload.steps;
-      prayerForYou = payload.prayerForYou;
-      prayerSessionId = payload.sessionId;
-      previewList.replaceChildren();
-      for (const section of prayerSections) {
-        const item = document.createElement('li');
-        const icon = document.createElement('span');
-        icon.className = 'section-icon';
-        icon.setAttribute('aria-hidden', 'true');
-        icon.innerHTML = previewIcons[section.title] || previewIcons['Following Jesus'];
-        const content = document.createElement('div');
-        const heading = document.createElement('strong');
-        heading.textContent = section.title;
-        const sentence = document.createElement('p');
-        sentence.textContent = section.sentence;
-        content.append(heading, sentence);
-        item.append(icon, content);
-        previewList.append(item);
-      }
-      prayerLoading.hidden = true;
-      prayerLoadError.hidden = true;
-      previewList.hidden = false;
-      modeChoices.hidden = false;
-      previewContainer.setAttribute('aria-busy', 'false');
-      if (restoreFocus) document.getElementById('prayer-mode-title').focus();
+      showPrayerOptions(payload, { restoreFocus });
     } catch (error) {
+      if (error instanceof TypeError && !responseReceived) {
+        console.warn('[salvation] Prayer service unavailable; using the built-in prayer.', error);
+        showPrayerOptions(prayer.getFallbackPrayer(), { isFallback: true, restoreFocus });
+        return;
+      }
+
       console.error('[salvation] Could not load an original prayer:', error);
       prayerLoading.hidden = true;
       prayerLoadError.hidden = false;
-      const isFilePage = window.location.protocol === 'file:';
-      const isLocalPage = ['localhost', '127.0.0.1', '[::1]'].includes(window.location.hostname);
-      prayerLoadErrorMessage.textContent = error instanceof TypeError
-        ? isFilePage
-          ? 'Open this page at http://localhost:3000/salvation.html and run npm run dev to connect to the prayer service.'
-          : isLocalPage
-            ? 'The local prayer service is unavailable. Start it with npm run dev, then try again.'
-            : 'We could not reach the prayer service. Check your connection and try again.'
-        : error.message || 'Could not prepare your prayer right now.';
-      previewContainer.setAttribute('aria-busy', 'false');
-      if (restoreFocus) prayerLoadError.focus();
+      prayerLoadErrorMessage.textContent = error.message || 'Could not prepare your prayer right now.';
+      prayerPreparation.hidden = !prayerModesUnlocked;
+      prayerPreparation.setAttribute('aria-busy', 'false');
+      if (restoreFocus && prayerModesUnlocked) prayerLoadError.focus();
     }
   }
 
-  function loadDiscordProfile() {
-    let token = null;
-    try { token = window.sessionStorage.getItem('jesusbot-dashboard-token'); } catch {}
-    if (!token || !apiBase) {
-      useDiscordPhotoButton.disabled = true;
-      photoStatus.textContent = 'Sign in on the JesusBot home page to use your Discord profile picture, or choose another photo.';
+  function applyDiscordProfile(user) {
+    signedInUser = user;
+    useDiscordPhotoButton.disabled = false;
+    if (!photoChoiceMade && user.avatar) {
+      const extension = user.avatar.startsWith('a_') ? 'gif' : 'png';
+      selectedPhotoUrl = `https://cdn.discordapp.com/avatars/${encodeURIComponent(user.id)}/${encodeURIComponent(user.avatar)}.${extension}?size=512`;
+      photoStatus.textContent = 'Your Discord profile picture is selected by default. Change it anytime below.';
+    } else if (!photoChoiceMade) {
+      selectedPhotoUrl = null;
+      photoStatus.textContent = 'No Discord profile photo is set. You can choose a picture or continue without one.';
+    }
+  }
+
+  function showSignInGate(message) {
+    authLoading.hidden = true;
+    signInGate.hidden = false;
+    signInMessage.hidden = !message;
+    signInMessage.textContent = message;
+  }
+
+  async function initializeSalvationExperience() {
+    signInButton.href = `${apiBase}/api/auth/login`;
+    let token = '';
+    try {
+      token = window.sessionStorage.getItem('jesusbot-dashboard-token') || '';
+    } catch (error) {
+      console.error('[salvation] Could not read the Discord sign-in:', error);
+      showSignInGate('Your browser blocked sign-in storage. Enable it, then sign in with Discord to continue.');
       return;
     }
 
-    fetch(`${apiBase}/api/auth/me`, { headers: { Authorization: `Bearer ${token}` } })
-      .then(async response => {
-        if (!response.ok) throw new Error('Could not load your Discord profile.');
-        return response.json();
-      })
-      .then(user => {
-        signedInUser = user;
-        useDiscordPhotoButton.disabled = false;
-        if (!photoChoiceMade && user.avatar) {
-          const extension = user.avatar.startsWith('a_') ? 'gif' : 'png';
-          selectedPhotoUrl = `https://cdn.discordapp.com/avatars/${encodeURIComponent(user.id)}/${encodeURIComponent(user.avatar)}.${extension}?size=512`;
-          photoStatus.textContent = 'Your Discord profile picture is selected by default. Change it anytime below.';
-          if (!completion.hidden) generateCard();
-        } else if (!photoChoiceMade) {
-          selectedPhotoUrl = null;
-          photoStatus.textContent = 'No Discord profile photo is set. You can choose a picture or continue without one.';
-          if (!completion.hidden) generateCard();
-        }
-      })
-      .catch(error => {
-        useDiscordPhotoButton.disabled = true;
-        photoStatus.textContent = `${error.message} You can still choose a picture or continue without one.`;
+    if (!token) {
+      showSignInGate('');
+      return;
+    }
+
+    try {
+      const response = await fetch(`${apiBase}/api/auth/me`, {
+        headers: { Authorization: `Bearer ${token}` }
       });
+      if (response.status === 401) {
+        try {
+          window.sessionStorage.removeItem('jesusbot-dashboard-token');
+        } catch (error) {
+          console.warn('[salvation] Could not clear an expired Discord sign-in:', error);
+        }
+        throw new Error('Your Discord sign-in has expired. Please sign in again to continue.');
+      }
+      if (!response.ok) {
+        throw new Error('We could not verify your Discord sign-in. Please try again.');
+      }
+
+      const user = await response.json();
+      if (!user || typeof user.id !== 'string') {
+        throw new Error('Discord returned an unexpected sign-in response.');
+      }
+
+      applyDiscordProfile(user);
+      authLoading.hidden = true;
+      signInGate.hidden = true;
+      salvationExperience.hidden = false;
+      await loadPrayer();
+    } catch (error) {
+      console.error('[salvation] Could not verify Discord sign-in:', error);
+      showSignInGate(error instanceof TypeError
+        ? 'We could not reach Discord sign-in verification. Check your connection and try again.'
+        : error.message || 'Please sign in with Discord to continue.');
+    }
   }
 
   function loadImage(source, crossOrigin = false) {
@@ -620,7 +687,7 @@
     context.arc(width + 46, 930, 210, 0, Math.PI * 2);
     context.fill();
 
-    const badgeWidth = 390;
+    const badgeWidth = 330;
     drawRoundedRect(context, (width - badgeWidth) / 2, 45, badgeWidth, 42, 21);
     context.fillStyle = 'rgba(255,255,255,.09)';
     context.fill();
@@ -630,7 +697,7 @@
     context.fillStyle = '#e5c777';
     context.font = '700 18px "Inter", sans-serif';
     context.textAlign = 'center';
-    context.fillText('A PERSONAL MOMENT OF FAITH', width / 2, 72);
+    context.fillText('A NEW BEGINNING', width / 2, 72);
 
     context.fillStyle = '#fffdf6';
     context.font = '700 48px "Playfair Display", Georgia, serif';
@@ -739,7 +806,7 @@
     const quoteX = 88;
     const quoteY = affirmationY + 43;
     const quoteWidth = width - quoteX * 2;
-    const quoteHeight = 198;
+    const quoteHeight = 260;
     drawRoundedRect(context, quoteX, quoteY, quoteWidth, quoteHeight, 24);
     const quotePanel = context.createLinearGradient(quoteX, quoteY, quoteX + quoteWidth, quoteY + quoteHeight);
     quotePanel.addColorStop(0, '#fffdf8');
@@ -755,13 +822,14 @@
     context.textAlign = 'center';
     context.fillStyle = '#8a672d';
     context.font = '700 15px "Inter", sans-serif';
-    context.fillText('SCRIPTURE FOR THE JOURNEY', width / 2, quoteY + 44);
+    context.fillText('A PROMISE FOR THE JOURNEY', width / 2, quoteY + 43);
     context.fillStyle = '#355449';
-    context.font = 'italic 34px "EB Garamond", Georgia, serif';
-    context.fillText('“We love him, because he first loved us.”', width / 2, quoteY + 105);
+    context.font = 'italic 31px "EB Garamond", Georgia, serif';
+    const verse = '“Therefore if anyone is in Christ, he is a new creation. The old things have passed away. Behold, all things have become new!”';
+    const verseLines = drawWrappedText(context, verse, width / 2, quoteY + 99, quoteWidth - 100, 36);
     context.fillStyle = '#8a672d';
-    context.font = '700 16px "Inter", sans-serif';
-    context.fillText('1 JOHN 4:19', width / 2, quoteY + 151);
+    context.font = '700 14px "Inter", sans-serif';
+    context.fillText('2 CORINTHIANS 5:17  ·  WORLD ENGLISH BIBLE', width / 2, quoteY + 99 + verseLines * 36 + 23);
 
     const footerRuleY = height - 157;
     context.fillStyle = 'rgba(155,132,88,.28)';
@@ -807,6 +875,7 @@
     shareButton.disabled = false;
   }
 
+  beginPrayerButton.addEventListener('click', openPrayerModes);
   document.getElementById('prayer-text-mode').addEventListener('click', () => beginPrayer('text'));
   document.getElementById('prayer-voice-mode').addEventListener('click', () => beginPrayer('voice'));
   document.getElementById('prayer-exit').addEventListener('click', exitPrayer);
@@ -837,7 +906,6 @@
     else showCompletion();
   });
   document.getElementById('retry-prayer').addEventListener('click', () => {
-    previewList.hidden = true;
     void loadPrayer({ restoreFocus: true });
   });
   hearPrayerForYouButton.addEventListener('click', () => {
@@ -905,7 +973,7 @@
     try {
       await navigator.share({
         title: 'My Salvation Card',
-        text: 'A personal moment of faith.',
+        text: 'A new beginning with Jesus.',
         files: [file]
       });
     } catch (error) {
@@ -915,8 +983,7 @@
     }
   });
 
-  loadPrayer();
-  loadDiscordProfile();
+  void initializeSalvationExperience();
   window.addEventListener('pagehide', () => {
     stopVoice();
     if (uploadedPhotoUrl) URL.revokeObjectURL(uploadedPhotoUrl);
