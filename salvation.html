@@ -5,7 +5,8 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#153a35">
   <meta name="description" content="Explore a personal, optional salvation prayer in text or voice-guided mode.">
-  <meta name="jesusbot-api-url" content="https://api.getjesusbot.xyz">
+  <link rel="icon" type="image/jpeg" href="assets/images/Jesusbot.jpg">
+  <meta name="jesusbot-api-url" content="https://www.getjesusbot.xyz">
   <script src="assets/js/apiBase.js"></script>
   <title>Give your life to Christ | JesusBot</title>
   <style>
@@ -21,6 +22,13 @@
       src: url("assets/fonts/Inter-Bold.ttf") format("truetype");
       font-display: swap;
       font-weight: 700;
+    }
+
+    @font-face {
+      font-family: "Montserrat";
+      src: url("assets/fonts/Montserrat-ExtraBold.ttf") format("truetype");
+      font-display: swap;
+      font-weight: 800;
     }
 
     @font-face {
@@ -140,28 +148,13 @@
       animation: hero-arrive .8s both;
     }
     .hero-copy { max-width: 680px; color: #fffdf6; }
-    .eyebrow {
-      display: inline-flex;
-      align-items: center;
-      gap: 8px;
-      padding: 8px 12px;
-      border: 1px solid rgba(255,255,255,.3);
-      border-radius: 999px;
-      background: rgba(255,255,255,.09);
-      color: #f3d996;
-      font-size: 9px;
-      font-weight: 800;
-      letter-spacing: .14em;
-      text-transform: uppercase;
-      backdrop-filter: blur(8px);
-    }
     h1 {
-      margin: 18px 0 11px;
-      font-family: "Playfair Display", Georgia, serif;
+      margin: 0 0 14px;
+      font-family: "Montserrat", "Segoe UI", sans-serif;
       font-size: clamp(39px, 6vw, 68px);
-      font-weight: 400;
-      letter-spacing: -.05em;
-      line-height: 1;
+      font-weight: 800;
+      letter-spacing: -.055em;
+      line-height: 1.04;
       text-wrap: balance;
     }
     .hero-copy p {
@@ -170,6 +163,51 @@
       color: rgba(255,253,246,.84);
       font-size: 14px;
       line-height: 1.75;
+    }
+
+    .salvation-auth-loading,
+    .sign-in-gate {
+      max-width: 820px;
+      margin: 0 auto 34px;
+      padding: clamp(22px, 4vw, 36px);
+      border: 1px solid #dfe8df;
+      border-radius: 22px;
+      background: rgba(255,255,255,.92);
+      box-shadow: 0 16px 38px rgba(34,62,50,.08);
+    }
+
+    .salvation-auth-loading {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 12px;
+      color: #64766a;
+      font-size: 12px;
+    }
+
+    .sign-in-gate {
+      text-align: center;
+    }
+
+    .sign-in-gate h2 {
+      margin: 0;
+      color: #19332f;
+      font-family: "Montserrat", "Segoe UI", sans-serif;
+      font-size: clamp(23px, 3.5vw, 32px);
+      font-weight: 800;
+      letter-spacing: -.04em;
+    }
+
+    .sign-in-gate p {
+      max-width: 580px;
+      margin: 10px auto 0;
+      color: #68786e;
+      font-size: 12px;
+      line-height: 1.7;
+    }
+
+    .sign-in-gate .prayer-button {
+      margin-top: 18px;
     }
 
     .prayer-panel {
@@ -183,32 +221,19 @@
       box-shadow: 0 18px 48px rgba(34,62,50,.07);
       animation: panel-arrive .7s .12s both;
     }
-    .panel-heading { display: flex; align-items: flex-start; gap: 14px; margin-bottom: 23px; }
-    .cross-mark {
-      display: grid;
-      width: 46px;
-      height: 46px;
-      flex: 0 0 46px;
-      place-items: center;
-      border: 1px solid #ecdcb6;
-      border-radius: 15px;
-      background: #fbf2df;
-      color: #966c21;
-    }
-    .cross-mark svg { width: 24px; height: 24px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; }
-    .panel-heading h2 {
-      margin: 0;
-      color: #19332f;
-      font-family: "Playfair Display", Georgia, serif;
-      font-size: clamp(24px, 3vw, 32px);
-      font-weight: 400;
-    }
-    .panel-heading p { margin: 6px 0 0; color: var(--muted); font-size: 12px; line-height: 1.65; }
-
-    .prayer-modes { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 13px; }
+    .prayer-modes { display: grid; grid-template-columns: repeat(auto-fit,minmax(240px,1fr)); gap: 13px; }
     .mode-section-heading { grid-column: 1 / -1; margin: 2px 0 1px; }
-    .mode-section-heading h3 { margin:0; color:#24453b; font-family:"Playfair Display",Georgia,serif; font-size:21px; font-weight:400; }
+    .mode-section-heading h3 { margin:0; color:#24453b; font-family:"Montserrat","Segoe UI",sans-serif; font-size:18px; font-weight:800; letter-spacing:-.03em; }
     .mode-section-heading p { margin:5px 0 0; color:#718078; font-size:11px; line-height:1.6; }
+    @keyframes prayer-stage-enter {
+      from { opacity:0; transform:translateY(12px); }
+      to { opacity:1; transform:translateY(0); }
+    }
+    .salvation-stage:not([hidden]) { animation:prayer-stage-enter .38s cubic-bezier(.2,.75,.25,1) both; }
+    .prayer-choice-stage { scroll-margin-top:24px; }
+    .prayer-invitation { display:flex; align-items:center; justify-content:space-between; gap:18px; margin:22px 0 0; padding:18px 20px; border:1px solid #dfe8df; border-radius:16px; background:linear-gradient(120deg,#f3f7f2,#fffdf6); }
+    .prayer-invitation p { margin:0; color:#68786e; font-size:12px; line-height:1.6; }
+    .prayer-invitation .prayer-button { flex:0 0 auto; }
     .prayer-mode {
       display: grid;
       grid-template-columns: auto minmax(0,1fr) auto;
@@ -238,7 +263,7 @@
     }
     .mode-icon.voice { border-color: #ecdcb6; background: #fbf2df; color: #966c21; }
     .mode-icon svg { width: 24px; height: 24px; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
-    .mode-copy strong { display: block; font-family: "Playfair Display", Georgia, serif; font-size: 16px; }
+    .mode-copy strong { display: block; font-family: "Montserrat", "Segoe UI", sans-serif; font-size: 14px; font-weight: 800; letter-spacing: -.025em; }
     .mode-copy span { display: block; margin-top: 5px; color: #718078; font-size: 10px; line-height: 1.55; }
     .mode-arrow { color: #9a7a3d; font-size: 20px; }
     .mode-arrow svg { width:20px; height:20px; fill:none; stroke:currentColor; stroke-width:1.8; stroke-linecap:round; stroke-linejoin:round; }
@@ -253,37 +278,7 @@
       line-height: 1.65;
     }
 
-    .prayer-preview {
-      margin: 22px 0;
-      padding: clamp(20px,3vw,30px);
-      border: 1px solid #dfe8df;
-      border-radius: 19px;
-      background:
-        radial-gradient(ellipse at 100% 0, rgba(215,166,78,.15), transparent 20rem),
-        linear-gradient(145deg,#f5f8f3,#edf3ed);
-      box-shadow: inset 0 1px 0 rgba(255,255,255,.9), 0 10px 24px rgba(34,62,50,.04);
-    }
-    .preview-heading { display:flex; align-items:center; gap:12px; margin-bottom:16px; }
-    .preview-heading h3 {
-      margin:0;
-      color:#19332f;
-      font-family:"Playfair Display",Georgia,serif;
-      font-size:clamp(22px,3vw,29px);
-      font-weight:400;
-    }
-    .preview-heading p { margin:4px 0 0; color:#6b7973; font-size:11px; }
-    .preview-icon, .section-icon {
-      display:grid;
-      flex:0 0 auto;
-      place-items:center;
-      border:1px solid #eadbb8;
-      border-radius:14px;
-      background:linear-gradient(145deg,#fffaf0,#f6ebd0);
-      color:#946a24;
-    }
-    .preview-icon { width:43px; height:43px; }
-    .section-icon { width:37px; height:37px; border-radius:12px; }
-    .preview-icon svg, .section-icon svg, .mode-icon svg, .button-icon {
+    .mode-icon svg, .button-icon {
       width:21px;
       height:21px;
       fill:none;
@@ -292,26 +287,82 @@
       stroke-linecap:round;
       stroke-linejoin:round;
     }
-    .preview-list { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:10px; margin:0; padding:0; list-style:none; }
-    .preview-list li {
-      display:grid;
-      grid-template-columns:auto minmax(0,1fr);
-      align-items:start;
-      gap:11px;
-      padding:13px;
-      border:1px solid rgba(208,220,210,.8);
-      border-radius:14px;
-      background:rgba(255,255,255,.78);
-      transition:transform .25s ease, box-shadow .25s ease, border-color .25s ease;
-    }
-    .preview-list li:hover { transform:translateY(-2px); border-color:#c4d6c9; box-shadow:0 8px 18px rgba(34,62,50,.07); }
-    .preview-list strong { display:block; margin:1px 0 4px; color:#27463d; font-size:11px; }
-    .preview-list p { margin:0; color:#4e6258; font-family:"EB Garamond",Georgia,serif; font-size:17px; line-height:1.42; }
-    .preview-note { margin:14px 0 0; padding:15px; border:1px solid #ecd9d3; border-radius:14px; background:#fff8f6; color:#80544a; font-size:11px; line-height:1.6; }
+    .prayer-preparation { margin:18px 0 0; }
+    .prayer-error { margin:14px 0 0; padding:15px; border:1px solid #ecd9d3; border-radius:14px; background:#fff8f6; color:#80544a; font-size:11px; line-height:1.6; }
+    .prayer-error p { margin:0 0 11px; }
+    .fallback-note { margin:14px 0 0; padding:13px 15px; border:1px solid #dfe8df; border-radius:14px; background:#f3f7f2; color:#5f7065; font-size:11px; line-height:1.6; }
     #prayer-loading:focus, #prayer-load-error:focus, #prayer-mode-title:focus { outline:3px solid rgba(40,124,115,.45); outline-offset:4px; }
-    .preview-note p { margin:0 0 11px; }
     .prayer-loading { display:flex; align-items:center; gap:10px; min-height:50px; color:#64766a; font-size:12px; }
     .loading-mark { width:18px; height:18px; border:2px solid #dce8df; border-top-color:#287c73; border-radius:50%; animation:spin .85s linear infinite; }
+    .before-prayer {
+      display: grid;
+      grid-template-columns: minmax(0, 1.35fr) minmax(220px, .75fr);
+      align-items: center;
+      gap: clamp(18px, 3vw, 30px);
+      margin: 26px 0 30px;
+      padding: clamp(22px, 3.5vw, 32px);
+      border: 1px solid #dce7dc;
+      border-radius: 20px;
+      background:
+        radial-gradient(ellipse at 100% 0, rgba(215,166,78,.15), transparent 18rem),
+        linear-gradient(140deg, #f5f8f3, #eaf2eb 72%, #f7f4e9);
+    }
+
+    .before-prayer-label {
+      color: #9a7539;
+      font-size: 9px;
+      font-weight: 800;
+      letter-spacing: .15em;
+      text-transform: uppercase;
+    }
+
+    .before-prayer h3 {
+      margin: 9px 0 0;
+      color: #19332f;
+      font-family: "Montserrat", "Segoe UI", sans-serif;
+      font-size: clamp(22px, 3vw, 30px);
+      font-weight: 800;
+      letter-spacing: -.04em;
+      line-height: 1.15;
+      text-wrap: balance;
+    }
+
+    .before-prayer-copy p {
+      margin: 12px 0 0;
+      color: #52665b;
+      font-size: 12px;
+      line-height: 1.75;
+    }
+
+    .before-prayer-copy .before-prayer-invite {
+      color: #244b3e;
+      font-weight: 700;
+    }
+
+    .before-prayer-verse {
+      margin: 0;
+      padding: 23px;
+      border-left: 3px solid #d7a64e;
+      border-radius: 0 16px 16px 0;
+      background: rgba(255,255,255,.78);
+    }
+
+    .before-prayer-verse p {
+      margin: 10px 0 13px;
+      color: #25453a;
+      font-family: "EB Garamond", Georgia, serif;
+      font-size: clamp(21px, 2.5vw, 27px);
+      line-height: 1.35;
+    }
+
+    .before-prayer-verse cite {
+      color: #79857c;
+      font-size: 9px;
+      font-style: normal;
+      font-weight: 700;
+      letter-spacing: .06em;
+      text-transform: uppercase;
+    }
 
     .prayer-flow, .completion {
       margin-top: 24px;
@@ -369,7 +420,7 @@
     .sentence-word { display:inline-block; opacity:0; transform:translateY(.36em); filter:blur(3px); animation:word-in .48s cubic-bezier(.2,.8,.2,1) var(--word-delay) both; }
     @keyframes sentence-in { from { opacity:.45; transform:translateY(5px); } to { opacity:1; transform:translateY(0); } }
     @keyframes word-in { to { opacity:1; transform:translateY(0); filter:blur(0); } }
-    .status { max-width:700px; min-height:22px; margin:15px auto; color:#63756a; font-size:12px; line-height:1.65; text-align:center; }
+    .status { max-width:700px; min-height:22px; margin:15px auto; color:#63756a; font-size:14px; line-height:1.65; text-align:center; }
     .controls, .card-actions { justify-content: center; flex-wrap: wrap; }
     .controls { margin-top: 15px; }
     .section-title { margin:0 0 9px; color:#966c21; font-size:10px; font-weight:800; letter-spacing:.14em; text-align:center; text-transform:uppercase; }
@@ -397,12 +448,13 @@
     .voice-options, .photo-options { display:flex; justify-content:center; flex-wrap:wrap; gap:9px; margin-top:12px; }
     .photo-options { justify-content:flex-start; margin: 12px 0; }
     .photo-upload { display:none; }
-    .completion h3 { margin:0; color:#24453b; font-family:"Playfair Display",Georgia,serif; font-size:clamp(25px,3vw,32px); font-weight:400; }
+    .completion h3 { margin:0; color:#24453b; font-family:"Montserrat","Segoe UI",sans-serif; font-size:clamp(22px,3vw,28px); font-weight:800; letter-spacing:-.035em; }
     .completion .card-heading { margin-top:32px; }
     .personal-prayer { margin:17px 0; padding:22px; border-left:3px solid #d7a64e; border-radius:0 15px 15px 0; background:#f5f8f3; color:#24453b; font-family:"EB Garamond",Georgia,serif; font-size:clamp(21px,2.4vw,25px); line-height:1.55; }
     .personal-prayer p { margin:0; }
     .card-preview { display:block; width:min(100%,420px); margin:20px auto; border:1px solid #e8e2d4; border-radius:18px; background:#f7f5ef; box-shadow:0 16px 38px rgba(34,62,50,.12); }
-    .site-footer { padding:0 20px 28px; color:#829087; font-size:10px; text-align:center; }
+    .site-footer { display:flex; flex-wrap:wrap; align-items:center; justify-content:center; gap:10px; padding:0 20px 28px; color:#829087; font-size:10px; text-align:center; }
+    .site-footer a { color:#52665a; font-weight:700; text-underline-offset:3px; }
     @keyframes hero-arrive { from { opacity:0; transform:translateY(12px); } to { opacity:1; transform:translateY(0); } }
     @keyframes panel-arrive { from { opacity:0; transform:translateY(14px); } to { opacity:1; transform:translateY(0); } }
     @keyframes spin { to { transform:rotate(360deg); } }
@@ -412,13 +464,17 @@
       .hero { min-height:320px; margin:0 -14px 26px; border-radius:0 0 20px 20px; background-position:center,center,38% 48%; }
       .prayer-modes { grid-template-columns:1fr; }
       .prayer-mode { min-height:96px; }
-      .preview-list { grid-template-columns:1fr; }
+      .before-prayer { grid-template-columns:1fr; }
+      .before-prayer-verse { padding:19px; }
+    }
+    @media (max-width: 600px) {
+      .prayer-invitation { align-items:stretch; flex-direction:column; }
+      .prayer-invitation .prayer-button { width:100%; }
     }
     @media (max-width: 420px) {
       .site-header { padding:11px 14px; }
       .back-link { padding:8px 10px; font-size:10px; }
       .hero { padding:23px; }
-      .panel-heading { gap:10px; }
       .controls { gap:7px; }
       .prayer-button { padding:0 10px; }
     }
@@ -440,39 +496,56 @@
   <main>
     <section class="hero" aria-labelledby="page-title">
       <div class="hero-copy">
-        <span class="eyebrow"><svg class="button-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m12 3 1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8L12 3Z"></path><path d="m19 15 .9 2.1L22 18l-2.1.9L19 21l-.9-2.1L16 18l2.1-.9L19 15Z"></path></svg> A personal moment of faith</span>
         <h1 id="page-title">Give your life to Christ</h1>
         <p>Explore a simple prayer of faith in the way that feels right for you. Take your time; this experience is always your choice.</p>
       </div>
     </section>
 
-    <section class="prayer-panel" aria-labelledby="prayer-title">
-      <div class="panel-heading">
-        <span class="cross-mark" aria-hidden="true">
-          <svg viewBox="0 0 24 24"><path d="M12 3v18M7.5 8h9"></path></svg>
-        </span>
-        <div>
-          <h2 id="prayer-title">A Prayer of Salvation</h2>
-          <p>A short, original prayer for beginning a life with Jesus. Take a moment to read it before you begin.</p>
+    <div class="salvation-auth-loading" id="salvation-auth-loading" role="status" aria-live="polite">
+      <span class="loading-mark" aria-hidden="true"></span>
+      <span>Checking your Discord sign-in…</span>
+    </div>
+    <section class="sign-in-gate" id="salvation-sign-in-gate" aria-labelledby="salvation-sign-in-title" hidden>
+      <h2 id="salvation-sign-in-title">Sign in before you begin</h2>
+      <p>Please authorize Discord so we can know who we're praying for. ❤️</p>
+      <p>We would love to pray for you personally and walk with you as you begin your journey with Christ. Your salvation matters to us, and we're here to support you in prayer.</p>
+      <p><strong>Sign in with Discord to continue.</strong></p>
+      <p id="salvation-sign-in-message" role="status" aria-live="polite" hidden></p>
+      <a class="prayer-button primary" id="salvation-sign-in-button" href="https://www.getjesusbot.xyz/api/auth/login">Sign in with Discord</a>
+    </section>
+
+    <section class="prayer-panel" id="salvation-experience" aria-labelledby="before-prayer-title" hidden>
+      <div class="salvation-stage reflection-stage" id="salvation-reflection-stage">
+      <article class="before-prayer" aria-labelledby="before-prayer-title">
+        <div class="before-prayer-copy">
+          <h3 id="before-prayer-title">Give your life to Christ</h3>
+          <p>A new life with Jesus does not begin with pretending to have everything together. It begins with coming honestly—as you are—with questions, regrets, hopes, and a willingness to receive grace. Christians believe Jesus meets people with compassion, offers forgiveness, and makes room for a fresh start.</p>
+          <p>Following Him is more than repeating words once. It is a choice to trust His way, turn from what harms us, and grow in love, humility, courage, and care for others. Some days will feel clear; others may bring questions. Faith can grow steadily, one small step and one honest prayer at a time.</p>
+          <p>Faith does not mean you will never struggle or have questions. It means you can keep turning toward Christ, ask for help, and begin again after a difficult day. Growth often comes through small choices—to be honest, forgive, show kindness, and seek what is good—even when change takes time.</p>
+          <p>If you choose to pray, let the words mean something to you. Pause, change them, or use your own words. This is not a test or a promise that life will become easy; it is an invitation to begin or renew a relationship with Christ.</p>
+          <p class="before-prayer-invite">Take a breath. Begin when you feel ready—there is no pressure to say anything you do not believe.</p>
         </div>
+        <blockquote class="before-prayer-verse">
+          <span class="before-prayer-label">A verse to reflect on</span>
+          <p>“For what does it profit a man, to gain the whole world, and forfeit his life?”</p>
+          <cite>Mark 8:36 · World English Bible</cite>
+        </blockquote>
+      </article>
+
+      <div class="prayer-invitation">
+        <p>Take your time with these words. When you feel ready, we can pray together.</p>
+        <button class="prayer-button primary" id="begin-prayer" type="button" aria-controls="prayer-choice-stage">Time to pray</button>
+      </div>
       </div>
 
-      <div class="prayer-preview" aria-labelledby="preview-title" aria-busy="true">
-        <div class="preview-heading">
-          <span class="preview-icon" aria-hidden="true">
-            <svg viewBox="0 0 24 24"><path d="M12 3v18M7.5 8h9"></path><path d="M5 19h14"></path></svg>
-          </span>
-          <div>
-            <h3 id="preview-title">Giving your life to Jesus Christ</h3>
-            <p>Six short reflections to guide you through the prayer.</p>
-          </div>
-        </div>
+      <div class="salvation-stage prayer-choice-stage" id="prayer-choice-stage" hidden>
+      <div class="prayer-preparation" id="prayer-preparation" aria-busy="true" hidden>
         <div class="prayer-loading" id="prayer-loading" role="status" aria-live="polite" tabindex="-1">
           <span class="loading-mark" aria-hidden="true"></span>
-          <span>Preparing your personal prayer…</span>
+          <span>Preparing a fresh, original prayer for you…</span>
         </div>
-        <ol class="preview-list" id="prayer-preview-list" hidden></ol>
-        <div class="preview-note" id="prayer-load-error" role="alert" tabindex="-1" hidden>
+        <p class="fallback-note" id="prayer-fallback-notice" role="status" aria-live="polite" hidden>The online prayer service is unavailable, so this built-in prayer is ready to use. Spoken guidance will use your browser's voice when available.</p>
+        <div class="prayer-error" id="prayer-load-error" role="alert" tabindex="-1" hidden>
           <p id="prayer-load-error-message"></p>
           <button class="prayer-button" id="retry-prayer" type="button">Try again</button>
         </div>
@@ -480,14 +553,14 @@
 
       <div class="prayer-modes" id="prayer-modes" role="group" aria-labelledby="prayer-mode-title" hidden>
         <div class="mode-section-heading">
-          <h3 id="prayer-mode-title" tabindex="-1">Choose how you would like to begin</h3>
-          <p>There is no rush. Go at your own pace.</p>
+          <h3 id="prayer-mode-title" tabindex="-1">We are about to pray</h3>
+          <p>Choose how you would like to begin. There is no rush; take it one short line at a time.</p>
         </div>
         <button class="prayer-mode" id="prayer-text-mode" type="button">
           <span class="mode-icon" aria-hidden="true">
             <svg viewBox="0 0 24 24"><path d="M5 4.5A2.5 2.5 0 0 1 7.5 2H20v18H7.5A2.5 2.5 0 0 1 5 17.5v-13Z"></path><path d="M5 5v13a2 2 0 0 1 2-2h13M9 7h7m-7 4h7"></path></svg>
           </span>
-          <span class="mode-copy"><strong>Read &amp; repeat</strong><span>Read each line aloud. Your voice moves the prayer forward.</span></span>
+          <span class="mode-copy"><strong>Read &amp; repeat</strong><span>Read the whole highlighted line aloud, then pause briefly. Your browser will confirm when it hears you.</span></span>
           <span class="mode-arrow" aria-hidden="true">
             <svg viewBox="0 0 24 24"><path d="M5 12h14m-6-6 6 6-6 6"></path></svg>
           </span>
@@ -496,13 +569,14 @@
           <span class="mode-icon voice" aria-hidden="true">
             <svg viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="12" rx="3"></rect><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 18v3m-4 0h8"></path></svg>
           </span>
-          <span class="mode-copy"><strong>Listen &amp; repeat</strong><span>Hear a clear spoken line, then repeat it to continue.</span></span>
+          <span class="mode-copy"><strong>Listen &amp; repeat</strong><span>Listen to each part spoken clearly and slowly, then repeat it when you are ready.</span></span>
           <span class="mode-arrow" aria-hidden="true">
             <svg viewBox="0 0 24 24"><path d="M5 12h14m-6-6 6 6-6 6"></path></svg>
           </span>
         </button>
       </div>
-      <p class="privacy-note">Your microphone is only requested after you choose a mode. Speech recognition uses your browser's speech service; JesusBot does not record or save your microphone audio. If recognition is unavailable, you can read the prayer without a microphone.</p>
+      <p class="privacy-note" id="prayer-privacy-note" hidden>Allow microphone access when your browser asks. Read the whole highlighted line aloud and pause briefly; the page will confirm when it hears you. Speech recognition uses your browser's speech service; JesusBot does not record or save your microphone audio.</p>
+      </div>
 
       <div class="prayer-flow" id="prayer-flow" hidden>
         <div class="flow-header">
@@ -523,6 +597,7 @@
           <button class="prayer-button primary" id="prayer-finish-reading" type="button" hidden><svg class="button-icon" viewBox="0 0 24 24"><path d="m5 12 4 4L19 6"></path></svg>I've finished reading</button>
         </div>
         <div class="voice-options">
+          <button class="prayer-button" id="prayer-retry-microphone" type="button" hidden>Try microphone again</button>
           <button class="prayer-button" id="prayer-text-fallback" type="button" hidden><svg class="button-icon" viewBox="0 0 24 24"><path d="M5 4.5A2.5 2.5 0 0 1 7.5 2H20v18H7.5A2.5 2.5 0 0 1 5 17.5v-13Z"></path><path d="M9 7h7m-7 4h7"></path></svg>Read without microphone</button>
         </div>
       </div>
@@ -550,7 +625,7 @@
       </div>
     </section>
   </main>
-  <footer class="site-footer">JesusBot · Faith is a personal journey.</footer>
+  <footer class="site-footer">JesusBot · Faith is a personal journey. <a href="terms.html">Terms of Service</a></footer>
   <script src="assets/js/salvationPrayer.js"></script>
   <script src="assets/js/salvationExperience.js"></script>
 </body>

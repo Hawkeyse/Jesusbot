@@ -23,6 +23,7 @@ const contentTypes = {
   '.png': 'image/png',
   '.svg': 'image/svg+xml',
   '.ttf': 'font/ttf',
+  '.txt': 'text/plain; charset=utf-8',
   '.webm': 'video/webm',
   '.webp': 'image/webp',
   '.woff': 'font/woff',
@@ -88,7 +89,7 @@ function createWebsiteServer() {
 }
 
 if (require.main === module) {
-  const port = Number(process.env.WEB_PORT || 3000);
+  const port = Number(process.env.WEB_PORT || 3199);
   const server = createWebsiteServer();
   server.on('error', error => {
     console.error('[Web] Could not start website server:', error.message);

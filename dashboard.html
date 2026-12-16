@@ -5,7 +5,8 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#f7f5ef">
   <meta name="description" content="Bring scripture, prayer, and meaningful voice fellowship to your Discord community with JesusBot.">
-  <meta name="jesusbot-api-url" content="https://api.getjesusbot.xyz">
+  <link rel="icon" type="image/jpeg" href="assets/images/Jesusbot.jpg">
+  <meta name="jesusbot-api-url" content="https://www.getjesusbot.xyz">
   <script src="assets/js/apiBase.js"></script>
   <title>JesusBot | Faith and Community</title>
   <script>
@@ -44,6 +45,27 @@
   </script>
   <style>
     @font-face {
+      font-family: "Inter";
+      src: url("assets/fonts/Inter-Regular.ttf") format("truetype");
+      font-display: swap;
+      font-weight: 400;
+    }
+
+    @font-face {
+      font-family: "Inter";
+      src: url("assets/fonts/Inter-Bold.ttf") format("truetype");
+      font-display: swap;
+      font-weight: 700;
+    }
+
+    @font-face {
+      font-family: "Montserrat";
+      src: url("assets/fonts/Montserrat-ExtraBold.ttf") format("truetype");
+      font-display: swap;
+      font-weight: 800;
+    }
+
+    @font-face {
       font-family: "Playfair Display";
       src: url("assets/fonts/PlayfairDisplay-Regular.ttf") format("truetype");
       font-display: swap;
@@ -67,12 +89,13 @@
 
     :root {
       color-scheme: light;
-      font-family: "Segoe UI", ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
+      font-family: "Inter", "Segoe UI", ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
       color: #19332f;
       background: #f7f5ef;
       font-synthesis: none;
       text-rendering: optimizeLegibility;
       -webkit-font-smoothing: antialiased;
+      --font-display: "Montserrat", "Segoe UI", ui-sans-serif, system-ui, sans-serif;
       --ink: #19332f;
       --muted: #6b7973;
       --line: #e7e2d7;
@@ -105,6 +128,7 @@
     body {
       min-height: 100vh;
       margin: 0;
+      overflow-x: clip;
       background:
         radial-gradient(ellipse at 88% 7%, rgba(215, 166, 78, .12), transparent 24rem),
         radial-gradient(ellipse at 4% 18%, rgba(40, 124, 115, .09), transparent 28rem),
@@ -181,6 +205,46 @@
       white-space: nowrap;
     }
 
+    .menu-toggle {
+      display: none;
+      width: 44px;
+      height: 44px;
+      flex: 0 0 auto;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+      border: 1px solid rgba(255, 255, 255, .2);
+      border-radius: 13px;
+      background: rgba(255, 255, 255, .08);
+      color: #fff;
+      cursor: pointer;
+    }
+
+    .menu-toggle span {
+      width: 18px;
+      height: 2px;
+      border-radius: 2px;
+      background: currentColor;
+      transition: transform .2s ease, opacity .2s ease;
+    }
+
+    .menu-toggle:hover {
+      background: rgba(255, 255, 255, .16);
+    }
+
+    .menu-toggle[aria-expanded="true"] span:first-child {
+      transform: translateY(3.5px) rotate(45deg);
+    }
+
+    .menu-toggle[aria-expanded="true"] span:nth-child(2) {
+      opacity: 0;
+    }
+
+    .menu-toggle[aria-expanded="true"] span:last-child {
+      transform: translateY(-3.5px) rotate(-45deg);
+    }
+
     .site-navigation-link .nav-tag {
       margin-left: 5px;
       padding: 3px 6px;
@@ -232,10 +296,31 @@
     }
 
     .main {
+      position: relative;
+      isolation: isolate;
       min-width: 0;
       max-width: 1480px;
       margin: 0 auto;
       padding: 0 clamp(22px, 5vw, 84px) 60px;
+    }
+
+    .main::before {
+      position: absolute;
+      z-index: -1;
+      top: calc(100vh - 66px);
+      right: calc(50% - 50vw);
+      bottom: 0;
+      left: calc(50% - 50vw);
+      background-color: #e8eee4;
+      background-image:
+        linear-gradient(180deg, rgba(247, 245, 239, .34), rgba(247, 245, 239, .58)),
+        url("assets/images/community-landscape.svg");
+      background-position: center, center 46%;
+      background-size: 100% 100%, cover;
+      background-repeat: no-repeat;
+      content: "";
+      pointer-events: none;
+      animation: landscape-drift 38s ease-in-out infinite alternate;
     }
 
     .auth-button {
@@ -280,7 +365,7 @@
       grid-template-columns: minmax(0, 1fr);
       align-items: center;
       min-height: clamp(500px, 56vh, 660px);
-      margin: 0 calc(-1 * clamp(22px, 5vw, 84px)) clamp(48px, 6vw, 84px);
+      margin: 0 calc(50% - 50vw) clamp(48px, 6vw, 84px);
       padding: clamp(48px, 7vw, 100px);
       border-radius: 0 0 28px 28px;
       background-color: #1c2822;
@@ -360,39 +445,13 @@
       padding: 0;
     }
 
-    .hero-eyebrow {
-      display: inline-flex;
-      align-items: center;
-      gap: 8px;
-      margin-bottom: 18px;
-      padding: 7px 11px;
-      border: 1px solid rgba(255, 255, 255, .28);
-      border-radius: 999px;
-      background: rgba(8, 27, 21, .46);
-      color: #fffaf0;
-      font-size: 10px;
-      font-weight: 800;
-      letter-spacing: .13em;
-      text-transform: uppercase;
-      backdrop-filter: blur(8px);
-    }
-
-    .hero-eyebrow::before {
-      width: 7px;
-      height: 7px;
-      border-radius: 50%;
-      background: #d7edb4;
-      box-shadow: 0 0 0 4px rgba(215, 237, 180, .14);
-      content: "";
-    }
-
     h1 {
       max-width: 700px;
       margin: 0;
       color: #fff;
-      font-family: "Segoe UI", ui-sans-serif, system-ui, sans-serif;
+      font-family: var(--font-display);
       font-size: clamp(46px, 5.4vw, 76px);
-      font-weight: 750;
+      font-weight: 800;
       letter-spacing: -.06em;
       line-height: 1.02;
       text-shadow: 0 4px 28px rgba(0, 0, 0, .24);
@@ -403,7 +462,7 @@
       color: #f0cd87;
       font-family: inherit;
       font-style: normal;
-      font-weight: 750;
+      font-weight: 800;
       letter-spacing: inherit;
     }
 
@@ -469,6 +528,7 @@
 
     .button:focus-visible,
     .site-navigation-link:focus-visible,
+    .menu-toggle:focus-visible,
     .auth-button:focus-visible,
     .hero-auth .auth-button:focus-visible {
       outline: 3px solid rgba(240, 205, 135, .8);
@@ -506,6 +566,103 @@
       color: rgba(255, 253, 246, .66);
       font-size: 11px;
       animation: fade-up .75s .26s both;
+    }
+
+    .hero-stats {
+      display: flex;
+      align-items: center;
+      gap: 17px;
+      width: max-content;
+      max-width: 100%;
+      margin: 22px 0 0;
+      padding-top: 15px;
+      border-top: 1px solid rgba(255, 253, 246, .2);
+      animation: fade-up .75s .32s both;
+    }
+
+    .hero-stat {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .hero-stat-value {
+      display: grid;
+      width: 46px;
+      height: 46px;
+      flex: 0 0 auto;
+      place-items: center;
+      border: 1px solid rgba(240, 205, 135, .4);
+      border-radius: 15px;
+      background: rgba(12, 27, 22, .58);
+      color: #f0cd87;
+      font-size: 18px;
+      font-variant-numeric: tabular-nums;
+      font-weight: 800;
+      letter-spacing: -.04em;
+      backdrop-filter: blur(8px);
+    }
+
+    .hero-stat-label {
+      max-width: 90px;
+      color: rgba(255, 253, 246, .88);
+      font-size: 11px;
+      font-weight: 650;
+      line-height: 1.35;
+    }
+
+    .hero-stats-divider {
+      width: 1px;
+      height: 28px;
+      background: rgba(255, 253, 246, .24);
+    }
+
+    .faith-ticker {
+      position: absolute;
+      right: 0;
+      bottom: 0;
+      left: 0;
+      z-index: 2;
+      display: flex;
+      min-height: 46px;
+      align-items: center;
+      overflow: hidden;
+      border-top: 1px solid rgba(255, 255, 255, .34);
+      background: linear-gradient(100deg, #edc76e, #f3d995 50%, #edc76e);
+      box-shadow: 0 -10px 30px rgba(10, 28, 21, .14);
+      color: #173b34;
+    }
+
+    .faith-ticker-track {
+      display: flex;
+      width: max-content;
+      animation: faith-ticker-scroll 52s linear infinite;
+      will-change: transform;
+    }
+
+    .faith-ticker-group {
+      display: flex;
+      flex: 0 0 auto;
+      align-items: center;
+      gap: 23px;
+      padding: 13px 24px;
+      white-space: nowrap;
+    }
+
+    .faith-ticker-item {
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: .01em;
+    }
+
+    .faith-ticker-mark {
+      color: #34705a;
+      font-size: 15px;
+      line-height: 1;
+    }
+
+    .faith-ticker:hover .faith-ticker-track {
+      animation-play-state: paused;
     }
 
     .hero .button-primary {
@@ -912,9 +1069,9 @@
     .section-heading h2 {
       margin: 0;
       color: var(--ink);
-      font-family: "Segoe UI", ui-sans-serif, system-ui, sans-serif;
+      font-family: var(--font-display);
       font-size: clamp(30px, 3vw, 40px);
-      font-weight: 750;
+      font-weight: 800;
       letter-spacing: -.05em;
       line-height: 1.08;
     }
@@ -927,29 +1084,164 @@
       line-height: 1.6;
     }
 
-    .section-kicker {
-      display: inline-flex;
+    .section-heading--centered {
       align-items: center;
-      gap: 8px;
-      padding: 7px 10px;
-      border: 1px solid #dfe9df;
-      border-radius: 999px;
-      background: #eff5ef;
-      color: #34654e;
-      font-size: 10px;
-      font-weight: 800;
-      letter-spacing: .12em;
-      text-transform: uppercase;
-      white-space: nowrap;
+      justify-content: center;
+      text-align: center;
     }
 
-    .section-kicker::before {
-      width: 7px;
-      height: 7px;
+    .section-heading--centered > div {
+      width: min(100%, 860px);
+    }
+
+    .section-heading--centered h2 {
+      max-width: none;
+      font-size: clamp(34px, 4.5vw, 58px);
+      line-height: 1.04;
+    }
+
+    .section-heading--centered p {
+      max-width: 680px;
+      margin: 14px auto 0;
+      font-size: 15px;
+      line-height: 1.7;
+    }
+
+    .about-jesusbot {
+      max-width: 850px;
+      margin: clamp(52px, 7vw, 82px) auto 48px;
+      padding: 0 16px;
+      text-align: center;
+    }
+
+    .about-jesusbot h2 {
+      margin: 10px 0 0;
+      color: #183d35;
+      font-family: var(--font-display);
+      font-size: clamp(34px, 4.5vw, 54px);
+      font-weight: 800;
+      letter-spacing: -.05em;
+      line-height: 1.06;
+      text-wrap: balance;
+    }
+
+    .about-jesusbot p {
+      max-width: 740px;
+      margin: 15px auto 0;
+      color: #68776e;
+      font-size: 15px;
+      line-height: 1.75;
+    }
+
+    .what-can-section {
+      max-width: 1120px;
+      margin: 0 auto;
+    }
+
+    .what-can-section .server-guide-copy {
+      margin-bottom: 20px;
+    }
+
+    .server-guide {
+      max-width: 1100px;
+      margin: clamp(30px, 5vw, 56px) auto clamp(62px, 8vw, 98px);
+      padding: clamp(24px, 4vw, 44px);
+      border: 1px solid rgba(38, 71, 54, .12);
+      border-radius: 28px;
+      background: rgba(255, 253, 247, .9);
+      box-shadow: 0 20px 52px rgba(34, 57, 43, .12);
+      backdrop-filter: blur(12px);
+    }
+
+    .server-guide-copy {
+      max-width: 760px;
+      margin: 0 auto 30px;
+      text-align: center;
+    }
+
+    .server-guide-eyebrow {
+      color: #9a7539;
+      font-size: 10px;
+      font-weight: 800;
+      letter-spacing: .15em;
+      text-transform: uppercase;
+    }
+
+    .server-guide-copy h2 {
+      margin: 10px 0 0;
+      color: #183d35;
+      font-family: var(--font-display);
+      font-size: clamp(30px, 4vw, 48px);
+      font-weight: 800;
+      letter-spacing: -.045em;
+      line-height: 1.08;
+      text-wrap: balance;
+    }
+
+    .server-guide-copy p {
+      max-width: 690px;
+      margin: 13px auto 0;
+      color: #68776e;
+      font-size: 14px;
+      line-height: 1.75;
+    }
+
+    .server-guide-steps {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 14px;
+      margin: 0;
+      padding: 0;
+      list-style: none;
+    }
+
+    .server-guide-step {
+      display: grid;
+      grid-template-columns: 38px minmax(0, 1fr);
+      align-content: start;
+      gap: 0 12px;
+      min-height: 124px;
+      padding: 19px;
+      border: 1px solid rgba(38, 71, 54, .11);
+      border-radius: 19px;
+      background: linear-gradient(145deg, #fffefa, #f4f3e9);
+      transition: transform .22s ease, box-shadow .22s ease;
+    }
+
+    .server-guide-step:hover {
+      transform: translateY(-3px);
+      box-shadow: 0 14px 28px rgba(34, 57, 43, .1);
+    }
+
+    .server-guide-number {
+      display: grid;
+      width: 38px;
+      height: 38px;
+      grid-row: span 2;
+      place-items: center;
       border-radius: 50%;
-      background: #39a36b;
-      box-shadow: 0 0 0 3px rgba(57, 163, 107, .12);
-      content: "";
+      background: #f2e5c7;
+      color: #715522;
+      font-family: var(--font-display);
+      font-size: 12px;
+      font-weight: 800;
+    }
+
+    .server-guide-step strong {
+      align-self: center;
+      color: #183d35;
+      font-family: var(--font-display);
+      font-size: 14px;
+      font-weight: 800;
+      line-height: 1.35;
+    }
+
+    .server-guide-step p {
+      grid-column: 2;
+      margin: 8px 0 0;
+      color: #68776e;
+      font-size: 11px;
+      line-height: 1.6;
     }
 
     #features {
@@ -985,8 +1277,14 @@
       animation-play-state: paused;
     }
 
-    .feature-marquee.is-running:hover .feature-track,
-    .feature-marquee.is-running:focus-within .feature-track {
+    @media (hover: hover) {
+      .feature-marquee.is-running:hover .feature-track {
+        animation-play-state: paused;
+      }
+    }
+
+    .feature-marquee.is-running:focus-within .feature-track,
+    .feature-marquee.is-running.is-interacting .feature-track {
       animation-play-state: paused;
     }
 
@@ -1018,6 +1316,8 @@
       border-radius: 20px;
       background: #24352d;
       box-shadow: 0 14px 32px rgba(28, 54, 40, .1);
+      user-select: none;
+      -webkit-user-select: none;
       animation: fade-in .7s both;
       transition: transform .25s ease, box-shadow .25s ease, border-color .25s ease;
     }
@@ -1125,9 +1425,9 @@
       z-index: 1;
       margin: auto 19px 8px;
       color: #fff;
-      font-family: "Segoe UI", ui-sans-serif, system-ui, sans-serif;
+      font-family: var(--font-display);
       font-size: 20px;
-      font-weight: 700;
+      font-weight: 800;
       letter-spacing: -.025em;
       line-height: 1.2;
       text-shadow: 0 2px 14px rgba(0, 0, 0, .28);
@@ -1162,7 +1462,8 @@
     .footer {
       display: flex;
       align-items: center;
-      justify-content: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
       gap: 16px;
       max-width: 1210px;
       margin: 34px auto 0;
@@ -1170,7 +1471,81 @@
       border-top: 1px solid #e5e1d7;
       color: #859087;
       font-size: 10px;
-      text-align: center;
+    }
+
+    .footer-socials {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .footer-legal {
+      display: flex;
+      align-items: center;
+    }
+
+    .footer-legal a {
+      color: #52665a;
+      font-size: 10px;
+      font-weight: 700;
+      text-underline-offset: 3px;
+    }
+
+    .footer-socials-label {
+      margin-right: 4px;
+      color: #65756c;
+      font-weight: 700;
+    }
+
+    .footer-socials a {
+      display: inline-flex;
+      min-height: 32px;
+      align-items: center;
+      gap: 7px;
+      padding: 0 11px;
+      border: 1px solid #e5e1d7;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, .66);
+      color: #31574c;
+      font-size: 10px;
+      font-weight: 700;
+      text-decoration: none;
+      transition: background-color .18s ease, border-color .18s ease, transform .18s ease;
+    }
+
+    .footer-socials svg {
+      width: 14px;
+      height: 14px;
+      flex: none;
+    }
+
+    .footer-socials .discord-logo,
+    .footer-socials .x-logo {
+      fill: currentColor;
+    }
+
+    .footer-socials .discord-logo circle {
+      fill: #fff;
+    }
+
+    .footer-socials .instagram-logo {
+      fill: none;
+      stroke: currentColor;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+      stroke-width: 2;
+    }
+
+    .footer-socials .instagram-logo circle:last-child {
+      fill: currentColor;
+      stroke: none;
+    }
+
+    .footer-socials a:hover {
+      transform: translateY(-1px);
+      border-color: #bed6ca;
+      background: #edf5ef;
     }
 
     .partnership-section {
@@ -1204,8 +1579,9 @@
     .partnership-section h2 {
       margin: 10px 0 9px;
       color: #fffdf6;
+      font-family: var(--font-display);
       font-size: clamp(24px, 3vw, 34px);
-      font-weight: 750;
+      font-weight: 800;
       letter-spacing: -.045em;
       line-height: 1.12;
     }
@@ -1390,6 +1766,7 @@
       grid-template-areas:
         "heading label"
         "status picker"
+        "invite picker"
         "support picker";
       align-items: center;
       column-gap: 28px;
@@ -1454,6 +1831,48 @@
 
     .server-support-link {
       grid-area: support;
+    }
+
+    .server-empty-cta {
+      grid-area: invite;
+      align-self: start;
+      margin: 0 0 12px;
+      padding: 14px;
+      border: 1px solid #dfe9df;
+      border-radius: 14px;
+      background: linear-gradient(135deg, #f3f8f2, #fffdf7);
+    }
+
+    .server-empty-cta p {
+      margin: 0 0 10px;
+      color: #64766a;
+      font-size: 11px;
+      line-height: 1.6;
+    }
+
+    .server-invite-link {
+      display: inline-flex;
+      min-height: 38px;
+      align-items: center;
+      justify-content: center;
+      padding: 0 14px;
+      border-radius: 10px;
+      background: #287c73;
+      color: #fff;
+      font-size: 11px;
+      font-weight: 800;
+      text-decoration: none;
+      transition: transform .18s ease, background-color .18s ease;
+    }
+
+    .server-invite-link:hover {
+      transform: translateY(-1px);
+      background: #216b63;
+    }
+
+    .server-invite-link:focus-visible {
+      outline: 3px solid rgba(40, 124, 115, .3);
+      outline-offset: 3px;
     }
 
     .server-picker {
@@ -2401,6 +2820,154 @@
       }
     }
 
+    @keyframes landscape-drift {
+      from {
+        background-position: center, center 46%;
+      }
+
+      to {
+        background-position: center, center 54%;
+      }
+    }
+
+    @keyframes faith-ticker-scroll {
+      to {
+        transform: translateX(-50%);
+      }
+    }
+
+    @keyframes dashboard-enter {
+      from {
+        opacity: 0;
+        transform: translateY(14px);
+      }
+
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    @keyframes dashboard-card-enter {
+      from {
+        opacity: 0;
+        transform: translateY(10px);
+      }
+
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    .command-dashboard {
+      font-family: "Inter", "Segoe UI", ui-sans-serif, system-ui, sans-serif;
+    }
+
+    .command-dashboard:not([hidden]) {
+      margin-top: clamp(22px, 3vw, 38px);
+      animation: dashboard-enter .48s cubic-bezier(.2, .75, .25, 1) both;
+    }
+
+    .command-dashboard .dashboard-header h2,
+    .command-dashboard .command-library-heading h2 {
+      font-family: var(--font-display);
+      font-weight: 800;
+      letter-spacing: -.045em;
+      line-height: 1.08;
+    }
+
+    .command-dashboard .dashboard-header p,
+    .command-dashboard .server-card-heading p,
+    .command-dashboard .control-card > p:not(.control-card-note),
+    .command-dashboard .command-card > p {
+      font-size: 13px;
+      line-height: 1.65;
+    }
+
+    .command-dashboard .server-card-heading h3,
+    .command-dashboard .control-card h3 {
+      font-family: "Inter", "Segoe UI", ui-sans-serif, system-ui, sans-serif;
+      font-weight: 700;
+      letter-spacing: -.025em;
+    }
+
+    .command-dashboard .dashboard-surface {
+      border-color: rgba(215, 225, 214, .96);
+      box-shadow: 0 16px 38px rgba(34, 62, 50, .07);
+    }
+
+    .command-dashboard .control-card,
+    .command-dashboard .command-card {
+      box-shadow: 0 12px 30px rgba(34, 62, 50, .055);
+    }
+
+    .command-dashboard .control-card {
+      animation: dashboard-card-enter .42s ease backwards;
+    }
+
+    .command-dashboard .control-grid .control-card:nth-child(2) {
+      animation-delay: 45ms;
+    }
+
+    .command-dashboard .control-grid .control-card:nth-child(3) {
+      animation-delay: 90ms;
+    }
+
+    .command-dashboard .control-grid .control-card:nth-child(4) {
+      animation-delay: 135ms;
+    }
+
+    .command-dashboard .control-card:hover,
+    .command-dashboard .command-card:hover {
+      box-shadow: 0 18px 38px rgba(34, 62, 50, .1);
+    }
+
+    .command-dashboard .dashboard-account,
+    .command-dashboard .dashboard-surface,
+    .command-dashboard .control-card,
+    .command-dashboard .command-card {
+      transition-timing-function: cubic-bezier(.2, .75, .25, 1);
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .main::before {
+        animation: none;
+      }
+
+      .hero-stats {
+        animation: none;
+      }
+
+      .server-guide-step {
+        transition: none;
+      }
+
+      .faith-ticker-track {
+        width: 100%;
+        animation: none;
+      }
+
+      .faith-ticker-group[aria-hidden="true"] {
+        display: none;
+      }
+
+      .faith-ticker-group {
+        width: 100%;
+        flex-wrap: wrap;
+        justify-content: center;
+        gap: 8px 12px;
+        padding: 10px 16px;
+        white-space: normal;
+      }
+    }
+
+    @media (min-width: 761px) {
+      .hero {
+        min-height: max(500px, calc(100vh - 66px));
+      }
+    }
+
     @media (max-width: 1000px) {
       .feature-set {
         grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -2438,6 +3005,63 @@
         display: block;
       }
 
+      .main::before {
+        top: 540px;
+        right: 0;
+        left: 0;
+      }
+
+      .server-guide {
+        margin: 24px auto 58px;
+        padding: 24px 18px;
+        border-radius: 22px;
+      }
+
+      .about-jesusbot {
+        margin: 42px auto 38px;
+        padding: 0 8px;
+      }
+
+      .about-jesusbot p {
+        font-size: 13px;
+      }
+
+      .what-can-section .server-guide-copy {
+        margin-bottom: 12px;
+      }
+
+      .server-guide-copy {
+        margin-bottom: 23px;
+      }
+
+      .server-guide-copy p {
+        font-size: 12px;
+      }
+
+      .server-guide-steps {
+        grid-template-columns: 1fr;
+        gap: 10px;
+      }
+
+      .server-guide-step {
+        min-height: 0;
+        padding: 16px;
+      }
+
+      .faith-ticker {
+        min-height: 42px;
+      }
+
+      .faith-ticker-group {
+        gap: 16px;
+        padding: 12px 18px;
+      }
+
+      .faith-ticker-item {
+        font-size: 11px;
+        letter-spacing: 0;
+      }
+
       .partnership-section {
         align-items: flex-start;
         flex-direction: column;
@@ -2471,28 +3095,40 @@
         flex-basis: auto;
       }
 
-      .site-navigation .partnership-nav-link {
-        display: none;
-      }
-
       .site-navigation {
-        min-width: 0;
-        flex: 1 1 0;
-        justify-content: flex-start;
-        overflow-x: auto;
-        scrollbar-width: none;
+        position: absolute;
+        top: calc(100% + 1px);
+        right: 0;
+        left: 0;
+        display: none;
+        flex-direction: column;
+        align-items: stretch;
+        gap: 7px;
+        padding: 12px 16px 16px;
+        border-bottom: 1px solid rgba(255, 255, 255, .12);
+        background: rgba(21, 58, 53, .98);
+        box-shadow: 0 16px 24px rgba(21, 58, 53, .16);
+        backdrop-filter: blur(18px);
       }
 
-      .site-navigation::-webkit-scrollbar {
-        display: none;
+      .site-navigation.is-open {
+        display: flex;
       }
 
       .site-navigation-link {
-        flex: 0 0 auto;
+        width: 100%;
+        min-height: 44px;
+        justify-content: space-between;
+        padding: 0 15px;
+        font-size: 13px;
+      }
+
+      .menu-toggle {
+        display: inline-flex;
       }
 
       .site-header {
-        padding: 11px 18px;
+        padding: 10px 16px;
       }
 
       .brand {
@@ -2506,9 +3142,7 @@
       }
 
       .site-navigation-link {
-        min-height: 36px;
-        padding: 0 12px;
-        font-size: 11px;
+        min-height: 44px;
       }
 
       .main {
@@ -2534,6 +3168,47 @@
         right: auto;
         justify-self: end;
         margin-bottom: 16px;
+      }
+
+      .feature-marquee.is-mobile {
+        overflow-x: auto;
+        overflow-y: hidden;
+        overscroll-behavior-x: contain;
+        scroll-snap-type: x mandatory;
+        scrollbar-width: none;
+        -webkit-overflow-scrolling: touch;
+      }
+
+      .feature-marquee.is-mobile::-webkit-scrollbar {
+        display: none;
+      }
+
+      .feature-marquee.is-mobile .feature-track {
+        display: flex;
+        width: max-content;
+        animation: none;
+        transform: none;
+        will-change: auto;
+      }
+
+      .feature-marquee.is-mobile .feature-set {
+        display: flex;
+        flex: 0 0 auto;
+        gap: 12px;
+        padding-right: 12px;
+      }
+
+      .feature-marquee.is-mobile .feature-card {
+        flex: 0 0 auto;
+        min-height: 320px;
+        scroll-snap-align: center;
+      }
+    }
+
+    @media (max-width: 560px) {
+      .control-grid,
+      .command-grid {
+        grid-template-columns: minmax(0, 1fr);
       }
     }
 
@@ -2584,6 +3259,26 @@
         font-size: 14px;
       }
 
+      .hero-stats {
+        gap: 11px;
+      }
+
+      .hero-stat {
+        gap: 8px;
+      }
+
+      .hero-stat-value {
+        width: 42px;
+        height: 42px;
+        border-radius: 13px;
+        font-size: 16px;
+      }
+
+      .hero-stat-label {
+        max-width: 76px;
+        font-size: 10px;
+      }
+
       .hero-actions {
         gap: 10px;
         margin-top: 24px;
@@ -2626,6 +3321,7 @@
           "label"
           "picker"
           "status"
+          "invite"
           "support";
         row-gap: 0;
       }
@@ -2708,6 +3404,18 @@
         gap: 8px;
       }
 
+      .section-heading--centered {
+        align-items: center;
+      }
+
+      .section-heading--centered h2 {
+        font-size: clamp(30px, 7.5vw, 42px);
+      }
+
+      .section-heading--centered p {
+        font-size: 13px;
+      }
+
       .partnership-section {
         padding: 22px 18px;
         border-radius: 19px;
@@ -2728,6 +3436,7 @@
       *::before,
       *::after {
         animation-duration: .01ms !important;
+        animation-delay: 0ms !important;
         animation-iteration-count: 1 !important;
         scroll-behavior: auto !important;
         transition-duration: .01ms !important;
@@ -2745,14 +3454,16 @@
           <span class="brand-caption">Faith &amp; community</span>
         </span>
       </a>
-      <nav class="site-navigation" aria-label="Site navigation">
+      <button class="menu-toggle" id="menu-toggle" type="button" aria-label="Open navigation menu" aria-controls="site-navigation" aria-expanded="false">
+        <span></span><span></span><span></span>
+      </button>
+      <nav class="site-navigation" id="site-navigation" aria-label="Site navigation">
         <a class="site-navigation-link" href="#features" data-public-nav>Features</a>
         <a class="site-navigation-link partnership-nav-link" href="#partnership" data-public-nav>Partner with us</a>
+        <a class="site-navigation-link" id="home-nav" href="#top" hidden>Home</a>
         <a class="site-navigation-link" id="dashboard-nav" href="#command-dashboard" hidden>Dashboard</a>
         <a class="site-navigation-link" id="controls-nav" href="#server-controls" hidden>Server controls</a>
-        <a class="site-navigation-link salvation-nav-link" href="salvation.html">
-          Give your life to Christ <span class="nav-tag">Coming soon</span>
-        </a>
+        <a class="site-navigation-link salvation-nav-link" href="salvation.html">Give your life to Christ</a>
       </nav>
     </header>
 
@@ -2763,9 +3474,8 @@
             <div class="hero-status" id="connection-status" data-state="disconnected" role="status" aria-live="polite" hidden></div>
           </div>
           <div class="hero-content">
-            <span class="hero-eyebrow">Faith &amp; community on Discord</span>
             <h1 id="hero-title">Faith grows <span class="hero-highlight">better together.</span></h1>
-            <p class="hero-copy">Bring Scripture, prayer, and uplifting moments into the heart of your Discord community.</p>
+            <p class="hero-copy">Make room for a verse, a prayer, or a bit of encouragement, right in the Discord space your community already calls home.</p>
             <div class="hero-actions" id="hero-actions">
               <a class="button button-primary" id="top-login" href="#">
                 <svg class="discord-icon" id="discord-login-icon" viewBox="0 0 24 24" aria-hidden="true">
@@ -2780,7 +3490,36 @@
                 <span id="login-button-label">Sign in with Discord</span>
               </a>
             </div>
-            <p class="preview-caption">A welcoming space for fellowship, encouragement, and growth.</p>
+            <p class="preview-caption">Set up just the features that feel right for your server.</p>
+            <div class="hero-stats" role="group" aria-label="JesusBot community stats">
+              <div class="hero-stat" id="community-server-stat" role="group" aria-label="JesusBot is in 29 or more Discord servers">
+                <span class="hero-stat-value" id="community-server-count" aria-hidden="true">29+</span>
+                <span class="hero-stat-label">Discord servers</span>
+              </div>
+              <span class="hero-stats-divider" aria-hidden="true"></span>
+              <div class="hero-stat" id="community-command-stat" role="group" aria-label="Loading available commands">
+                <span class="hero-stat-value" id="community-command-count" aria-hidden="true">—</span>
+                <span class="hero-stat-label" id="community-command-label">Commands available</span>
+              </div>
+            </div>
+          </div>
+          <div class="faith-ticker" role="group" aria-label="Bible verses and Daily Light reflections">
+            <div class="faith-ticker-track">
+              <div class="faith-ticker-group">
+                <span class="faith-ticker-item">Your word is a lamp to my feet, and a light for my path. — Psalm 119:105 (WEB)</span><span class="faith-ticker-mark" aria-hidden="true">✦</span>
+                <span class="faith-ticker-item">Daily Light: Take today one faithful step at a time; you are not walking alone.</span><span class="faith-ticker-mark" aria-hidden="true">✦</span>
+                <span class="faith-ticker-item">Come to me, all you who labor and are heavily burdened, and I will give you rest. — Matthew 11:28 (WEB)</span><span class="faith-ticker-mark" aria-hidden="true">✦</span>
+                <span class="faith-ticker-item">Daily Light: Let grace meet you in the small moments, and carry hope into the next.</span><span class="faith-ticker-mark" aria-hidden="true">✦</span>
+                <span class="faith-ticker-item">The Lord is my shepherd: I shall lack nothing. — Psalm 23:1 (WEB)</span>
+              </div>
+              <div class="faith-ticker-group" aria-hidden="true">
+                <span class="faith-ticker-item">Your word is a lamp to my feet, and a light for my path. — Psalm 119:105 (WEB)</span><span class="faith-ticker-mark">✦</span>
+                <span class="faith-ticker-item">Daily Light: Take today one faithful step at a time; you are not walking alone.</span><span class="faith-ticker-mark">✦</span>
+                <span class="faith-ticker-item">Come to me, all you who labor and are heavily burdened, and I will give you rest. — Matthew 11:28 (WEB)</span><span class="faith-ticker-mark">✦</span>
+                <span class="faith-ticker-item">Daily Light: Let grace meet you in the small moments, and carry hope into the next.</span><span class="faith-ticker-mark">✦</span>
+                <span class="faith-ticker-item">The Lord is my shepherd: I shall lack nothing. — Psalm 23:1 (WEB)</span>
+              </div>
+            </div>
           </div>
         </section>
 
@@ -2818,6 +3557,10 @@
                 <button class="server-refresh" id="refresh-servers" type="button" aria-label="Refresh server list" title="Refresh server list">↻</button>
               </div>
               <p class="server-status" id="server-status" role="status" aria-live="polite">Checking your Discord servers…</p>
+              <div class="server-empty-cta" id="server-empty-cta" hidden>
+                <p>No server you can manage with JesusBot installed was found. Invite JesusBot to a server where you have Administrator permission, or ask a server admin to add it for you.</p>
+                <a class="server-invite-link" id="invite-jesusbot-link" href="https://www.getjesusbot.xyz/api/bot/invite" target="_blank" rel="noopener noreferrer">Invite JesusBot ↗</a>
+              </div>
               <a class="server-support-link" href="https://discord.gg/s6gtgQVXTC" target="_blank" rel="noopener noreferrer">Need a hand? Join our support community ↗</a>
             </section>
 
@@ -3088,14 +3831,19 @@
           </section>
         </section>
 
-        <section id="features" aria-labelledby="features-title">
-          <div class="section-heading">
-            <div>
-              <h2 id="features-title">A faith-filled toolkit for your server</h2>
-              <p>Simple ways to share Scripture, encourage one another, and spend time together.</p>
-            </div>
-            <span class="section-kicker">Made for fellowship</span>
+        <section id="features" aria-labelledby="what-is-title">
+          <div class="about-jesusbot">
+            <span class="server-guide-eyebrow">A faith-friendly Discord companion</span>
+            <h2 id="what-is-title">What is JesusBot?</h2>
+            <p>JesusBot brings Scripture, daily encouragement, prayer, and Bible study into the Discord community you already call home. It gives people a gentle way to grow in faith together, while leaving your community free to make the experience its own.</p>
           </div>
+
+          <div class="what-can-section" aria-labelledby="what-can-title">
+            <div class="server-guide-copy">
+              <span class="server-guide-eyebrow">Made for your community</span>
+              <h2 id="what-can-title">What can JesusBot do for your server?</h2>
+              <p>Share a daily verse, a thoughtful Daily Light reflection, prayer prompts, Bible study, and more. Choose the features that feel right for your people.</p>
+            </div>
 
           <div class="feature-marquee" id="feature-marquee" role="region" aria-roledescription="carousel" aria-label="JesusBot features">
             <div class="feature-track">
@@ -3108,7 +3856,7 @@
                 </svg>
               </div>
               <figure class="feature-photo">
-                <img src="assets/images/dashboard-daily-encouragement.jpg" alt="Golden sunrise spreading over a quiet, misty meadow" loading="lazy" decoding="async">
+                <img src="assets/images/dashboard-daily-encouragement.jpg" alt="Golden sunrise spreading over a quiet, misty meadow" loading="eager" fetchpriority="high" decoding="async">
               </figure>
               <h3>Daily encouragement</h3>
               <p>A quick prayer, verse, or encouraging thought to brighten someone's day.</p>
@@ -3121,7 +3869,7 @@
                 </svg>
               </div>
               <figure class="feature-photo">
-                <img src="assets/images/dashboard-daily-verse.jpg" alt="An open Bible ready for reading" loading="lazy" decoding="async">
+                <img src="assets/images/dashboard-daily-verse.jpg" alt="An open Bible ready for reading" loading="eager" decoding="async">
               </figure>
               <h3>Daily verse</h3>
               <p>Bring Scripture into the chat, one meaningful verse at a time.</p>
@@ -3135,7 +3883,7 @@
                 </svg>
               </div>
               <figure class="feature-photo">
-                <img src="assets/images/dashboard-daily-light.jpg" alt="Sunlight filtering through green forest trees" loading="lazy" decoding="async">
+                <img src="assets/images/dashboard-daily-light.jpg" alt="Sunlight filtering through green forest trees" loading="eager" decoding="async">
               </figure>
               <h3>Daily Light</h3>
               <p>A thoughtful daily reflection to keep faith close through the day.</p>
@@ -3148,7 +3896,7 @@
                 </svg>
               </div>
               <figure class="feature-photo">
-                <img src="assets/images/dashboard-auto-prayer.jpg" alt="Hands resting on an open book in prayer" loading="lazy" decoding="async">
+                <img src="assets/images/dashboard-auto-prayer.jpg" alt="Hands resting on an open book in prayer" loading="eager" decoding="async">
               </figure>
               <h3>Auto Prayer</h3>
               <p>Set a rhythm of prayer for your server, daily or throughout the day.</p>
@@ -3222,6 +3970,32 @@
               </div>
             </div>
           </div>
+          </div>
+
+          <div class="server-guide">
+            <div class="server-guide-copy">
+              <span class="server-guide-eyebrow">A simple way to get started</span>
+              <h2 id="getting-started-title">Bring JesusBot to your server</h2>
+              <p>Sign in with Discord, invite JesusBot to a server you manage, and choose the tools that fit your community.</p>
+            </div>
+            <ol class="server-guide-steps">
+              <li class="server-guide-step">
+                <span class="server-guide-number" aria-hidden="true">01</span>
+                <strong>Sign in with Discord</strong>
+                <p>Use your Discord account to open the JesusBot dashboard.</p>
+              </li>
+              <li class="server-guide-step">
+                <span class="server-guide-number" aria-hidden="true">02</span>
+                <strong>Invite JesusBot</strong>
+                <p>Add it to a server you manage and approve the Discord access it needs.</p>
+              </li>
+              <li class="server-guide-step">
+                <span class="server-guide-number" aria-hidden="true">03</span>
+                <strong>Make it yours</strong>
+                <p>Choose the tools and settings that fit your community.</p>
+              </li>
+            </ol>
+          </div>
 
         </section>
 
@@ -3240,6 +4014,34 @@
 
       <footer class="footer">
         <span>JesusBot · Built for faith and community on Discord</span>
+        <nav class="footer-legal" aria-label="Legal">
+          <a href="terms.html">Terms of Service</a>
+        </nav>
+        <nav class="footer-socials" aria-label="Official JesusBot platforms">
+          <span class="footer-socials-label">Official platforms</span>
+          <a href="https://discord.gg/s6gtgQVXTC" target="_blank" rel="noopener noreferrer">
+            <svg class="discord-logo" viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M19.5 5.1a16.8 16.8 0 0 0-4.3-1.4l-.6 1.2a15 15 0 0 0-5.2 0l-.6-1.2a16.8 16.8 0 0 0-4.3 1.4C1.8 9.3 1 13.4 1.4 17.4a17.4 17.4 0 0 0 5.3 2.7l1.2-2a11 11 0 0 1-1.9-1l.5-.4c3.6 1.7 7.5 1.7 11 0l.5.4a11 11 0 0 1-1.9 1l1.2 2a17.4 17.4 0 0 0 5.3-2.7c.5-4.7-.8-8.7-3.1-12.3Z"></path>
+              <circle cx="9" cy="12" r="1.35"></circle>
+              <circle cx="15" cy="12" r="1.35"></circle>
+            </svg>
+            Discord
+          </a>
+          <a href="https://x.com/JesusB0T" target="_blank" rel="noopener noreferrer">
+            <svg class="x-logo" viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M18.901 1.153h3.68l-8.04 9.19L24 22.847h-7.406l-5.8-7.584-6.64 7.584H.473l8.6-9.83L0 1.153h7.594l5.24 6.93zm-1.293 19.49h2.039L6.486 3.246H4.298z"></path>
+            </svg>
+            Twitter (X)
+          </a>
+          <a href="https://www.instagram.com/jesusb0t/" target="_blank" rel="noopener noreferrer">
+            <svg class="instagram-logo" viewBox="0 0 24 24" aria-hidden="true">
+              <rect x="3" y="3" width="18" height="18" rx="5"></rect>
+              <circle cx="12" cy="12" r="4"></circle>
+              <circle cx="17.5" cy="6.8" r="1"></circle>
+            </svg>
+            Instagram
+          </a>
+        </nav>
       </footer>
     </main>
   </div>
@@ -3256,6 +4058,36 @@
   </script>
   <script>
     (() => {
+      const menuToggle = document.getElementById('menu-toggle');
+      const siteNavigation = document.getElementById('site-navigation');
+
+      function closeMenu() {
+        menuToggle.setAttribute('aria-expanded', 'false');
+        menuToggle.setAttribute('aria-label', 'Open navigation menu');
+        siteNavigation.classList.remove('is-open');
+      }
+
+      menuToggle.addEventListener('click', () => {
+        const isOpen = menuToggle.getAttribute('aria-expanded') !== 'true';
+        menuToggle.setAttribute('aria-expanded', String(isOpen));
+        menuToggle.setAttribute('aria-label', isOpen ? 'Close navigation menu' : 'Open navigation menu');
+        siteNavigation.classList.toggle('is-open', isOpen);
+      });
+
+      siteNavigation.addEventListener('click', event => {
+        if (event.target.closest('a')) closeMenu();
+      });
+
+      document.addEventListener('keydown', event => {
+        if (event.key === 'Escape' && siteNavigation.classList.contains('is-open')) {
+          closeMenu();
+          menuToggle.focus();
+        }
+      });
+    })();
+  </script>
+  <script>
+    (() => {
       const marquee = document.getElementById('feature-marquee');
       const track = marquee.querySelector('.feature-track');
       const featureSet = track.querySelector('.feature-set');
@@ -3268,6 +4100,66 @@
       track.append(duplicateSet);
       marquee.classList.add('is-running');
 
+      const mobileLayout = window.matchMedia('(max-width: 760px)');
+      if (mobileLayout.matches) {
+        marquee.classList.add('is-mobile');
+        let currentIndex = 0;
+        let loopResetTimer;
+        const slideCount = featureSet.querySelectorAll('.feature-card').length;
+        const slideGap = 12;
+
+        const getSlideStep = () => {
+          const firstCard = featureSet.querySelector('.feature-card');
+          return firstCard.getBoundingClientRect().width + slideGap;
+        };
+
+        const scheduleLoopReset = () => {
+          window.clearTimeout(loopResetTimer);
+          loopResetTimer = window.setTimeout(() => {
+            if (currentIndex < slideCount) return;
+            marquee.scrollLeft = 0;
+            currentIndex = 0;
+          }, 750);
+        };
+
+        const sizeMobileSlides = () => {
+          const slideWidth = Math.max(1, Math.min(marquee.clientWidth - 32, 360));
+          const sidePadding = Math.max(0, (marquee.clientWidth - slideWidth) / 2);
+          track.style.paddingLeft = `${sidePadding}px`;
+          track.style.paddingRight = `${sidePadding}px`;
+          track.querySelectorAll('.feature-card').forEach(card => {
+            card.style.flexBasis = `${slideWidth}px`;
+          });
+          marquee.scrollLeft = currentIndex * getSlideStep();
+        };
+
+        sizeMobileSlides();
+        window.addEventListener('resize', sizeMobileSlides);
+        marquee.addEventListener('scroll', () => {
+          currentIndex = Math.round(marquee.scrollLeft / getSlideStep());
+          if (currentIndex >= slideCount) scheduleLoopReset();
+          else window.clearTimeout(loopResetTimer);
+        }, { passive: true });
+
+        window.setInterval(() => {
+          if (marquee.classList.contains('is-paused')
+            || marquee.classList.contains('is-interacting')
+            || marquee.matches(':focus-within')
+            || marquee.matches(':hover')
+            || document.hidden) return;
+
+          if (currentIndex >= slideCount) {
+            scheduleLoopReset();
+            return;
+          }
+          currentIndex += 1;
+          marquee.scrollTo({
+            left: currentIndex * getSlideStep(),
+            behavior: 'smooth'
+          });
+        }, 4500);
+      }
+
       const updateMarqueeActivity = () => {
         marquee.classList.toggle('is-paused', document.hidden);
       };
@@ -3279,6 +4171,21 @@
         }, { threshold: 0.15 });
         observer.observe(marquee);
       }
+
+      let interactionTimer;
+      marquee.addEventListener('pointerdown', () => {
+        window.clearTimeout(interactionTimer);
+        marquee.classList.add('is-interacting');
+      });
+
+      const resumeMarquee = () => {
+        window.clearTimeout(interactionTimer);
+        interactionTimer = window.setTimeout(() => {
+          marquee.classList.remove('is-interacting');
+        }, 1200);
+      };
+      document.addEventListener('pointerup', resumeMarquee);
+      document.addEventListener('pointercancel', resumeMarquee);
     })();
   </script>
   <script>
@@ -3288,6 +4195,7 @@
       const heroAuth = document.getElementById('hero-auth');
       const connectionStatus = document.getElementById('connection-status');
       const heroActions = document.getElementById('hero-actions');
+      const heroSection = document.querySelector('.hero');
       const loginButton = document.getElementById('top-login');
       const loginButtonLabel = document.getElementById('login-button-label');
       const discordLoginIcon = document.getElementById('discord-login-icon');
@@ -3296,6 +4204,7 @@
       const dashboardSection = document.getElementById('command-dashboard');
       const featuresSection = document.getElementById('features');
       const partnershipSection = document.getElementById('partnership');
+      const homeNav = document.getElementById('home-nav');
       const dashboardNav = document.getElementById('dashboard-nav');
       const controlsNav = document.getElementById('controls-nav');
       const publicNavLinks = Array.from(document.querySelectorAll('[data-public-nav]'));
@@ -3303,6 +4212,8 @@
       const dashboardUserInitial = document.getElementById('dashboard-user-initial');
       const serverPicker = document.getElementById('server-picker');
       const serverStatus = document.getElementById('server-status');
+      const serverEmptyCta = document.getElementById('server-empty-cta');
+      const inviteJesusBotLink = document.getElementById('invite-jesusbot-link');
       const serverRefreshButton = document.getElementById('refresh-servers');
       const serverControlsContext = document.getElementById('server-controls-context');
       const controlCards = Array.from(document.querySelectorAll('.control-card'));
@@ -3316,16 +4227,80 @@
       const commandLoadingError = document.getElementById('command-load-error');
       const commandLoadingErrorMessage = document.getElementById('command-load-error-message');
       const retryCommandLoadButton = document.getElementById('retry-command-load');
+      const communityServerCount = document.getElementById('community-server-count');
+      const communityCommandCount = document.getElementById('community-command-count');
+      const communityCommandStat = document.getElementById('community-command-stat');
+      const communityCommandLabel = document.getElementById('community-command-label');
       let accessToken = null;
       let guildRequestId = 0;
       let channelRequestId = 0;
       let guildMap = new Map();
       let commandCatalog = null;
+      let commandCatalogPromise = null;
       let activeCategory = 'all';
+
+      inviteJesusBotLink.href = `${apiBase || 'https://www.getjesusbot.xyz'}/api/bot/invite`;
 
       class AuthenticationError extends Error {}
 
+      function animateCount(element, target, suffix = '') {
+        const finalValue = `${target}${suffix}`;
+        if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+          element.textContent = finalValue;
+          return;
+        }
+
+        const duration = 1050;
+        const startTime = performance.now();
+        const update = now => {
+          const progress = Math.min((now - startTime) / duration, 1);
+          const easedProgress = 1 - Math.pow(1 - progress, 3);
+          element.textContent = `${Math.round(target * easedProgress)}${suffix}`;
+          if (progress < 1) window.requestAnimationFrame(update);
+        };
+        window.requestAnimationFrame(update);
+      }
+
+      function fetchCommandCatalog() {
+        if (!commandCatalogPromise) {
+          commandCatalogPromise = (async () => {
+            const response = await fetch('assets/data/commandCatalog.json');
+            if (!response.ok) {
+              throw new Error(`The command list could not be loaded (HTTP ${response.status}).`);
+            }
+            const catalog = await response.json();
+            if (!Array.isArray(catalog.categories) || !Array.isArray(catalog.commands) || catalog.commands.length === 0) {
+              throw new Error('The command list returned an unexpected response.');
+            }
+            const categoryIds = new Set(catalog.categories.map(category => category.id));
+            if (catalog.commands.some(command => !categoryIds.has(command.category))) {
+              throw new Error('Some commands are missing a display category.');
+            }
+            return catalog;
+          })().catch(error => {
+            commandCatalogPromise = null;
+            throw error;
+          });
+        }
+        return commandCatalogPromise;
+      }
+
+      function loadCommunityStats() {
+        animateCount(communityServerCount, 29, '+');
+        fetchCommandCatalog().then(catalog => {
+          const availableCount = catalog.commands.filter(command => command.status !== 'coming-soon').length;
+          communityCommandStat.setAttribute('aria-label', `${availableCount} available commands`);
+          animateCount(communityCommandCount, availableCount);
+        }).catch(error => {
+          communityCommandCount.textContent = '—';
+          communityCommandLabel.textContent = 'Count unavailable';
+          communityCommandStat.setAttribute('aria-label', 'Command count unavailable');
+          console.error('[JesusBot] Could not load the public command count.', error);
+        });
+      }
+
       loginButton.href = `${apiBase}/api/auth/login`;
+      loadCommunityStats();
 
       function setConnectionStatus(message, state) {
         connectionStatus.textContent = message;
@@ -3334,15 +4309,34 @@
         heroAuth.hidden = state === 'disconnected';
       }
 
-      function setSignedInView(isSignedIn) {
-        dashboardSection.hidden = !isSignedIn;
-        featuresSection.hidden = isSignedIn;
-        partnershipSection.hidden = isSignedIn;
-        dashboardNav.hidden = !isSignedIn;
-        controlsNav.hidden = !isSignedIn;
+      function setSignedInView(isSignedIn, view = 'dashboard') {
+        const dashboardVisible = isSignedIn && view === 'dashboard';
+        dashboardSection.hidden = !dashboardVisible;
+        heroSection.hidden = dashboardVisible;
+        featuresSection.hidden = dashboardVisible;
+        partnershipSection.hidden = dashboardVisible;
+        homeNav.hidden = !dashboardVisible;
+        dashboardNav.hidden = !isSignedIn || dashboardVisible;
+        controlsNav.hidden = !dashboardVisible;
         publicNavLinks.forEach(link => {
-          link.hidden = isSignedIn;
+          link.hidden = dashboardVisible;
         });
+      }
+
+      function openDashboard(event) {
+        if (!accessToken) return;
+        event.preventDefault();
+        setSignedInView(true, 'dashboard');
+        window.requestAnimationFrame(() => {
+          dashboardSection.scrollIntoView({
+            behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth',
+            block: 'start'
+          });
+        });
+      }
+
+      function openHome() {
+        if (accessToken) setSignedInView(true, 'home');
       }
 
       function showSignedOut(message = '', state = 'disconnected') {
@@ -3371,8 +4365,8 @@
       function showSignedIn(user) {
         const displayName = user.global_name || user.username || 'Discord member';
         loginButton.href = '#command-dashboard';
-        loginButton.hidden = true;
-        heroActions.hidden = true;
+        loginButton.hidden = false;
+        heroActions.hidden = false;
         loginButtonLabel.textContent = 'Open dashboard';
         discordLoginIcon.hidden = true;
         dashboardLinkIcon.hidden = false;
@@ -3398,11 +4392,13 @@
         if (guilds.length === 0) {
           serverPicker.add(new Option('No eligible servers yet', ''));
           serverPicker.disabled = true;
-          serverStatus.textContent = 'No servers were found where you have admin access and JesusBot is installed. Add the bot to a server you manage, then refresh.';
+          serverStatus.textContent = 'No server where you have Administrator access and JesusBot is installed was found.';
+          serverEmptyCta.hidden = false;
           renderServerControls();
           return;
         }
 
+        serverEmptyCta.hidden = true;
         serverPicker.add(new Option('Choose a server', ''));
         guilds.forEach(guild => {
           serverPicker.add(new Option(guild.name, guild.id));
@@ -3898,6 +4894,7 @@
         renderServerControls();
         serverRefreshButton.disabled = true;
         serverPicker.disabled = true;
+        serverEmptyCta.hidden = true;
         serverPicker.replaceChildren(new Option('Loading your servers…', ''));
         serverStatus.textContent = 'Checking your Discord servers…';
 
@@ -3930,6 +4927,7 @@
           }
           serverPicker.replaceChildren(new Option('Server list unavailable', ''));
           serverPicker.disabled = true;
+          serverEmptyCta.hidden = true;
           serverStatus.textContent = error.message || 'Could not load your servers. Please try again.';
         } finally {
           if (requestId === guildRequestId) serverRefreshButton.disabled = false;
@@ -4051,19 +5049,7 @@
         commandGrid.replaceChildren();
 
         try {
-          const response = await fetch('assets/data/commandCatalog.json');
-          if (!response.ok) {
-            throw new Error(`The command list could not be loaded (HTTP ${response.status}).`);
-          }
-          const catalog = await response.json();
-          if (!Array.isArray(catalog.categories) || !Array.isArray(catalog.commands) || catalog.commands.length === 0) {
-            throw new Error('The command list returned an unexpected response.');
-          }
-          const categoryIds = new Set(catalog.categories.map(category => category.id));
-          if (catalog.commands.some(command => !categoryIds.has(command.category))) {
-            throw new Error('Some commands are missing a display category.');
-          }
-
+          const catalog = await fetchCommandCatalog();
           commandCatalog = catalog;
           activeCategory = 'all';
           commandSearch.value = '';
@@ -4123,6 +5109,10 @@
       }
 
       serverRefreshButton.addEventListener('click', loadGuilds);
+      homeNav.addEventListener('click', openHome);
+      dashboardNav.addEventListener('click', openDashboard);
+      loginButton.addEventListener('click', openDashboard);
+      document.querySelector('.brand').addEventListener('click', openHome);
       serverPicker.addEventListener('change', handleServerChange);
       controlCards.forEach(card => {
         card.querySelector('.control-toggle').addEventListener('click', () => toggleServerFeature(card));
