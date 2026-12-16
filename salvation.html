@@ -420,7 +420,7 @@
     .sentence-word { display:inline-block; opacity:0; transform:translateY(.36em); filter:blur(3px); animation:word-in .48s cubic-bezier(.2,.8,.2,1) var(--word-delay) both; }
     @keyframes sentence-in { from { opacity:.45; transform:translateY(5px); } to { opacity:1; transform:translateY(0); } }
     @keyframes word-in { to { opacity:1; transform:translateY(0); filter:blur(0); } }
-    .status { max-width:700px; min-height:22px; margin:15px auto; color:#63756a; font-size:12px; line-height:1.65; text-align:center; }
+    .status { max-width:700px; min-height:22px; margin:15px auto; color:#63756a; font-size:14px; line-height:1.65; text-align:center; }
     .controls, .card-actions { justify-content: center; flex-wrap: wrap; }
     .controls { margin-top: 15px; }
     .section-title { margin:0 0 9px; color:#966c21; font-size:10px; font-weight:800; letter-spacing:.14em; text-align:center; text-transform:uppercase; }
@@ -560,7 +560,7 @@
           <span class="mode-icon" aria-hidden="true">
             <svg viewBox="0 0 24 24"><path d="M5 4.5A2.5 2.5 0 0 1 7.5 2H20v18H7.5A2.5 2.5 0 0 1 5 17.5v-13Z"></path><path d="M5 5v13a2 2 0 0 1 2-2h13M9 7h7m-7 4h7"></path></svg>
           </span>
-          <span class="mode-copy"><strong>Read &amp; repeat</strong><span>Read each part clearly aloud at your own pace. Your browser listens for your words.</span></span>
+          <span class="mode-copy"><strong>Read &amp; repeat</strong><span>Read the whole highlighted line aloud, then pause briefly. Your browser will confirm when it hears you.</span></span>
           <span class="mode-arrow" aria-hidden="true">
             <svg viewBox="0 0 24 24"><path d="M5 12h14m-6-6 6 6-6 6"></path></svg>
           </span>
@@ -575,7 +575,7 @@
           </span>
         </button>
       </div>
-      <p class="privacy-note" id="prayer-privacy-note" hidden>Your microphone is only requested after you choose a mode. Speech recognition uses your browser's speech service; JesusBot does not record or save your microphone audio. If recognition is unavailable, you can read the prayer without a microphone.</p>
+      <p class="privacy-note" id="prayer-privacy-note" hidden>Allow microphone access when your browser asks. Read the whole highlighted line aloud and pause briefly; the page will confirm when it hears you. Speech recognition uses your browser's speech service; JesusBot does not record or save your microphone audio.</p>
       </div>
 
       <div class="prayer-flow" id="prayer-flow" hidden>
@@ -597,6 +597,7 @@
           <button class="prayer-button primary" id="prayer-finish-reading" type="button" hidden><svg class="button-icon" viewBox="0 0 24 24"><path d="m5 12 4 4L19 6"></path></svg>I've finished reading</button>
         </div>
         <div class="voice-options">
+          <button class="prayer-button" id="prayer-retry-microphone" type="button" hidden>Try microphone again</button>
           <button class="prayer-button" id="prayer-text-fallback" type="button" hidden><svg class="button-icon" viewBox="0 0 24 24"><path d="M5 4.5A2.5 2.5 0 0 1 7.5 2H20v18H7.5A2.5 2.5 0 0 1 5 17.5v-13Z"></path><path d="M9 7h7m-7 4h7"></path></svg>Read without microphone</button>
         </div>
       </div>

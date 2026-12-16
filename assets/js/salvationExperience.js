@@ -28,6 +28,7 @@
   const pauseButton = document.getElementById('prayer-pause');
   const replayButton = document.getElementById('prayer-replay');
   const fallbackButton = document.getElementById('prayer-text-fallback');
+  const retryMicrophoneButton = document.getElementById('prayer-retry-microphone');
   const finishReadingButton = document.getElementById('prayer-finish-reading');
   const beginPrayerButton = document.getElementById('begin-prayer');
   const prayerPrivacyNote = document.getElementById('prayer-privacy-note');
@@ -174,7 +175,7 @@
         silenceTimer = null;
       }
       fallbackButton.hidden = false;
-      setStatus('Voice recognition is unavailable. Choose Read without microphone to move through the prayer one line at a time.');
+      setStatus('This browser does not support microphone speech recognition. Try an up-to-date browser, or choose Read without microphone.');
       return;
     }
 
@@ -187,6 +188,8 @@
         recognition = null;
       }
       microphoneUnavailable = false;
+      retryMicrophoneButton.hidden = true;
+      fallbackButton.hidden = true;
       if (!silenceTimer && !silenceReminderShown) resetSilenceTimer();
       recognition = new recognitionConstructor();
       recognition.lang = 'en-US';
@@ -194,29 +197,41 @@
       recognition.interimResults = true;
       recognition.maxAlternatives = 1;
       let accepted = false;
+      recognition.onaudiostart = () => {
+        retryMicrophoneButton.hidden = true;
+        fallbackButton.hidden = true;
+        setStatus('Microphone is active. Read the whole highlighted line aloud, then pause briefly.');
+      };
+      recognition.onspeechstart = () => {
+        setStatus('I can hear you. Keep reading the full line aloud.');
+      };
       recognition.onresult = event => {
-        const heardSpeech = Array.from(event.results || []).some(result =>
-          Boolean(result[0]?.transcript?.trim())
-        );
-        if (heardSpeech) {
+        const result = event.results?.[event.resultIndex];
+        const transcript = result?.[0]?.transcript?.trim() || '';
+        if (transcript) {
           const reminderWasShown = silenceReminderShown;
           resetSilenceTimer();
           if (reminderWasShown) showListeningStatus();
+          if (!result.isFinal) {
+            setStatus('I can hear you. Keep reading the full line, then pause briefly.');
+          }
         }
-        const result = event.results?.[event.resultIndex];
         if (!result?.isFinal || accepted) return;
-        const transcript = result[0]?.transcript || '';
         if (prayer.isSentenceRecognized(prayerSections[sentenceIndex].sentence, transcript)) {
           accepted = true;
           fallbackButton.hidden = true;
+          retryMicrophoneButton.hidden = true;
           setStatus('Well said. Moving gently to the next line…');
           voiceAdvanceTimer = setTimeout(() => {
             voiceAdvanceTimer = null;
             advance();
           }, 650);
         } else {
-          setStatus('I did not quite catch that line. Please say it clearly again when you are ready; I am listening.');
+          setStatus('I heard you, but missed some words. Please read the whole highlighted line and pause at the end.');
         }
+      };
+      recognition.onspeechend = () => {
+        setStatus('I heard you. Checking that line…');
       };
       recognition.onerror = event => {
         const permissionError = ['not-allowed', 'service-not-allowed', 'audio-capture'].includes(event.error);
@@ -227,8 +242,18 @@
             silenceTimer = null;
           }
           fallbackButton.hidden = false;
-          setStatus('Microphone access is unavailable. Choose Read without microphone to continue one line at a time.');
-        } else if (event.error !== 'no-speech') {
+          retryMicrophoneButton.hidden = false;
+          setStatus(event.error === 'audio-capture'
+            ? 'I could not find a working microphone. Check your device audio settings, then try the microphone again.'
+            : 'Microphone permission is blocked. Allow microphone access for this site, then try again.');
+        } else if (event.error === 'network') {
+          microphoneUnavailable = true;
+          retryMicrophoneButton.hidden = false;
+          fallbackButton.hidden = false;
+          setStatus('The browser speech service could not connect. Check your connection and try the microphone again.');
+        } else if (event.error === 'no-speech') {
+          setStatus('I have not heard you yet. Read the full line aloud and pause briefly at the end.');
+        } else if (event.error !== 'aborted') {
           setStatus('I am reconnecting to your microphone. Please keep speaking when you are ready.');
         }
       };
@@ -251,6 +276,7 @@
         silenceTimer = null;
       }
       fallbackButton.hidden = false;
+      retryMicrophoneButton.hidden = false;
       setStatus('Voice recognition could not start. Choose Read without microphone to continue one line at a time.');
     }
   }
@@ -320,6 +346,7 @@
     replayButton.hidden = textFallback;
     finishReadingButton.hidden = !textFallback;
     fallbackButton.hidden = textFallback || !recognitionConstructor;
+    retryMicrophoneButton.hidden = textFallback || !microphoneUnavailable;
     if (textFallback) {
       const isLastLine = sentenceIndex === prayerSections.length - 1;
       const finishIcon = finishReadingButton.querySelector('svg');
@@ -375,6 +402,7 @@
     progressElement.hidden = false;
     document.querySelector('.progress-row').hidden = false;
     fallbackButton.hidden = !recognitionConstructor;
+    retryMicrophoneButton.hidden = true;
     modeLabel.textContent = mode === 'voice' ? 'Listen & repeat' : 'Read & repeat';
     renderSentence();
     flow.scrollIntoView({ behavior: 'smooth', block: 'center' });
@@ -404,6 +432,7 @@
     stopVoice();
     textFallback = true;
     isPaused = false;
+    retryMicrophoneButton.hidden = true;
     modeLabel.textContent = 'Read at your own pace';
     sentenceElement.hidden = false;
     sectionTitleElement.hidden = false;
@@ -901,6 +930,7 @@
     renderProgress();
   });
   fallbackButton.addEventListener('click', useTextFallback);
+  retryMicrophoneButton.addEventListener('click', startListening);
   finishReadingButton.addEventListener('click', () => {
     if (textFallback) advance();
     else showCompletion();

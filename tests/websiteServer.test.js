@@ -65,7 +65,9 @@ test('serves the website and assets without exposing project files', async t => 
   assert.doesNotMatch(salvationHtml, /Type &amp; reflect|prayer-typing-mode|prayer-typed-response/);
   assert.match(salvationHtml, /id="hear-prayer-for-you"/);
   assert.match(salvationHtml, /id="salvation-card"/);
-  assert.match(salvationHtml, /Your microphone is only requested after you choose a mode\. Speech recognition uses your browser's speech service; JesusBot does not record or save your microphone audio\./);
+  assert.match(salvationHtml, /id="prayer-retry-microphone"/);
+  assert.match(salvationHtml, /Allow microphone access when your browser asks/);
+  assert.match(salvationHtml, /Read the whole highlighted line aloud, then pause briefly/);
   assert.match(salvationHtml, /href="terms\.html">Terms of Service/);
   assert.equal(salvation.status, 200);
   assert.equal(terms.status, 200);
