@@ -84,6 +84,8 @@ test('serves the website and assets without exposing project files', async t => 
   assert.equal(envFile.status, 404);
   assert.equal(dashboard.status, 200);
   const dashboardHtml = await dashboard.text();
+  assert.match(dashboardHtml, /id="hero-title">Faith belongs in <span class="hero-highlight">every conversation\.<\/span>/);
+  assert.match(dashboardHtml, /class="button button-secondary" href="#features">Explore features<\/a>/);
   assert.match(dashboardHtml, /id="home-nav" href="#top" hidden/);
   assert.match(dashboardHtml, /id="server-empty-cta"[^>]*hidden/);
   assert.match(dashboardHtml, /name="jesusbot-api-url" content="https:\/\/www\.getjesusbot\.xyz"/);
@@ -95,7 +97,7 @@ test('serves the website and assets without exposing project files', async t => 
   assert.match(dashboardHtml, /marquee\.scrollLeft = 0;/);
   assert.match(dashboardHtml, /alt="Sunlight filtering through green forest trees" loading="eager"/);
   assert.match(dashboardHtml, /href="terms\.html">Terms of Service/);
-  assert.match(dashboardHtml, /class="site-navigation-link salvation-nav-link" href="salvation\.html">Give your life to Christ<\/a>/);
+  assert.match(dashboardHtml, /class="site-navigation-link salvation-nav-link" href="salvation\.html">Salvation<\/a>/);
   assert.match(dashboardHtml, /aria-label="Official JesusBot platforms"/);
   assert.match(dashboardHtml, /Official platforms/);
   assert.match(dashboardHtml, /href="https:\/\/discord\.gg\/s6gtgQVXTC"/);

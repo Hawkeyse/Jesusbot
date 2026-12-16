@@ -364,18 +364,33 @@
       display: grid;
       grid-template-columns: minmax(0, 1fr);
       align-items: center;
-      min-height: clamp(500px, 56vh, 660px);
+      min-height: clamp(520px, 58vh, 680px);
       margin: 0 calc(50% - 50vw) clamp(48px, 6vw, 84px);
       padding: clamp(48px, 7vw, 100px);
-      border-radius: 0 0 28px 28px;
+      border-radius: 0 0 34px 34px;
       background-color: #1c2822;
       background-image:
-        linear-gradient(90deg, rgba(7, 22, 18, .8) 0%, rgba(7, 22, 18, .54) 45%, rgba(7, 22, 18, .12) 100%),
-        linear-gradient(180deg, rgba(7, 22, 18, .12), transparent 42%, rgba(7, 22, 18, .3)),
+        linear-gradient(90deg, rgba(7, 22, 18, .88) 0%, rgba(7, 22, 18, .64) 42%, rgba(7, 22, 18, .12) 100%),
+        linear-gradient(180deg, rgba(7, 22, 18, .08), transparent 42%, rgba(7, 22, 18, .38)),
         url("assets/images/jesusbackground.jpg");
-      background-position: center, center, 50% 50%;
+      background-position: center, center, 58% 50%;
       background-size: cover;
-      box-shadow: 0 24px 70px rgba(13, 42, 30, .2);
+      box-shadow: 0 28px 80px rgba(13, 42, 30, .22);
+    }
+
+    .hero::after {
+      position: absolute;
+      right: -120px;
+      bottom: -240px;
+      width: 440px;
+      height: 440px;
+      border: 1px solid rgba(255, 255, 255, .12);
+      border-radius: 50%;
+      box-shadow:
+        0 0 0 52px rgba(255, 255, 255, .025),
+        0 0 0 104px rgba(255, 255, 255, .018);
+      content: "";
+      pointer-events: none;
     }
 
     .hero-auth {
@@ -449,11 +464,11 @@
       max-width: 700px;
       margin: 0;
       color: #fff;
-      font-family: var(--font-display);
-      font-size: clamp(46px, 5.4vw, 76px);
-      font-weight: 800;
-      letter-spacing: -.06em;
-      line-height: 1.02;
+      font-family: "Inter", var(--font-display);
+      font-size: clamp(48px, 5.8vw, 82px);
+      font-weight: 700;
+      letter-spacing: -.055em;
+      line-height: .98;
       text-shadow: 0 4px 28px rgba(0, 0, 0, .24);
       animation: fade-up .75s .06s both;
     }
@@ -467,11 +482,11 @@
     }
 
     .hero-copy {
-      max-width: 510px;
-      margin: 20px 0 0;
-      color: rgba(255, 253, 246, .82);
-      font-size: 15px;
-      line-height: 1.75;
+      max-width: 530px;
+      margin: 22px 0 0;
+      color: rgba(255, 253, 246, .88);
+      font-size: 16px;
+      line-height: 1.7;
       text-shadow: 0 2px 16px rgba(0, 0, 0, .26);
       animation: fade-up .75s .13s both;
     }
@@ -3463,7 +3478,7 @@
         <a class="site-navigation-link" id="home-nav" href="#top" hidden>Home</a>
         <a class="site-navigation-link" id="dashboard-nav" href="#command-dashboard" hidden>Dashboard</a>
         <a class="site-navigation-link" id="controls-nav" href="#server-controls" hidden>Server controls</a>
-        <a class="site-navigation-link salvation-nav-link" href="salvation.html">Give your life to Christ</a>
+        <a class="site-navigation-link salvation-nav-link" href="salvation.html">Salvation</a>
       </nav>
     </header>
 
@@ -3474,8 +3489,8 @@
             <div class="hero-status" id="connection-status" data-state="disconnected" role="status" aria-live="polite" hidden></div>
           </div>
           <div class="hero-content">
-            <h1 id="hero-title">Faith grows <span class="hero-highlight">better together.</span></h1>
-            <p class="hero-copy">Make room for a verse, a prayer, or a bit of encouragement, right in the Discord space your community already calls home.</p>
+            <h1 id="hero-title">Faith belongs in <span class="hero-highlight">every conversation.</span></h1>
+            <p class="hero-copy">Bring Scripture, prayer, encouragement, and fellowship into the heart of your Discord community.</p>
             <div class="hero-actions" id="hero-actions">
               <a class="button button-primary" id="top-login" href="#">
                 <svg class="discord-icon" id="discord-login-icon" viewBox="0 0 24 24" aria-hidden="true">
@@ -3489,6 +3504,7 @@
                 </svg>
                 <span id="login-button-label">Sign in with Discord</span>
               </a>
+              <a class="button button-secondary" href="#features">Explore features</a>
             </div>
             <p class="preview-caption">Set up just the features that feel right for your server.</p>
             <div class="hero-stats" role="group" aria-label="JesusBot community stats">
