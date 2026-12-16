@@ -36,7 +36,7 @@ const verificationOAuthStates = new Map();
 const verificationSessions = new Map();
 const VERIFICATION_SESSION_TTL_MS = 10 * 60 * 1000;
 const PRODUCTION_WEBSITE_URL = 'https://www.getjesusbot.xyz';
-const PRODUCTION_API_URL = 'https://api.getjesusbot.xyz';
+const PRODUCTION_API_URL = PRODUCTION_WEBSITE_URL;
 
 function isLocalUrl(value) {
   try {

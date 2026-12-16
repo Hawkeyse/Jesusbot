@@ -6,7 +6,7 @@
   <meta name="theme-color" content="#f7f5ef">
   <meta name="description" content="Bring scripture, prayer, and meaningful voice fellowship to your Discord community with JesusBot.">
   <link rel="icon" type="image/jpeg" href="assets/images/Jesusbot.jpg">
-  <meta name="jesusbot-api-url" content="https://api.getjesusbot.xyz">
+  <meta name="jesusbot-api-url" content="https://www.getjesusbot.xyz">
   <script src="assets/js/apiBase.js"></script>
   <title>JesusBot | Faith and Community</title>
   <script>
@@ -3170,32 +3170,17 @@
         margin-bottom: 16px;
       }
 
-      .feature-marquee.is-running {
-        overflow-x: auto;
-        overscroll-behavior-x: contain;
-        scroll-snap-type: x mandatory;
-        scrollbar-width: none;
-        -webkit-overflow-scrolling: touch;
-      }
-
-      .feature-marquee.is-running::-webkit-scrollbar {
-        display: none;
-      }
-
       .feature-marquee.is-running .feature-track {
-        display: flex;
-        width: max-content;
-        animation: feature-marquee 48s linear infinite;
+        animation-duration: 72s;
       }
 
       .feature-marquee.is-running .feature-set {
         gap: 12px;
-        padding-right: 2px;
+        padding-right: 12px;
       }
 
       .feature-marquee.is-running .feature-card {
         flex-basis: min(78vw, 292px);
-        scroll-snap-align: start;
       }
     }
 
@@ -3553,7 +3538,7 @@
               <p class="server-status" id="server-status" role="status" aria-live="polite">Checking your Discord servers…</p>
               <div class="server-empty-cta" id="server-empty-cta" hidden>
                 <p>No server you can manage with JesusBot installed was found. Invite JesusBot to a server where you have Administrator permission, or ask a server admin to add it for you.</p>
-                <a class="server-invite-link" id="invite-jesusbot-link" href="https://api.getjesusbot.xyz/api/bot/invite" target="_blank" rel="noopener noreferrer">Invite JesusBot ↗</a>
+                <a class="server-invite-link" id="invite-jesusbot-link" href="https://www.getjesusbot.xyz/api/bot/invite" target="_blank" rel="noopener noreferrer">Invite JesusBot ↗</a>
               </div>
               <a class="server-support-link" href="https://discord.gg/s6gtgQVXTC" target="_blank" rel="noopener noreferrer">Need a hand? Join our support community ↗</a>
             </section>
@@ -3850,7 +3835,7 @@
                 </svg>
               </div>
               <figure class="feature-photo">
-                <img src="assets/images/dashboard-daily-encouragement.jpg" alt="Golden sunrise spreading over a quiet, misty meadow" loading="lazy" decoding="async">
+                <img src="assets/images/dashboard-daily-encouragement.jpg" alt="Golden sunrise spreading over a quiet, misty meadow" loading="eager" fetchpriority="high" decoding="async">
               </figure>
               <h3>Daily encouragement</h3>
               <p>A quick prayer, verse, or encouraging thought to brighten someone's day.</p>
@@ -3863,7 +3848,7 @@
                 </svg>
               </div>
               <figure class="feature-photo">
-                <img src="assets/images/dashboard-daily-verse.jpg" alt="An open Bible ready for reading" loading="lazy" decoding="async">
+                <img src="assets/images/dashboard-daily-verse.jpg" alt="An open Bible ready for reading" loading="eager" decoding="async">
               </figure>
               <h3>Daily verse</h3>
               <p>Bring Scripture into the chat, one meaningful verse at a time.</p>
@@ -3877,7 +3862,7 @@
                 </svg>
               </div>
               <figure class="feature-photo">
-                <img src="assets/images/dashboard-daily-light.jpg" alt="Sunlight filtering through green forest trees" loading="lazy" decoding="async">
+                <img src="assets/images/dashboard-daily-light.jpg" alt="Sunlight filtering through green forest trees" loading="eager" decoding="async">
               </figure>
               <h3>Daily Light</h3>
               <p>A thoughtful daily reflection to keep faith close through the day.</p>
@@ -3890,7 +3875,7 @@
                 </svg>
               </div>
               <figure class="feature-photo">
-                <img src="assets/images/dashboard-auto-prayer.jpg" alt="Hands resting on an open book in prayer" loading="lazy" decoding="async">
+                <img src="assets/images/dashboard-auto-prayer.jpg" alt="Hands resting on an open book in prayer" loading="eager" decoding="async">
               </figure>
               <h3>Auto Prayer</h3>
               <p>Set a rhythm of prayer for your server, daily or throughout the day.</p>
@@ -4173,7 +4158,7 @@
       let commandCatalogPromise = null;
       let activeCategory = 'all';
 
-      inviteJesusBotLink.href = `${apiBase || 'https://api.getjesusbot.xyz'}/api/bot/invite`;
+      inviteJesusBotLink.href = `${apiBase || 'https://www.getjesusbot.xyz'}/api/bot/invite`;
 
       class AuthenticationError extends Error {}
 

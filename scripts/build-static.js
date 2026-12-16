@@ -8,6 +8,7 @@ const pages = [
   'moderation.html',
   'radio.html',
   'salvation.html',
+  'terms.html',
   'verification.html',
 ];
 

@@ -48,6 +48,7 @@ test('serves the website and assets without exposing project files', async t => 
   assert.doesNotMatch(salvationHtml, /A personal moment of faith/);
   assert.match(salvationHtml, /id="salvation-sign-in-gate"[^>]*hidden/);
   assert.match(salvationHtml, /id="salvation-sign-in-button"/);
+  assert.match(salvationHtml, /name="jesusbot-api-url" content="https:\/\/www\.getjesusbot\.xyz"/);
   assert.match(salvationHtml, /Please authorize Discord so we can know who we're praying for/);
   assert.match(salvationHtml, /Your salvation matters to us, and we're here to support you in prayer/);
   assert.match(salvationHtml, /id="salvation-experience"[^>]*hidden/);
@@ -83,7 +84,11 @@ test('serves the website and assets without exposing project files', async t => 
   const dashboardHtml = await dashboard.text();
   assert.match(dashboardHtml, /id="home-nav" href="#top" hidden/);
   assert.match(dashboardHtml, /id="server-empty-cta"[^>]*hidden/);
-  assert.match(dashboardHtml, /id="invite-jesusbot-link" href="https:\/\/api\.getjesusbot\.xyz\/api\/bot\/invite"/);
+  assert.match(dashboardHtml, /name="jesusbot-api-url" content="https:\/\/www\.getjesusbot\.xyz"/);
+  assert.match(dashboardHtml, /id="invite-jesusbot-link" href="https:\/\/www\.getjesusbot\.xyz\/api\/bot\/invite"/);
+  assert.match(dashboardHtml, /loading="eager" fetchpriority="high"/);
+  assert.match(dashboardHtml, /feature-marquee\.is-running \.feature-track \{\s*animation-duration: 72s;/);
+  assert.match(dashboardHtml, /alt="Sunlight filtering through green forest trees" loading="eager"/);
   assert.match(dashboardHtml, /href="terms\.html">Terms of Service/);
   assert.match(dashboardHtml, /class="site-navigation-link salvation-nav-link" href="salvation\.html">Give your life to Christ<\/a>/);
   assert.match(dashboardHtml, /aria-label="Official JesusBot platforms"/);
