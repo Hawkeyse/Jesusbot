@@ -1,34 +1,46 @@
 const { EmbedBuilder } = require('discord.js');
-const { RULES_BANNER_URL, WELCOME_BANNER_URL } = require('../config');
+const {
+  RULES_BANNER_URL,
+  WELCOME_BANNER_URL,
+  SUPPORT_SERVER_INVITE
+} = require('../config');
 const { PRAYING, CROSS } = require('./emojis');
 
 function buildRulesEmbed() {
   return new EmbedBuilder()
     .setColor(0x5865F2)
     .setImage(RULES_BANNER_URL)
-    .setTitle('📜 Server Rules')
+    .setTitle('📜 Community Terms & Server Rules')
     .setDescription(
       'Welcome to the Jesus Bot Support Server. ✝️\n' +
-      'Please follow these rules to keep the community safe, respectful, and helpful for everyone.'
+      'These rules apply in every channel, voice call, thread, direct message, bot interaction, and community-linked activity. ' +
+      'They exist to keep this community safe, respectful, lawful, and helpful for everyone.'
     )
     .addFields(
-      { name: '🤝 Respect Everyone', value: 'Treat members, staff, and developers with respect. Harassment, insults, bullying, discrimination, or unnecessary drama will not be tolerated.' },
-      { name: '🚫 No Spam', value: 'Do not spam messages, mentions, emojis, commands, or repeated content. Avoid flooding support channels.' },
-      { name: '📢 No Unsolicited Advertising', value: 'Advertising other servers, bots, products, services, or social media without permission is not allowed.' },
-      { name: '🔒 No NSFW or Inappropriate Content', value: 'Sexual, excessively violent, disturbing, or otherwise inappropriate content is prohibited.' },
-      { name: '🛠️ Use Support Channels Correctly', value: 'Please use the appropriate channel when asking for help. Provide as much information as possible when reporting an issue.' },
-      { name: '🐛 Bug Reports', value: 'Before reporting a bug, check whether it has already been reported. Do not intentionally abuse or exploit bugs.' },
-      { name: '🔐 Protect Your Information', value: 'Never share passwords, tokens, API keys, payment information, or other private credentials. Staff will never ask for your password or token.' },
-      { name: '💳 Payments & Subscriptions', value: 'Do not attempt to bypass payments, abuse subscription features, or falsely claim that you have paid. Contact support if you have a payment issue.' },
-      { name: '🤖 Bot Abuse', value: 'Do not attempt to crash, exploit, spam, reverse engineer, or otherwise abuse Jesus Bot or its systems.' },
-      { name: '✝️ Keep Discussions Respectful', value: 'This is a Christian community. Respect different beliefs and opinions. Do not use faith, Scripture, or religious beliefs as an excuse to attack others.' },
-      { name: '👮 Respect Staff', value: 'Please respect staff decisions. If you believe a moderation action was incorrect, use the appropriate appeal or support process instead of arguing publicly.' },
-      { name: "⚠️ Follow Discord's Rules", value: "You must follow the Discord Terms of Service and Community Guidelines while using this server." },
-      { name: '📌 Use Common Sense', value: 'Not every situation can be covered by written rules. Staff may take action against behavior that clearly harms the community or disrupts the server.' },
-      { name: '⚖️ Rule Enforcement', value: 'Failure to follow these rules may result in a warning, timeout, kick, or ban, depending on the severity of the violation. Staff may take immediate action when necessary to protect the community.' },
+      { name: '🤝 Respect & Conduct', value: 'Treat every member, guest, staff member, and developer with respect. Harassment, bullying, insults, discrimination, hate, targeted ridicule, unwanted attention, impersonation, or personal attacks are not allowed.' },
+      { name: '⚠️ No Trolling or Disruption', value: 'Do not troll members or intentionally disturb conversations, support sessions, events, prayers, radio rooms, or voice chats. Repeated trolling, baiting, fake reports, mic abuse, disruptive sounds, or deliberately wasting staff time may result in a warning, timeout, voice restriction, removal of JesusBot access, kick, or ban.' },
+      { name: '🎙️ JesusBot Voice & AI Use', value: 'Use JesusBot voice features and AI responsibly. Do not interrupt others, deliberately misuse voice commands, generate harmful or deceptive content, impersonate JesusBot or staff, or turn religious conversations into spam or harassment. Serious or repeated misuse may be restricted at bot level or reported to server staff.' },
+      { name: '🚫 No Spam or Raiding', value: 'Do not send spam, repeated messages, excessive mentions, emoji floods, mass reactions, unsolicited direct messages, command flooding, coordinated disruption, raid activity, or repeated low-value posts.' },
+      { name: '📢 No Unauthorized Advertising', value: 'Do not advertise servers, bots, websites, products, social media, fundraisers, paid services, or promotions unless staff has given permission. This includes advertisements sent through DMs, links, embeds, profiles, or bot commands.' },
+      { name: '🔒 Mature or Dangerous Content', value: 'Sexual, graphic, excessively violent, self-harm, illegal, extremist, fraudulent, or otherwise disturbing content is prohibited. Do not encourage dangerous behavior or exploit others, especially minors.' },
+      { name: '🛡️ Safety & Privacy', value: 'Never share or solicit passwords, tokens, recovery codes, API keys, payment details, private addresses, phone numbers, personal records, or another person\'s identifying information. Staff will never ask for your password or bot token.' },
+      { name: '👤 Consent & Doxxing', value: 'Do not share private conversations, screenshots, recordings, personal details, or identifying information without informed consent. Doxxing, stalking, blackmail, threats, or encouraging others to target someone will lead to immediate enforcement.' },
+      { name: '🛠️ Support Channel Use', value: 'Use the appropriate channel or ticket for help. Describe the issue clearly, include useful evidence, and keep replies relevant. Do not use support channels to argue, advertise, ping staff repeatedly, or demand immediate action.' },
+      { name: '🐛 Bug Reports & Exploitation', value: 'Report bugs privately or through the proper support process. Do not intentionally exploit bugs, bypass limitations, test attacks, manipulate permissions, or disclose a security issue publicly. Valid reports should include steps to reproduce and no sensitive data.' },
+      { name: '🤖 Bot Abuse & Automation', value: 'Do not crash, flood, reverse engineer, bypass, manipulate, or exploit JesusBot or any service used by it. Unauthorized bots, self-bots, account automation, API abuse, and attempts to evade limits or bans are prohibited.' },
+      { name: '💳 Payments & Subscriptions', value: 'Do not bypass payments, abuse trials or refunds, share paid access, misrepresent subscription status, or falsify receipts. Report billing problems privately through the designated support process.' },
+      { name: '✝️ Faith & Belief', value: 'This is a Christian community, but respectful disagreement is allowed. Do not use Scripture or faith as an excuse to attack, mock, shame, threaten, or harass another person. No deceptive or manipulative religious claims may be used to intimidate members.' },
+      { name: '📚 Honest & Lawful Use', value: 'Do not impersonate staff or officials, use false identities, submit forged evidence, commit fraud, promote illegal activity, facilitate piracy, or violate copyright, licensing, platform, or local laws.' },
+      { name: '👥 Account Responsibility', value: 'You are responsible for every action taken from your account. Sharing accounts, using alternate accounts to evade moderation, evading bans or restrictions, ban evasion, and coordinated rule breaking are prohibited.' },
+      { name: '👮 Respect Moderation', value: 'Follow lawful staff instructions and remain calm during enforcement. Do not argue in public channels, retaliate against staff or reporters, leak moderation information, or campaign against a member for a moderation decision.' },
+      { name: '📝 Appeals & False Reports', value: `If you believe an action was made in error, join the support server at ${SUPPORT_SERVER_INVITE} and submit an appeal or ticket with a concise explanation and any relevant evidence. False, malicious, or repeated bad-faith reports may be punished. Appeals are reviewed fairly but are not guaranteed to succeed.` },
+      { name: "⚠️ Discord Rules", value: "All members must also follow Discord's Terms of Service, Community Guidelines, and applicable age, privacy, and acceptable-use policies." },
+      { name: '📌 Staff Judgment', value: 'Staff may address behavior not specifically listed when it clearly harms users, damages trust, threatens safety, or disrupts the community. Context, intent, severity, and prior behavior may be considered.' },
+      { name: '⚖️ Enforcement', value: 'Consequences may include a deleted message, correction, warning, mute or timeout, feature restriction, voice restriction, loss of JesusBot access, kick, temporary ban, or permanent ban. Immediate bans or reports may be used for severe or urgent violations.' },
+      { name: '🔄 Policy Updates', value: 'Rules may be updated as the bot, Discord, legal requirements, or community needs change. The latest rules and staff announcements apply. Continued use of the community or JesusBot means that you accept the current rules.' },
       { name: '\u200b', value: '*"Do not be deceived: God cannot be mocked. A man reaps what he sows."*\n— Galatians 6:7' }
     )
-    .setFooter({ text: '✝️ May the Lord bless you, guide you, and give you wisdom. By remaining in this server, you agree to follow these rules.' });
+    .setFooter({ text: '✝️ May the Lord bless you and guide you. By using this server or JesusBot, you agree to follow these terms.' });
 }
 
 function buildWelcomeEmbed(member) {

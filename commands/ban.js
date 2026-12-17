@@ -7,6 +7,7 @@ const { NO, BANHAMMER, PRAYING } = require('../utils/emojis');
 const { modLog } = require('../utils/modLog');
 const { logCase } = require('../utils/cases');
 const { closeSilently } = require('../utils/interactionHelpers');
+const { SUPPORT_SERVER_INVITE } = require('../config');
 
 module.exports = {
   data: new SlashCommandBuilder()
@@ -47,7 +48,7 @@ module.exports = {
     const days = interaction.options.getInteger('days') ?? 0;
 
     if (appeal.toLowerCase() === 'none' || !appeal.trim()) {
-      appeal = 'Never';
+      appeal = `Join the JesusBot Support Server and open an appeal/ticket: ${SUPPORT_SERVER_INVITE}`;
     }
 
     if (target.id === interaction.user.id) {
