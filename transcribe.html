@@ -494,7 +494,6 @@
       let recognition = null;
       let mediaStream = null;
       let mediaRecorder = null;
-      let tabChunkQueue = Promise.resolve();
       let tabChunkInFlight = false;
       let analysisTimer = null;
       let analysisRequest = null;
@@ -642,16 +641,27 @@
         instance.continuous = true;
         instance.interimResults = true;
         instance.lang = 'en-US';
-        let lastFinal = '';
+        let stableText = transcript.value.trim();
         instance.onresult = event => {
           let interim = '';
           for (let i = event.resultIndex; i < event.results.length; i += 1) {
             const part = event.results[i][0].transcript;
-            if (event.results[i].isFinal) appendText(part);
-            else interim += part;
+            if (event.results[i].isFinal) {
+              stableText = `${stableText}${stableText ? ' ' : ''}${part.trim()}`.trim();
+              transcript.value = stableText;
+              updateWordCount();
+            } else {
+              interim += part;
+            }
           }
-          if (interim) setStatus(`Hearing: ${interim}`, true);
-          else setStatus('Listening live…', true);
+          if (interim) {
+            transcript.value = `${stableText}${stableText ? ' ' : ''}${interim.trim()}`.trim();
+            transcript.scrollTop = transcript.scrollHeight;
+            updateWordCount();
+            setStatus('Listening live…', true);
+          } else {
+            setStatus('Listening live…', true);
+          }
         };
         instance.onerror = event => {
           if (event.error === 'not-allowed') setStatus('Microphone permission was not granted.');
@@ -719,7 +729,7 @@
             mediaStream?.getTracks().forEach(track => track.stop());
             mediaStream = null;
           };
-          mediaRecorder.start(8000);
+          mediaRecorder.start(4000);
           listening = true;
           recordButton.textContent = 'Stop listening';
           recordButton.classList.add('recording');
@@ -735,9 +745,8 @@
       }
 
       async function sendTabChunk(blob) {
-        tabChunkQueue = tabChunkQueue.then(async () => {
-          tabChunkInFlight = true;
-          try {
+        tabChunkInFlight = true;
+        try {
             const base64 = await new Promise((resolve, reject) => {
               const reader = new FileReader();
               reader.onload = () => resolve(String(reader.result).split(',')[1] || '');
@@ -749,7 +758,7 @@
             for (let attempt = 1; attempt <= 2; attempt += 1) {
               try {
                 const chunkController = new AbortController();
-                const chunkTimeout = setTimeout(() => chunkController.abort(), 25000);
+                const chunkTimeout = setTimeout(() => chunkController.abort(), 15000);
                 const response = await fetch(`${apiBase}/api/transcribe/audio`, {
                   method: 'POST',
                   headers: { 'Content-Type': 'application/json' },
@@ -778,7 +787,6 @@
           } finally {
             tabChunkInFlight = false;
           }
-        });
       }
 
       async function startListening() {
