@@ -311,6 +311,63 @@
       white-space: nowrap;
     }
 
+    .insights {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px;
+      padding: 14px;
+      border-top: 1px solid var(--line);
+      background: #fbfcfa;
+    }
+    .insight-card {
+      min-height: 104px;
+      padding: 14px;
+      border: 1px solid #e5e9e3;
+      border-radius: 14px;
+      background: #fff;
+    }
+    .insight-card.full {
+      grid-column: 1 / -1;
+    }
+    .insight-card h3 {
+      margin: 0 0 8px;
+      color: #52675e;
+      font-size: 10px;
+      letter-spacing: .11em;
+      text-transform: uppercase;
+    }
+    .insight-card p,
+    .insight-card li {
+      color: #64736b;
+      font-size: 12px;
+      line-height: 1.55;
+    }
+    .insight-card p { margin: 0; }
+    .insight-card ul {
+      margin: 0;
+      padding-left: 18px;
+    }
+    .insight-card li + li { margin-top: 5px; }
+    .reference-list {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+    .reference-chip {
+      display: inline-flex;
+      min-height: 28px;
+      align-items: center;
+      padding: 0 9px;
+      border-radius: 999px;
+      background: #eff5f0;
+      color: #287c73;
+      font-size: 11px;
+      font-weight: 800;
+    }
+    .clarity-clear { color: #287c73; }
+    .clarity-mostly-clear { color: #88702e; }
+    .clarity-needs-revision { color: #9a554b; }
+
     .footer {
       padding: 20px;
       color: #87938d;
@@ -338,6 +395,8 @@
       .toolbar-actions { flex-wrap: wrap; justify-content: flex-end; }
       .reference-strip { display: none; }
       .reference-strip.visible { display: grid; }
+      .insights { grid-template-columns: 1fr; }
+      .insight-card.full { grid-column: auto; }
     }
   </style>
 </head>
@@ -394,6 +453,20 @@
           <strong>Suggested reference</strong>
           <span id="reference-text"></span>
         </div>
+        <div class="insights" id="insights">
+          <article class="insight-card full">
+            <h3>Key points</h3>
+            <ul id="key-points"><li>Points will appear as the transcript grows.</li></ul>
+          </article>
+          <article class="insight-card" id="reference-card">
+            <h3>Bible references</h3>
+            <div class="reference-list" id="reference-list"><span class="insight-empty">Waiting for Christian context.</span></div>
+          </article>
+          <article class="insight-card">
+            <h3>Is this making sense?</h3>
+            <p id="clarity-result">Add a little more text to begin the check.</p>
+          </article>
+        </div>
       </section>
     </div>
   </main>
@@ -412,6 +485,9 @@
       const clearButton = document.getElementById('clear-button');
       const referenceStrip = document.getElementById('reference-strip');
       const referenceText = document.getElementById('reference-text');
+      const keyPoints = document.getElementById('key-points');
+      const referenceList = document.getElementById('reference-list');
+      const clarityResult = document.getElementById('clarity-result');
 
       let source = 'microphone';
       let listening = false;
@@ -420,6 +496,8 @@
       let mediaRecorder = null;
       let tabChunkQueue = Promise.resolve();
       let tabChunkInFlight = false;
+      let analysisTimer = null;
+      let analysisRequest = null;
 
       const apiBase = window.JESUSBOT_API_URL;
       const bibleBooks = '(?:Genesis|Exodus|Leviticus|Numbers|Deuteronomy|Joshua|Judges|Ruth|1 Samuel|2 Samuel|1 Kings|2 Kings|1 Chronicles|2 Chronicles|Ezra|Nehemiah|Esther|Job|Psalm(?:s)?|Proverbs|Ecclesiastes|Isaiah|Jeremiah|Lamentations|Ezekiel|Daniel|Hosea|Joel|Amos|Obadiah|Jonah|Micah|Nahum|Habakkuk|Zephaniah|Haggai|Zechariah|Malachi|Matthew|Mark|Luke|John|Acts|Romans|1 Corinthians|2 Corinthians|Galatians|Ephesians|Philippians|Colossians|1 Thessalonians|2 Thessalonians|1 Timothy|2 Timothy|Titus|Philemon|Hebrews|James|1 Peter|2 Peter|1 John|2 John|3 John|Jude|Revelation)';
@@ -434,6 +512,83 @@
         const count = transcript.value.trim() ? transcript.value.trim().split(/\s+/).length : 0;
         wordCount.textContent = `${count} ${count === 1 ? 'word' : 'words'}`;
         updateReferences();
+        scheduleAnalysis();
+      }
+
+      function scheduleAnalysis() {
+        clearTimeout(analysisTimer);
+        const text = transcript.value.trim();
+        if (text.length < 25) {
+          if (analysisRequest) analysisRequest.abort();
+          keyPoints.replaceChildren();
+          const waitingPoint = document.createElement('li');
+          waitingPoint.textContent = 'Points will appear as the transcript grows.';
+          keyPoints.append(waitingPoint);
+          referenceList.replaceChildren();
+          const waitingReference = document.createElement('span');
+          waitingReference.className = 'insight-empty';
+          waitingReference.textContent = 'Waiting for Christian context.';
+          referenceList.append(waitingReference);
+          clarityResult.textContent = 'Add a little more text to begin the check.';
+          clarityResult.className = '';
+          return;
+        }
+        analysisTimer = setTimeout(() => analyzeTranscript(text), 900);
+      }
+
+      async function analyzeTranscript(text) {
+        if (analysisRequest) analysisRequest.abort();
+        analysisRequest = new AbortController();
+        try {
+          const response = await fetch(`${apiBase}/api/transcribe/analyze`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ text }),
+            signal: analysisRequest.signal
+          });
+          if (!response.ok) throw new Error('Analysis unavailable');
+          const result = await response.json();
+
+          keyPoints.replaceChildren();
+          if (result.keyPoints?.length) {
+            result.keyPoints.forEach(point => {
+              const item = document.createElement('li');
+              item.textContent = point;
+              keyPoints.append(item);
+            });
+          } else {
+            const item = document.createElement('li');
+            item.textContent = 'The main idea is still taking shape.';
+            keyPoints.append(item);
+          }
+
+          referenceList.replaceChildren();
+          if (result.christianContent && result.references?.length) {
+            result.references.forEach(reference => {
+              const chip = document.createElement('span');
+              chip.className = 'reference-chip';
+              chip.textContent = reference;
+              referenceList.append(chip);
+            });
+          } else {
+            const empty = document.createElement('span');
+            empty.className = 'insight-empty';
+            empty.textContent = result.christianContent
+              ? 'No clear reference was mentioned.'
+              : 'Not Christian or sermon context.';
+            referenceList.append(empty);
+          }
+
+          if (result.clarity) {
+            clarityResult.textContent = result.clarity.message;
+            clarityResult.className = `clarity-${result.clarity.status}`;
+          }
+        } catch (error) {
+          if (error.name !== 'AbortError') {
+            clarityResult.textContent = 'The meaning check is temporarily unavailable.';
+            clarityResult.className = '';
+          }
+        }
       }
 
       function updateReferences() {

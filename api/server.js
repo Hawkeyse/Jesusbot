@@ -800,6 +800,53 @@ app.post('/api/transcribe/audio', async (req, res) => {
   }
 });
 
+app.post('/api/transcribe/analyze', async (req, res) => {
+  if (!openai) {
+    return res.status(503).json({ error: 'Transcript analysis is not configured.' });
+  }
+
+  const text = String(req.body?.text || '').trim();
+  if (text.length < 25) {
+    return res.json({ christianContent: false, references: [], keyPoints: [], clarity: null });
+  }
+  if (text.length > 12000) {
+    return res.status(400).json({ error: 'Transcript is too long.' });
+  }
+
+  try {
+    const response = await openai.chat.completions.create({
+      model: 'gpt-4o-mini',
+      temperature: 0.2,
+      response_format: { type: 'json_object' },
+      messages: [
+        {
+          role: 'system',
+          content:
+            'Analyze a live transcript. Return valid JSON with exactly these fields: christianContent (boolean), references (array of exact Bible references mentioned or clearly supported by the text), keyPoints (array of 3 concise key points), clarity (object with status: "clear", "mostly-clear", or "needs-revision", and message: one short natural sentence). Do not invent passages or references. For non-Christian, secular, or unrelated text, christianContent must be false and references must be []. Key points must describe what the speaker is saying. Keep each key point concise.'
+        },
+        { role: 'user', content: text }
+      ]
+    });
+    const parsed = JSON.parse(response.choices[0]?.message?.content || '{}');
+    return res.json({
+      christianContent: parsed.christianContent === true,
+      references: Array.isArray(parsed.references) ? parsed.references.slice(0, 6).map(String) : [],
+      keyPoints: Array.isArray(parsed.keyPoints) ? parsed.keyPoints.slice(0, 3).map(String) : [],
+      clarity: parsed.clarity && typeof parsed.clarity === 'object'
+        ? {
+            status: ['clear', 'mostly-clear', 'needs-revision'].includes(parsed.clarity.status)
+              ? parsed.clarity.status
+              : 'mostly-clear',
+            message: String(parsed.clarity.message || 'The main idea is understandable.')
+          }
+        : null
+    });
+  } catch (error) {
+    console.error('[API] Transcript analysis failed:', error.message);
+    return res.status(502).json({ error: 'Could not analyze the transcript.' });
+  }
+});
+
 // Logout — there's no server-side session to tear down (auth is a bearer
 // token the browser holds), so this just gives the client a clean endpoint
 // to call before it clears its own stored token.
