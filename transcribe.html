@@ -428,7 +428,7 @@
           </button>
           <button class="source-button" type="button" data-source="tab">
             <span class="source-icon" aria-hidden="true">▣</span>
-            <span><strong>Browser tab</strong><small>Share a playing tab</small></span>
+            <span><strong>App or screen</strong><small>Share a window or screen with audio</small></span>
           </button>
           <button class="source-button" type="button" data-source="manual">
             <span class="source-icon" aria-hidden="true">✎</span>
@@ -628,7 +628,9 @@
           } else {
             recordButton.disabled = false;
             recordButton.textContent = 'Start listening';
-            setStatus(source === 'tab' ? 'Choose a tab and share its audio.' : 'Ready for live transcription.');
+            setStatus(source === 'tab'
+              ? 'Choose an app window or screen, then enable audio sharing.'
+              : 'Ready for live transcription.');
           }
         });
       });
