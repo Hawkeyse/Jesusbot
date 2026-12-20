@@ -7,7 +7,7 @@
   <meta name="description" content="Transcribe sermons, Bible teaching, conversations, and audio from your microphone or browser tab.">
   <link rel="icon" type="image/jpeg" href="assets/images/Jesusbot.jpg">
   <link rel="preload" as="image" href="assets/images/jesusbackground.jpg" fetchpriority="high">
-  <meta name="jesusbot-api-url" content="https://api.getjesusbot.xyz">
+  <meta name="jesusbot-api-url" content="https://www.getjesusbot.xyz">
   <script src="assets/js/apiBase.js"></script>
   <title>JesusBot Transcribe</title>
   <style>
@@ -282,6 +282,39 @@
       font-size: 10px;
       font-weight: 400;
     }
+    .live-state {
+      display: inline-flex;
+      min-height: 34px;
+      align-items: center;
+      gap: 8px;
+      margin-right: auto;
+      margin-left: 10px;
+      padding: 0 10px;
+      border: 1px solid #e5e9e3;
+      border-radius: 999px;
+      color: #718078;
+      font-size: 10px;
+      font-weight: 800;
+    }
+    .live-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: #aab4ae;
+    }
+    .live-state.active {
+      border-color: #bcd7c8;
+      background: #eff7f2;
+      color: #287c73;
+    }
+    .live-state.active .live-dot {
+      background: #39a36b;
+      box-shadow: 0 0 0 4px rgba(57, 163, 107, .12);
+      animation: live-pulse 1.8s ease-in-out infinite;
+    }
+    @keyframes live-pulse {
+      50% { box-shadow: 0 0 0 7px rgba(57, 163, 107, 0); }
+    }
     .toolbar-actions {
       display: flex;
       gap: 7px;
@@ -460,6 +493,7 @@
       <section class="panel editor-panel" aria-labelledby="transcript-title">
         <div class="editor-toolbar">
           <p class="editor-title" id="transcript-title">Live transcript <small id="word-count">0 words</small></p>
+          <span class="live-state" id="live-state"><span class="live-dot"></span><span id="live-label">Ready</span> · <span id="elapsed-time">00:00</span></span>
           <div class="toolbar-actions">
             <button class="tool-button" id="copy-button" type="button">Copy</button>
             <button class="tool-button" id="download-button" type="button">Download</button>
@@ -507,6 +541,9 @@
       const keyPoints = document.getElementById('key-points');
       const referenceList = document.getElementById('reference-list');
       const clarityResult = document.getElementById('clarity-result');
+      const liveState = document.getElementById('live-state');
+      const elapsedTime = document.getElementById('elapsed-time');
+      const liveLabel = document.getElementById('live-label');
 
       let source = 'microphone';
       let listening = false;
@@ -518,6 +555,8 @@
       let tabChunkSequence = 0;
       let analysisTimer = null;
       let analysisRequest = null;
+      let listeningStartedAt = null;
+      let timerInterval = null;
 
       const apiBase = window.JESUSBOT_API_URL;
       const bibleBooks = '(?:Genesis|Exodus|Leviticus|Numbers|Deuteronomy|Joshua|Judges|Ruth|1 Samuel|2 Samuel|1 Kings|2 Kings|1 Chronicles|2 Chronicles|Ezra|Nehemiah|Esther|Job|Psalm(?:s)?|Proverbs|Ecclesiastes|Isaiah|Jeremiah|Lamentations|Ezekiel|Daniel|Hosea|Joel|Amos|Obadiah|Jonah|Micah|Nahum|Habakkuk|Zephaniah|Haggai|Zechariah|Malachi|Matthew|Mark|Luke|John|Acts|Romans|1 Corinthians|2 Corinthians|Galatians|Ephesians|Philippians|Colossians|1 Thessalonians|2 Thessalonians|1 Timothy|2 Timothy|Titus|Philemon|Hebrews|James|1 Peter|2 Peter|1 John|2 John|3 John|Jude|Revelation)';
@@ -526,6 +565,25 @@
       function setStatus(message, live = false) {
         status.textContent = message;
         status.classList.toggle('live', live);
+        liveState.classList.toggle('active', live);
+        liveLabel.textContent = live ? 'Listening' : 'Ready';
+      }
+
+      function startTimer() {
+        listeningStartedAt = Date.now();
+        clearInterval(timerInterval);
+        timerInterval = setInterval(() => {
+          const seconds = Math.floor((Date.now() - listeningStartedAt) / 1000);
+          const minutes = String(Math.floor(seconds / 60)).padStart(2, '0');
+          const remainder = String(seconds % 60).padStart(2, '0');
+          elapsedTime.textContent = `${minutes}:${remainder}`;
+        }, 250);
+      }
+
+      function stopTimer() {
+        clearInterval(timerInterval);
+        timerInterval = null;
+        listeningStartedAt = null;
       }
 
       function updateWordCount() {
@@ -707,6 +765,7 @@
         try {
           recognition.start();
           listening = true;
+          startTimer();
           recordButton.textContent = 'Stop listening';
           recordButton.classList.add('recording');
           setStatus('Listening live…', true);
@@ -754,6 +813,7 @@
           };
           mediaRecorder.start(2500);
           listening = true;
+          startTimer();
           recordButton.textContent = 'Stop listening';
           recordButton.classList.add('recording');
           setStatus('Transcribing shared tab audio…', true);
@@ -827,6 +887,7 @@
 
       function stopListening() {
         listening = false;
+        stopTimer();
         if (recognition) {
           recognition.onend = null;
           recognition.stop();
