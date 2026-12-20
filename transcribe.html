@@ -513,6 +513,8 @@
       let mediaStream = null;
       let mediaRecorder = null;
       let tabChunkInFlight = false;
+      let activeTabChunkRequests = 0;
+      let tabChunkSequence = 0;
       let analysisTimer = null;
       let analysisRequest = null;
 
@@ -749,7 +751,7 @@
             mediaStream?.getTracks().forEach(track => track.stop());
             mediaStream = null;
           };
-          mediaRecorder.start(4000);
+          mediaRecorder.start(2500);
           listening = true;
           recordButton.textContent = 'Stop listening';
           recordButton.classList.add('recording');
@@ -765,7 +767,14 @@
       }
 
       async function sendTabChunk(blob) {
+        if (activeTabChunkRequests >= 2) {
+          setStatus('Listening live — keeping up with the audio…', listening);
+          return;
+        }
         tabChunkInFlight = true;
+        tabChunkSequence += 1;
+        const chunkNumber = tabChunkSequence;
+        activeTabChunkRequests += 1;
         try {
             const base64 = await new Promise((resolve, reject) => {
               const reader = new FileReader();
@@ -775,10 +784,10 @@
             }).catch(() => null);
             if (!base64) return;
             let text = '';
-            for (let attempt = 1; attempt <= 2; attempt += 1) {
+            for (let attempt = 1; attempt <= 3; attempt += 1) {
               try {
                 const chunkController = new AbortController();
-                const chunkTimeout = setTimeout(() => chunkController.abort(), 15000);
+                const chunkTimeout = setTimeout(() => chunkController.abort(), 8000);
                 const response = await fetch(`${apiBase}/api/transcribe/audio`, {
                   method: 'POST',
                   headers: { 'Content-Type': 'application/json' },
@@ -791,21 +800,22 @@
                 text = String(data.text || '').trim();
                 break;
               } catch (error) {
-                if (attempt === 2) throw error;
-                await new Promise(resolve => setTimeout(resolve, 900 * attempt));
+                if (attempt === 3) throw error;
+                await new Promise(resolve => setTimeout(resolve, 350 * attempt));
               }
             }
             if (text) {
               appendText(text);
-              setStatus('Listening live from shared app audio…', true);
+              setStatus(`Listening live — writing section ${chunkNumber}…`, true);
             }
-            else setStatus('Listening — no clear speech in the latest audio section.', listening);
+            else setStatus('Listening live — waiting for clear speech…', listening);
           } catch {
             setStatus(listening
-              ? 'The transcription service could not be reached. Check your connection, then stop and start listening again.'
+              ? 'Audio is being heard. Retrying transcription in the background…'
               : 'Listening stopped.');
           } finally {
             tabChunkInFlight = false;
+            activeTabChunkRequests -= 1;
           }
       }
 
