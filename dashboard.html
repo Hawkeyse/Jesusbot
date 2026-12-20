@@ -7,6 +7,7 @@
   <meta name="description" content="Bring scripture, prayer, and meaningful voice fellowship to your Discord community with JesusBot.">
   <link rel="icon" type="image/jpeg" href="assets/images/Jesusbot.jpg">
   <link rel="shortcut icon" type="image/jpeg" href="assets/images/Jesusbot.jpg">
+  <link rel="preload" as="image" href="assets/images/jesusbackground.jpg" fetchpriority="high">
   <meta name="jesusbot-api-url" content="https://www.getjesusbot.xyz">
   <script src="assets/js/apiBase.js"></script>
   <title>JesusBot | Faith and Community</title>
@@ -526,10 +527,7 @@
     }
 
     .preview-caption {
-      margin: 13px 0 0;
-      color: rgba(255, 253, 246, .66);
-      font-size: 11px;
-      animation: fade-up .75s .26s both;
+      display: none;
     }
 
     .faith-marquee {
@@ -3658,6 +3656,8 @@
       const dashboardLinkIcon = document.getElementById('dashboard-link-icon');
       const logoutButton = document.getElementById('logout-button');
       const dashboardSection = document.getElementById('command-dashboard');
+      const heroSection = document.querySelector('.hero');
+      const faithMarquee = document.querySelector('.faith-marquee');
       const featuresSection = document.getElementById('features');
       const aboutSection = document.getElementById('about');
       const inviteSection = document.getElementById('invite');
@@ -3703,6 +3703,8 @@
 
       function setSignedInView(isSignedIn) {
         dashboardSection.hidden = !isSignedIn;
+        heroSection.hidden = isSignedIn;
+        faithMarquee.hidden = isSignedIn;
         featuresSection.hidden = isSignedIn;
         aboutSection.hidden = isSignedIn;
         inviteSection.hidden = isSignedIn;
@@ -3749,7 +3751,7 @@
         dashboardUserName.textContent = displayName;
         dashboardUserInitial.textContent = Array.from(displayName.trim())[0]?.toUpperCase() || 'J';
         setSignedInView(true);
-        setConnectionStatus('Discord connected', 'connected');
+        setConnectionStatus('', 'disconnected');
         loadGuilds();
         loadCommandCatalog();
         window.requestAnimationFrame(() => {
