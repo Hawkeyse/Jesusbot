@@ -708,7 +708,10 @@
           const mimeType = ['audio/webm;codecs=opus', 'audio/webm', 'audio/ogg'].find(type =>
             MediaRecorder.isTypeSupported(type)
           ) || '';
-          mediaRecorder = new MediaRecorder(audioStream, mimeType ? { mimeType } : undefined);
+          mediaRecorder = new MediaRecorder(audioStream, mimeType ? {
+            mimeType,
+            audioBitsPerSecond: 128000
+          } : { audioBitsPerSecond: 128000 });
           mediaRecorder.ondataavailable = event => {
             if (event.data.size > 0) sendTabChunk(event.data);
           };
@@ -716,7 +719,7 @@
             mediaStream?.getTracks().forEach(track => track.stop());
             mediaStream = null;
           };
-          mediaRecorder.start(5000);
+          mediaRecorder.start(8000);
           listening = true;
           recordButton.textContent = 'Stop listening';
           recordButton.classList.add('recording');
@@ -733,7 +736,6 @@
 
       async function sendTabChunk(blob) {
         tabChunkQueue = tabChunkQueue.then(async () => {
-          if (tabChunkInFlight) return;
           tabChunkInFlight = true;
           try {
             const base64 = await new Promise((resolve, reject) => {
@@ -743,16 +745,32 @@
               reader.readAsDataURL(blob);
             }).catch(() => null);
             if (!base64) return;
-            const response = await fetch(`${apiBase}/api/transcribe/audio`, {
-              method: 'POST',
-              headers: { 'Content-Type': 'application/json' },
-              body: JSON.stringify({ audio: base64, mimeType: blob.type || 'audio/webm' })
-            });
-            if (!response.ok) throw new Error('Could not transcribe audio');
-            const data = await response.json();
-            if (data.text) appendText(data.text);
+            let text = '';
+            for (let attempt = 1; attempt <= 2; attempt += 1) {
+              try {
+                const response = await fetch(`${apiBase}/api/transcribe/audio`, {
+                  method: 'POST',
+                  headers: { 'Content-Type': 'application/json' },
+                  body: JSON.stringify({ audio: base64, mimeType: blob.type || 'audio/webm' })
+                });
+                if (!response.ok) throw new Error(`Transcription HTTP ${response.status}`);
+                const data = await response.json();
+                text = String(data.text || '').trim();
+                break;
+              } catch (error) {
+                if (attempt === 2) throw error;
+                await new Promise(resolve => setTimeout(resolve, 900 * attempt));
+              }
+            }
+            if (text) {
+              appendText(text);
+              setStatus('Listening live from shared app audio…', true);
+            }
+            else setStatus('Listening — no clear speech in the latest audio section.', listening);
           } catch {
-            setStatus('A tab audio chunk could not be transcribed.');
+            setStatus(listening
+              ? 'The latest section could not be reached. I’ll keep listening and retry.'
+              : 'Listening stopped.');
           } finally {
             tabChunkInFlight = false;
           }
