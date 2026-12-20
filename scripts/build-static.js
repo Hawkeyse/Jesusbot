@@ -9,6 +9,7 @@ const pages = [
   'radio.html',
   'salvation.html',
   'terms.html',
+  'transcribe.html',
   'verification.html',
 ];
 
