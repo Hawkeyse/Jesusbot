@@ -75,7 +75,7 @@ module.exports = {
     // loadAllJobs() is idempotent (each job stops itself before rescheduling).
     setInterval(() => {
       loadAllJobs(client, { silent: true }).catch(err => console.error('Periodic job resync failed:', err));
-    }, 5 * 60 * 1000).unref();
+    }, 60 * 1000).unref();
 
     const embed = new EmbedBuilder()
       .setColor(0x57F287)

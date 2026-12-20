@@ -364,14 +364,7 @@ async function startDailyLightJob(client, settings) {
  */
 async function loadAllJobs(client, { silent = false } = {}) {
   try {
-    const all = await AutoSettings.find({
-      $or: [
-        { prayerEnabled: true },
-        { quoteEnabled: true },
-        { dailyLightEnabled: true },
-        { reflectionEnabled: true }
-      ]
-    });
+    const all = await AutoSettings.find({});
 
     for (const settings of all) {
       await startPrayerJob(client, settings);
