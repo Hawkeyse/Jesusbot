@@ -748,11 +748,15 @@
             let text = '';
             for (let attempt = 1; attempt <= 2; attempt += 1) {
               try {
+                const chunkController = new AbortController();
+                const chunkTimeout = setTimeout(() => chunkController.abort(), 25000);
                 const response = await fetch(`${apiBase}/api/transcribe/audio`, {
                   method: 'POST',
                   headers: { 'Content-Type': 'application/json' },
-                  body: JSON.stringify({ audio: base64, mimeType: blob.type || 'audio/webm' })
+                  body: JSON.stringify({ audio: base64, mimeType: blob.type || 'audio/webm' }),
+                  signal: chunkController.signal
                 });
+                clearTimeout(chunkTimeout);
                 if (!response.ok) throw new Error(`Transcription HTTP ${response.status}`);
                 const data = await response.json();
                 text = String(data.text || '').trim();
@@ -769,7 +773,7 @@
             else setStatus('Listening — no clear speech in the latest audio section.', listening);
           } catch {
             setStatus(listening
-              ? 'The latest section could not be reached. I’ll keep listening and retry.'
+              ? 'The transcription service could not be reached. Check your connection, then stop and start listening again.'
               : 'Listening stopped.');
           } finally {
             tabChunkInFlight = false;
