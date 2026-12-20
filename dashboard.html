@@ -1553,6 +1553,13 @@
       color: #28644a;
       font-size: 16px;
       font-weight: 850;
+      overflow: hidden;
+    }
+
+    .dashboard-avatar img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
     }
 
     .dashboard-account-copy {
@@ -3037,6 +3044,7 @@
         </span>
       </a>
       <nav class="site-navigation" aria-label="Site navigation">
+        <a class="site-navigation-link" href="transcribe.html">Transcribe</a>
         <a class="site-navigation-link" id="dashboard-nav" href="#command-dashboard" hidden>Dashboard</a>
         <a class="site-navigation-link" id="controls-nav" href="#server-controls" hidden>Server controls</a>
       </nav>
@@ -3097,7 +3105,7 @@
               <p>Manage your JesusBot features and posting preferences in one place.</p>
             </div>
             <div class="dashboard-account">
-              <span class="dashboard-avatar" id="dashboard-user-initial" aria-hidden="true">J</span>
+              <span class="dashboard-avatar" id="dashboard-user-avatar" aria-hidden="true">J</span>
               <span class="dashboard-account-copy">
                 <span>Connected with Discord</span>
                 <strong id="dashboard-user-name">Discord member</strong>
@@ -3666,7 +3674,7 @@
       const controlsNav = document.getElementById('controls-nav');
       const publicNavLinks = Array.from(document.querySelectorAll('[data-public-nav]'));
       const dashboardUserName = document.getElementById('dashboard-user-name');
-      const dashboardUserInitial = document.getElementById('dashboard-user-initial');
+      const dashboardUserAvatar = document.getElementById('dashboard-user-avatar');
       const serverPicker = document.getElementById('server-picker');
       const serverStatus = document.getElementById('server-status');
       const serverRefreshButton = document.getElementById('refresh-servers');
@@ -3727,7 +3735,8 @@
         dashboardLinkIcon.hidden = true;
         logoutButton.hidden = true;
         dashboardUserName.textContent = 'Discord member';
-        dashboardUserInitial.textContent = 'J';
+        dashboardUserAvatar.replaceChildren();
+        dashboardUserAvatar.textContent = 'J';
         serverPicker.replaceChildren(new Option('Sign in to load servers', ''));
         serverPicker.disabled = true;
         serverStatus.textContent = 'Sign in with Discord to see servers you manage.';
@@ -3749,7 +3758,19 @@
         logoutButton.hidden = false;
         logoutButton.title = `Sign out (${displayName})`;
         dashboardUserName.textContent = displayName;
-        dashboardUserInitial.textContent = Array.from(displayName.trim())[0]?.toUpperCase() || 'J';
+        const avatarUrl = user.avatar
+          ? `https://cdn.discordapp.com/avatars/${encodeURIComponent(user.id)}/${encodeURIComponent(user.avatar)}.png?size=128`
+          : null;
+        dashboardUserAvatar.replaceChildren();
+        if (avatarUrl) {
+          const avatar = document.createElement('img');
+          avatar.src = avatarUrl;
+          avatar.alt = '';
+          avatar.referrerPolicy = 'no-referrer';
+          dashboardUserAvatar.append(avatar);
+        } else {
+          dashboardUserAvatar.textContent = Array.from(displayName.trim())[0]?.toUpperCase() || 'J';
+        }
         setSignedInView(true);
         setConnectionStatus('', 'disconnected');
         loadGuilds();

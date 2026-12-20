@@ -11,6 +11,9 @@ const axios = require('axios');
 const mongoose = require('mongoose');
 const cors = require('cors');
 const crypto = require('node:crypto');
+const fs = require('node:fs');
+const os = require('node:os');
+const path = require('node:path');
 const { PermissionFlagsBits, PermissionsBitField } = require('discord.js');
 require('dotenv').config();
 const apiEnvValues = require('dotenv').config({
@@ -70,6 +73,7 @@ const VERIFICATION_REDIRECT_URI = getOAuthRedirectUri(
 
 // ===== MIDDLEWARE =====
 app.use(express.json({
+  limit: '12mb',
   verify(req, res, buffer) {
     req.rawBody = Buffer.from(buffer);
   }
@@ -744,6 +748,56 @@ app.get('/api/auth/me', async (req, res) => {
     return res.status(401).json({ error: 'Not authenticated' });
   }
   res.json(user);
+});
+
+app.post('/api/transcribe/audio', async (req, res) => {
+  if (!openai) {
+    return res.status(503).json({ error: 'Transcription is not configured.' });
+  }
+
+  const { audio, mimeType } = req.body || {};
+  if (typeof audio !== 'string' || !audio) {
+    return res.status(400).json({ error: 'Audio data is required.' });
+  }
+
+  let buffer;
+  try {
+    buffer = Buffer.from(audio, 'base64');
+  } catch {
+    return res.status(400).json({ error: 'Audio data is invalid.' });
+  }
+  if (!buffer.length || buffer.length > 10 * 1024 * 1024) {
+    return res.status(400).json({ error: 'Audio chunk is too large.' });
+  }
+
+  const extensionByMime = {
+    'audio/webm': 'webm',
+    'audio/webm;codecs=opus': 'webm',
+    'audio/ogg': 'ogg',
+    'audio/mp4': 'm4a',
+    'audio/mpeg': 'mp3',
+    'audio/wav': 'wav'
+  };
+  const extension = extensionByMime[String(mimeType).split(';')[0].trim()] ||
+    extensionByMime[String(mimeType).trim()] ||
+    'webm';
+  const tempPath = path.join(os.tmpdir(), `jesusbot-${crypto.randomUUID()}.${extension}`);
+
+  try {
+    await fs.promises.writeFile(tempPath, buffer);
+    const transcription = await openai.audio.transcriptions.create({
+      file: fs.createReadStream(tempPath),
+      model: 'gpt-4o-transcribe',
+      language: 'en',
+      temperature: 0
+    });
+    return res.json({ text: String(transcription.text || '').trim() });
+  } catch (error) {
+    console.error('[API] Browser audio transcription failed:', error.message);
+    return res.status(502).json({ error: 'Could not transcribe this audio chunk.' });
+  } finally {
+    await fs.promises.unlink(tempPath).catch(() => {});
+  }
 });
 
 // Logout — there's no server-side session to tear down (auth is a bearer
