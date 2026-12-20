@@ -244,6 +244,22 @@
     }
     .status.live { color: #287c73; font-weight: 700; }
 
+    .capture-help {
+      display: none;
+      margin: 10px 2px 0;
+      padding: 11px;
+      border: 1px solid #e8e1cb;
+      border-radius: 12px;
+      background: #fbf7ea;
+      color: #75623b;
+      font-size: 10px;
+      line-height: 1.55;
+    }
+
+    .capture-help.visible {
+      display: block;
+    }
+
     .editor-panel { overflow: hidden; }
     .editor-toolbar {
       display: flex;
@@ -437,6 +453,7 @@
         </div>
         <button class="record-button" id="record-button" type="button">Start listening</button>
         <p class="status" id="status" role="status" aria-live="polite">Ready for live transcription.</p>
+        <p class="capture-help" id="capture-help">For Discord Desktop, choose the Discord window or Entire Screen, then enable “Share audio.” If Discord is missing, share your entire screen with audio.</p>
       </aside>
 
       <section class="panel editor-panel" aria-labelledby="transcript-title">
@@ -478,6 +495,7 @@
       const sourceButtons = [...document.querySelectorAll('.source-button')];
       const recordButton = document.getElementById('record-button');
       const status = document.getElementById('status');
+      const captureHelp = document.getElementById('capture-help');
       const transcript = document.getElementById('transcript');
       const wordCount = document.getElementById('word-count');
       const copyButton = document.getElementById('copy-button');
@@ -622,11 +640,13 @@
           if (source === 'manual') {
             recordButton.textContent = 'Manual typing';
             recordButton.disabled = true;
+            captureHelp.classList.remove('visible');
             setStatus('Type or paste a transcript directly.');
             transcript.focus();
           } else {
             recordButton.disabled = false;
             recordButton.textContent = 'Start listening';
+            captureHelp.classList.toggle('visible', source === 'tab');
             setStatus(source === 'tab'
               ? 'Choose an app window or screen, then enable audio sharing.'
               : 'Ready for live transcription.');
@@ -808,6 +828,7 @@
         }
         recordButton.textContent = 'Start listening';
         recordButton.classList.remove('recording');
+        captureHelp.classList.remove('visible');
         setStatus('Listening stopped.');
       }
 
