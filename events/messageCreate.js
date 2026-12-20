@@ -174,6 +174,11 @@ module.exports = {
     try {
       const settings = await GuildSettings.findOne({ guildId: message.guild.id });
       if (settings && settings.aiChatChannelId && message.channel.id === settings.aiChatChannelId) {
+        const botPermissions = message.channel.permissionsFor(message.client.user);
+        if (!botPermissions?.has(['ViewChannel', 'SendMessages', 'SendMessagesInThreads'])) {
+          console.warn(`AI chat skipped in guild ${message.guild.id}: bot lacks channel permissions`);
+          return;
+        }
         const access = await checkAiAccess(message.guild.id, 'aichat');
         if (!access.allowed) return;
 

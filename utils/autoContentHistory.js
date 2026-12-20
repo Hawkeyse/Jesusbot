@@ -50,6 +50,11 @@ async function reserveAutoContent(AutoSettings, guildId, value) {
 }
 
 async function getRecent(AutoSettings, guildId, field) {
+  if (arguments.length === 2) {
+    field = guildId;
+    guildId = AutoSettings;
+    AutoSettings = require('../models/AutoSettings');
+  }
   const doc = await AutoSettings.findOne({ guildId }, { [field]: 1 }).lean();
   return doc && Array.isArray(doc[field]) ? doc[field] : [];
 }
