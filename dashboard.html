@@ -5,7 +5,9 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#f7f5ef">
   <meta name="description" content="Bring scripture, prayer, and meaningful voice fellowship to your Discord community with JesusBot.">
-  <meta name="jesusbot-api-url" content="https://api.getjesusbot.xyz">
+  <link rel="icon" type="image/jpeg" href="assets/images/Jesusbot.jpg">
+  <link rel="shortcut icon" type="image/jpeg" href="assets/images/Jesusbot.jpg">
+  <meta name="jesusbot-api-url" content="https://www.getjesusbot.xyz">
   <script src="assets/js/apiBase.js"></script>
   <title>JesusBot | Faith and Community</title>
   <script>
@@ -83,7 +85,7 @@
       color-scheme: light;
       font-family: "Inter", "Segoe UI", ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
       color: #19332f;
-      background: #f7f5ef;
+      background: #ffffff;
       font-synthesis: none;
       text-rendering: optimizeLegibility;
       -webkit-font-smoothing: antialiased;
@@ -94,7 +96,7 @@
       --blue-dark: #1d625b;
       --blue-soft: #e7f2ed;
       --gold: #d7a64e;
-      --cream: #f7f5ef;
+      --cream: #ffffff;
       --forest: #153a35;
       --white: #fff;
     }
@@ -119,10 +121,11 @@
     body {
       min-height: 100vh;
       margin: 0;
+      overflow-x: hidden;
       background:
-        radial-gradient(ellipse at 88% 7%, rgba(215, 166, 78, .12), transparent 24rem),
-        radial-gradient(ellipse at 4% 18%, rgba(40, 124, 115, .09), transparent 28rem),
-        var(--cream);
+        radial-gradient(ellipse at 88% 8%, rgba(215, 166, 78, .10), transparent 24rem),
+        radial-gradient(ellipse at 4% 24%, rgba(40, 124, 115, .07), transparent 28rem),
+        linear-gradient(180deg, #ffffff 0%, #fff 72%, #fbfcfa 100%);
     }
 
     a {
@@ -248,8 +251,9 @@
     .main {
       min-width: 0;
       max-width: 1480px;
+      width: 100%;
       margin: 0 auto;
-      padding: 0 clamp(22px, 5vw, 84px) 60px;
+      padding: 0 clamp(22px, 3vw, 48px) 60px;
     }
 
     .auth-button {
@@ -282,7 +286,7 @@
     }
 
     .content {
-      max-width: 1280px;
+      max-width: 1380px;
       margin: 0 auto;
     }
 
@@ -293,33 +297,24 @@
       display: grid;
       grid-template-columns: minmax(0, 1fr);
       align-items: center;
-      min-height: clamp(520px, 58vh, 680px);
-      margin: 0 calc(-1 * clamp(22px, 5vw, 84px)) clamp(48px, 6vw, 84px);
-      padding: clamp(48px, 7vw, 100px);
-      border-radius: 0 0 34px 34px;
+      width: 100vw;
+      height: clamp(420px, calc(100svh - 124px), 660px);
+      min-height: 420px;
+      margin: 0 calc(50% - 50vw) 0;
+      padding: clamp(48px, 7vw, 92px);
+      border-radius: 0;
       background-color: #1c2822;
       background-image:
         linear-gradient(90deg, rgba(7, 22, 18, .88) 0%, rgba(7, 22, 18, .64) 42%, rgba(7, 22, 18, .12) 100%),
         linear-gradient(180deg, rgba(7, 22, 18, .08), transparent 42%, rgba(7, 22, 18, .38)),
         url("assets/images/jesusbackground.jpg");
-      background-position: center, center, 58% 50%;
+      background-position: center, center, 50% 50%;
       background-size: cover;
       box-shadow: 0 28px 80px rgba(13, 42, 30, .22);
     }
 
     .hero::after {
-      position: absolute;
-      right: -120px;
-      bottom: -240px;
-      width: 440px;
-      height: 440px;
-      border: 1px solid rgba(255, 255, 255, .12);
-      border-radius: 50%;
-      box-shadow:
-        0 0 0 52px rgba(255, 255, 255, .025),
-        0 0 0 104px rgba(255, 255, 255, .018);
-      content: "";
-      pointer-events: none;
+      content: none;
     }
 
     .hero-auth {
@@ -535,6 +530,190 @@
       color: rgba(255, 253, 246, .66);
       font-size: 11px;
       animation: fade-up .75s .26s both;
+    }
+
+    .faith-marquee {
+      position: relative;
+      overflow: hidden;
+      width: 100vw;
+      margin: 0 calc(50% - 50vw) 36px;
+      border-top: 1px solid rgba(255, 255, 255, .14);
+      border-bottom: 1px solid rgba(255, 255, 255, .14);
+      background: #287c73;
+      color: #fff;
+      transform: none;
+    }
+
+    .faith-marquee-track {
+      display: flex;
+      width: max-content;
+      align-items: center;
+      animation: faith-marquee 24s linear infinite;
+    }
+
+    .faith-marquee-set {
+      display: flex;
+      flex: none;
+      align-items: center;
+      gap: 24px;
+      min-height: 58px;
+      padding: 0 12px;
+      white-space: nowrap;
+    }
+
+    .faith-marquee-set span {
+      display: inline-flex;
+      align-items: center;
+      gap: 24px;
+      font-family: "Inter", "Segoe UI", sans-serif;
+      font-size: clamp(13px, 1.25vw, 18px);
+      font-weight: 800;
+      letter-spacing: .08em;
+      text-transform: uppercase;
+    }
+
+    .faith-marquee-set span::after {
+      width: 8px;
+      height: 8px;
+      border: 2px solid #f0cd87;
+      border-radius: 50%;
+      content: "";
+    }
+
+    @keyframes faith-marquee {
+      to {
+        transform: translateX(-50%);
+      }
+    }
+
+    .about-section {
+      display: grid;
+      grid-template-columns: minmax(220px, .75fr) minmax(0, 1.25fr);
+      gap: clamp(28px, 5vw, 72px);
+      margin: 0 0 clamp(52px, 7vw, 88px);
+      padding: clamp(34px, 5vw, 62px);
+      border: 1px solid #e5e3d8;
+      border-radius: 26px;
+      background:
+        radial-gradient(circle at 92% 12%, rgba(215, 166, 78, .10), transparent 13rem),
+        linear-gradient(135deg, #ffffff, #fbfcfa);
+      box-shadow: 0 24px 60px rgba(27, 59, 45, .07);
+    }
+
+    .about-section h2 {
+      margin: 10px 0 14px;
+      color: var(--ink);
+      font-family: "Playfair Display", Georgia, serif;
+      font-size: clamp(38px, 4.5vw, 58px);
+      line-height: 1;
+      letter-spacing: -.04em;
+    }
+
+    .about-section h2 span {
+      color: #287c73;
+      font-style: italic;
+    }
+
+    .about-section > div:first-child p {
+      margin: 0;
+      color: #68766f;
+      line-height: 1.75;
+    }
+
+    .about-kicker {
+      color: #287c73;
+      font-size: 11px;
+      font-weight: 800;
+      letter-spacing: .13em;
+      text-transform: uppercase;
+    }
+
+    .about-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 12px;
+    }
+
+    .about-card {
+      min-height: 150px;
+      padding: 22px;
+      border: 1px solid #ece8dc;
+      border-radius: 18px;
+      background: #fbfaf6;
+    }
+
+    .about-card h3 {
+      margin: 0 0 8px;
+      color: var(--ink);
+      font-size: 17px;
+    }
+
+    .about-card p {
+      margin: 0;
+      color: #6b7973;
+      font-size: 13px;
+      line-height: 1.65;
+    }
+
+    .daily-showcase {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 16px;
+      margin-bottom: 28px;
+    }
+
+    .daily-card {
+      position: relative;
+      overflow: hidden;
+      min-height: 290px;
+      border-radius: 22px;
+      background: #17372f;
+      color: #fff;
+      box-shadow: 0 18px 38px rgba(22, 58, 48, .12);
+    }
+
+    .daily-card img {
+      position: absolute;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+
+    .daily-card::after {
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(90deg, rgba(11, 31, 25, .88), rgba(11, 31, 25, .18));
+      content: "";
+    }
+
+    .daily-card-copy {
+      position: relative;
+      z-index: 1;
+      max-width: 360px;
+      padding: clamp(24px, 4vw, 42px);
+    }
+
+    .daily-card-copy span {
+      display: block;
+      margin-bottom: 10px;
+      color: #dce8dd;
+      font-size: 10px;
+      font-weight: 800;
+      letter-spacing: .12em;
+      text-transform: uppercase;
+    }
+
+    .daily-card-copy h3 {
+      margin: 0 0 10px;
+      font-family: "Playfair Display", Georgia, serif;
+      font-size: clamp(32px, 4vw, 48px);
+      line-height: 1.02;
+    }
+
+    .daily-card-copy p {
+      margin: 0;
+      color: rgba(255, 255, 255, .82);
+      line-height: 1.65;
     }
 
     .hero .button-primary {
@@ -1200,6 +1379,16 @@
       color: #859087;
       font-size: 10px;
       text-align: center;
+    }
+
+    .footer a {
+      color: #287c73;
+      font-weight: 750;
+      transition: color .2s ease;
+    }
+
+    .footer a:hover {
+      color: #153a35;
     }
 
     .partnership-section {
@@ -2430,7 +2619,58 @@
       }
     }
 
+    .reveal {
+      opacity: 0;
+      transform: translateY(22px);
+      transition:
+        opacity .75s cubic-bezier(.22, 1, .36, 1),
+        transform .75s cubic-bezier(.22, 1, .36, 1);
+    }
+
+    .reveal.is-visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    .about-card,
+    .daily-card {
+      transition:
+        transform .35s cubic-bezier(.22, 1, .36, 1),
+        box-shadow .35s ease,
+        border-color .35s ease;
+    }
+
+    .about-card:hover,
+    .daily-card:hover {
+      transform: translateY(-6px);
+    }
+
+    .about-card:hover {
+      border-color: #cfe1d8;
+      box-shadow: 0 16px 34px rgba(21, 58, 53, .08);
+    }
+
+    .daily-card:hover {
+      box-shadow: 0 24px 48px rgba(22, 58, 48, .18);
+    }
+
+    .daily-card img {
+      transition: transform .8s cubic-bezier(.22, 1, .36, 1);
+    }
+
+    .daily-card:hover img {
+      transform: scale(1.035);
+    }
+
     @media (max-width: 1000px) {
+      .about-section {
+        grid-template-columns: 1fr;
+      }
+
+      .daily-showcase {
+        grid-template-columns: 1fr;
+      }
+
       .feature-set {
         grid-template-columns: repeat(2, minmax(0, 1fr));
       }
@@ -2465,6 +2705,27 @@
     @media (max-width: 760px) {
       .app-shell {
         display: block;
+      }
+
+      .about-section {
+        padding: 28px 22px;
+        border-radius: 20px;
+      }
+
+      .about-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .about-card:last-child {
+        grid-column: auto;
+      }
+
+      .daily-card {
+        min-height: 320px;
+      }
+
+      .daily-card-copy {
+        max-width: 300px;
       }
 
       .partnership-section {
@@ -2546,10 +2807,12 @@
 
       .hero {
         grid-template-columns: 1fr;
-        min-height: 540px;
-        margin-right: -22px;
-        margin-left: -22px;
-        padding: 52px 32px;
+        height: min(520px, calc(100svh - 124px));
+        min-height: 420px;
+        margin-right: calc(50% - 50vw);
+        margin-left: calc(50% - 50vw);
+        padding: 48px 28px;
+        border-radius: 0;
         background-image:
           linear-gradient(90deg, rgba(7, 22, 18, .76) 0%, rgba(7, 22, 18, .46) 72%, rgba(7, 22, 18, .24) 100%),
           linear-gradient(180deg, rgba(7, 22, 18, .12), transparent 42%, rgba(7, 22, 18, .32)),
@@ -2591,11 +2854,12 @@
       }
 
       .hero {
-        min-height: 540px;
-        margin-right: -16px;
-        margin-left: -16px;
+        height: min(540px, calc(100svh - 124px));
+        min-height: 420px;
+        margin-right: calc(50% - 50vw);
+        margin-left: calc(50% - 50vw);
         padding: 42px 21px;
-        border-radius: 0 0 22px 22px;
+        border-radius: 0;
         background-image:
           linear-gradient(90deg, rgba(7, 22, 18, .76), rgba(7, 22, 18, .36)),
           linear-gradient(180deg, rgba(7, 22, 18, .12), transparent 42%, rgba(7, 22, 18, .32)),
@@ -2775,13 +3039,8 @@
         </span>
       </a>
       <nav class="site-navigation" aria-label="Site navigation">
-        <a class="site-navigation-link" href="#features" data-public-nav>Features</a>
-        <a class="site-navigation-link partnership-nav-link" href="#partnership" data-public-nav>Partner with us</a>
         <a class="site-navigation-link" id="dashboard-nav" href="#command-dashboard" hidden>Dashboard</a>
         <a class="site-navigation-link" id="controls-nav" href="#server-controls" hidden>Server controls</a>
-        <a class="site-navigation-link salvation-nav-link" href="salvation.html">
-          Salvation
-        </a>
       </nav>
     </header>
 
@@ -2792,9 +3051,8 @@
             <div class="hero-status" id="connection-status" data-state="disconnected" role="status" aria-live="polite" hidden></div>
           </div>
           <div class="hero-content">
-            <span class="hero-eyebrow">Faith &amp; community on Discord</span>
             <h1 id="hero-title">Faith belongs in <span class="hero-highlight">every conversation.</span></h1>
-            <p class="hero-copy">Bring Scripture, prayer, encouragement, and fellowship into the heart of your Discord community.</p>
+            <p class="hero-copy">JesusBot brings Scripture, prayer, encouragement, and friendly Bible conversations to your Discord community.</p>
             <div class="hero-actions" id="hero-actions">
               <a class="button button-primary" id="top-login" href="#">
                 <svg class="discord-icon" id="discord-login-icon" viewBox="0 0 24 24" aria-hidden="true">
@@ -2813,6 +3071,25 @@
             <p class="preview-caption">A welcoming space for fellowship, encouragement, and growth.</p>
           </div>
         </section>
+
+        <div class="faith-marquee" aria-label="JesusBot community features">
+          <div class="faith-marquee-track">
+            <div class="faith-marquee-set">
+              <span>Daily Verse</span>
+              <span>Daily Light</span>
+              <span>Prayer</span>
+              <span>Bible Study</span>
+              <span>Community</span>
+            </div>
+            <div class="faith-marquee-set" aria-hidden="true">
+              <span>Daily Verse</span>
+              <span>Daily Light</span>
+              <span>Prayer</span>
+              <span>Bible Study</span>
+              <span>Community</span>
+            </div>
+          </div>
+        </div>
 
         <section class="command-dashboard" id="command-dashboard" aria-labelledby="dashboard-title" hidden>
           <div class="dashboard-header">
@@ -3118,13 +3395,48 @@
           </section>
         </section>
 
-        <section id="features" aria-labelledby="features-title">
+        <section class="about-section reveal" id="about" aria-labelledby="about-title">
+          <div>
+            <span class="about-kicker">What's JesusBot?</span>
+            <h2 id="about-title">Faith grows when people <span>gather.</span></h2>
+            <p>JesusBot is not here to replace a pastor, a friend, or the quiet work God does in a person's heart. It simply helps your community create more moments to read Scripture, pray together, ask honest questions, and encourage one another.</p>
+          </div>
+          <div class="about-grid">
+            <article class="about-card">
+              <h3>Ask thoughtful questions</h3>
+              <p>Members can ask about Bible passages, Christian living, prayer, and faith. JesusBot offers clear, encouraging answers and reminds people to check Scripture.</p>
+            </article>
+            <article class="about-card">
+              <h3>Share a daily rhythm</h3>
+              <p>Post Bible verses, Daily Light reflections, prayers, encouragement, and gentle prompts at times that fit your community.</p>
+            </article>
+          </div>
+        </section>
+
+        <section class="reveal" id="features" aria-labelledby="features-title">
           <div class="section-heading">
             <div>
-              <h2 id="features-title">A faith-filled toolkit for your server</h2>
-              <p>Simple ways to share Scripture, encourage one another, and spend time together.</p>
+              <h2 id="features-title">What can JesusBot do for your server?</h2>
             </div>
-            <span class="section-kicker">Made for fellowship</span>
+          </div>
+
+          <div class="daily-showcase" aria-label="Daily Bible and reflection features">
+            <article class="daily-card">
+              <img src="assets/images/dashboard-daily-verse.jpg" alt="An open Bible ready for reading">
+              <div class="daily-card-copy">
+                <span>Bible verse</span>
+                <h3>Daily Verse</h3>
+                <p>Put a meaningful Scripture in your server each day, giving people a simple place to pause and reflect.</p>
+              </div>
+            </article>
+            <article class="daily-card">
+              <img src="assets/images/dashboard-daily-light.jpg" alt="Warm light shining through trees">
+              <div class="daily-card-copy">
+                <span>Daily reflection</span>
+                <h3>Daily Light</h3>
+                <p>Share a short, thoughtful reflection that helps members carry faith with them through the day.</p>
+              </div>
+            </article>
           </div>
 
           <div class="feature-marquee" id="feature-marquee" role="region" aria-roledescription="carousel" aria-label="JesusBot features">
@@ -3255,14 +3567,14 @@
 
         </section>
 
-        <section class="partnership-section" id="partnership" aria-labelledby="partnership-title">
+        <section class="partnership-section reveal" id="invite" aria-labelledby="partnership-title">
           <div class="partnership-copy">
-            <span class="partnership-eyebrow">Partnerships</span>
-            <h2 id="partnership-title">Let's build something meaningful together.</h2>
-            <p>Have an idea or want to collaborate? Start a conversation with us in our official Discord community.</p>
+            <span class="partnership-eyebrow">Bring JesusBot to your server</span>
+            <h2 id="partnership-title">A few steps. One welcoming community.</h2>
+            <p>Sign in with Discord, pick a server you manage, grant the requested permissions, and choose the features your members will use.</p>
           </div>
-          <a class="partnership-link" href="https://discord.gg/s6gtgQVXTC" target="_blank" rel="noopener noreferrer">
-            Discuss a partnership
+          <a class="partnership-link" id="invite-jesusbot" href="#" role="button">
+            Invite JesusBot
             <span aria-hidden="true">&rarr;</span>
           </a>
         </section>
@@ -3270,6 +3582,7 @@
 
       <footer class="footer">
         <span>JesusBot · Built for faith and community on Discord</span>
+        <a href="terms.html">Terms of Service</a>
       </footer>
     </main>
   </div>
@@ -3283,6 +3596,27 @@
         image.setAttribute('aria-hidden', 'true');
       });
     });
+  </script>
+  <script>
+    (() => {
+      const revealItems = document.querySelectorAll('.reveal');
+      const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+      if (prefersReducedMotion || !('IntersectionObserver' in window)) {
+        revealItems.forEach(item => item.classList.add('is-visible'));
+        return;
+      }
+
+      const observer = new IntersectionObserver(entries => {
+        entries.forEach(entry => {
+          if (!entry.isIntersecting) return;
+          entry.target.classList.add('is-visible');
+          observer.unobserve(entry.target);
+        });
+      }, { threshold: 0.12, rootMargin: '0px 0px -40px' });
+
+      revealItems.forEach(item => observer.observe(item));
+    })();
   </script>
   <script>
     (() => {
@@ -3325,7 +3659,9 @@
       const logoutButton = document.getElementById('logout-button');
       const dashboardSection = document.getElementById('command-dashboard');
       const featuresSection = document.getElementById('features');
-      const partnershipSection = document.getElementById('partnership');
+      const aboutSection = document.getElementById('about');
+      const inviteSection = document.getElementById('invite');
+      const inviteButton = document.getElementById('invite-jesusbot');
       const dashboardNav = document.getElementById('dashboard-nav');
       const controlsNav = document.getElementById('controls-nav');
       const publicNavLinks = Array.from(document.querySelectorAll('[data-public-nav]'));
@@ -3356,6 +3692,7 @@
       class AuthenticationError extends Error {}
 
       loginButton.href = `${apiBase}/api/auth/login`;
+      inviteButton.href = `${apiBase}/api/bot/invite`;
 
       function setConnectionStatus(message, state) {
         connectionStatus.textContent = message;
@@ -3367,7 +3704,8 @@
       function setSignedInView(isSignedIn) {
         dashboardSection.hidden = !isSignedIn;
         featuresSection.hidden = isSignedIn;
-        partnershipSection.hidden = isSignedIn;
+        aboutSection.hidden = isSignedIn;
+        inviteSection.hidden = isSignedIn;
         dashboardNav.hidden = !isSignedIn;
         controlsNav.hidden = !isSignedIn;
         publicNavLinks.forEach(link => {
