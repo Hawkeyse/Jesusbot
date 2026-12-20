@@ -71,6 +71,7 @@
       "description": "Set up a channel for Bible and faith questions",
       "category": "bible",
       "emoji": "💬",
+      "terms": "AI answers can be imperfect. Check important Scripture for yourself and keep conversations respectful.",
       "subcommands": ["setup", "disable", "status"]
     },
     {
@@ -184,6 +185,7 @@
       "description": "Talk with the AI using voice chat",
       "category": "voice",
       "emoji": "🎧",
+      "terms": "Voice AI may make mistakes. Speak respectfully, do not target or harass others, and never use a session in an emergency.",
       "subcommands": ["start", "setup", "stop", "status"]
     },
     {
@@ -191,6 +193,7 @@
       "description": "Create a transcript and AI summary of a voice session",
       "category": "voice",
       "emoji": "📝",
+      "terms": "Only record or transcribe people with their knowledge and consent. Review the generated transcript because AI can miss words or context.",
       "subcommands": ["setup", "start", "stop", "status", "announce"]
     },
     {
@@ -198,6 +201,7 @@
       "description": "Radio is in beta testing and is not currently available",
       "category": "voice",
       "emoji": "📻",
+      "terms": "Radio recordings remain private until every recorded speaker approves publication.",
       "status": "coming-soon"
     },
     {

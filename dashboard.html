@@ -2065,6 +2065,23 @@
       line-height: 1.6;
     }
 
+    .command-terms-note {
+      flex: none !important;
+      margin-top: 12px !important;
+      padding: 10px 11px;
+      border: 1px solid #eee6cf;
+      border-radius: 11px;
+      background: #fbf7ea;
+      color: #786846 !important;
+      font-size: 10px !important;
+      line-height: 1.55 !important;
+    }
+
+    .command-terms-note a {
+      color: #287c73;
+      font-weight: 800;
+    }
+
     .command-details {
       margin-top: 14px;
       padding-top: 10px;
@@ -4376,6 +4393,17 @@
         const description = document.createElement('p');
         description.textContent = command.description;
         card.append(top, title, description);
+
+        if (command.terms) {
+          const termsNote = document.createElement('p');
+          termsNote.className = 'command-terms-note';
+          termsNote.append(document.createTextNode(`${command.terms} `));
+          const termsLink = document.createElement('a');
+          termsLink.href = 'terms.html';
+          termsLink.textContent = 'Terms';
+          termsNote.append(termsLink);
+          card.append(termsNote);
+        }
 
         if (command.status === 'coming-soon') {
           const note = document.createElement('p');
